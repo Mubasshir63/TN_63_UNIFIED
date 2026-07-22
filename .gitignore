@@ -1,0 +1,106 @@
+# ============================================================
+# UNIFIED Gov Platform - Root .gitignore
+# ============================================================
+
+# --- Node.js / npm ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+
+# --- Build outputs ---
+dist/
+dist-ssr/
+build/
+.next/
+out/
+
+# --- Environment / Secrets ---
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.staging
+*.env
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+*.egg-info/
+dist/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg
+MANIFEST
+venv/
+env/
+.venv/
+
+# --- Database ---
+*.sqlite
+*.sqlite3
+chat_logs.db
+*.db
+
+# --- Logs ---
+logs/
+*.log
+log_*.txt
+lint_*.txt
+debug_notification.txt
+
+# --- Audio / ML Temp ---
+*.wav
+*.mp3
+*.ogg
+.cache/
+models/
+tts_models/
+
+# --- Prisma generated ---
+generated/prisma/
+
+# --- Docker volumes ---
+docker-volumes/
+
+# --- IDEs ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- ESLint ---
+.eslintrc.js
+.eslintignore
+
+# --- Misc ---
+*.local

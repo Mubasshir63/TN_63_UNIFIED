@@ -39,6 +39,7 @@ export interface CityPulse {
 }
 
 export interface User {
+  id?: number;
   name: string;
   email: string;
   phone: string;

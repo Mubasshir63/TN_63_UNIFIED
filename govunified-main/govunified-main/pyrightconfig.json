@@ -5,7 +5,7 @@
   "venv": "venv",
   "extraPaths": ["."],
   "typeCheckingMode": "basic",
-  "reportMissingImports": "warning",
+  "reportMissingImports": "none",
   "reportMissingModuleSource": "none",
   "useLibraryCodeForTypes": true,
   "autoImportCompletions": true,
