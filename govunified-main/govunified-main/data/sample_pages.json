@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Aadhaar Services",
+    "url": "/services/aadhaar",
+    "content": "Residents can enroll for Aadhaar, update address or mobile details, and download e-Aadhaar through the official UIDAI workflow."
+  },
+  {
+    "title": "Certificate Download",
+    "url": "/services/certificates/download",
+    "content": "Citizens can apply for and download birth, income, caste, and community certificates after online verification."
+  },
+  {
+    "title": "Grievance Portal",
+    "url": "/services/grievance",
+    "content": "Users can submit complaints, upload supporting documents, receive a grievance number, and track case status updates."
+  },
+  {
+    "title": "Ration Card Services",
+    "url": "/services/ration-card",
+    "content": "Households can apply for a new ration card, add or remove family members, and check eligibility and application status."
+  },
+  {
+    "title": "Municipal Services",
+    "url": "/services/municipal",
+    "content": "This section covers property tax payment, water and sewer billing, trade license renewal, and waste management requests."
+  },
+  {
+    "title": "Road and Drainage Reporting",
+    "url": "/services/civic-issues/road-drainage",
+    "content": "Residents can report potholes, damaged roads, blocked drains, and street flooding with location details for local body action."
+  },
+  {
+    "title": "Police Assistance",
+    "url": "/services/police-assistance",
+    "content": "Citizens can file non-emergency complaints, report lost documents, and find district police contact and emergency support information."
+  },
+  {
+    "title": "Government Portals Guide",
+    "url": "/help/government-portals",
+    "content": "A quick guide to common government portals for identity, welfare, certificates, and grievance services across departments."
+  },
+  {
+    "title": "Profile Settings",
+    "url": "/user/profile",
+    "content": "Users can update personal information, change password, manage communication preferences, and review account activity."
+  },
+  {
+    "title": "Help Center",
+    "url": "/help",
+    "content": "Find frequently asked questions, step-by-step service instructions, and contact channels for technical and service support."
+  }
+]

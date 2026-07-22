@@ -1,0 +1,39 @@
+# Core Web Framework
+fastapi>=0.110.0
+uvicorn>=0.27.1
+python-multipart
+aiofiles
+aiosqlite
+asyncpg
+pydantic>=2.0.0
+SQLAlchemy
+requests
+
+# Language Detection
+langdetect
+
+# Machine Learning & AI
+torch
+torchvision
+torchaudio
+transformers>=4.35.0
+accelerate
+sentencepiece
+
+# RAG & Vector Search
+sentence-transformers>=2.2.2
+faiss-cpu
+langchain
+langchain-community
+
+# Speech Processing
+openai-whisper
+soundfile
+ffmpeg-python
+
+# TTS (Native Windows)
+# Note: pyttsx3 is Windows-friendly. On Linux, it requires espeak.
+pyttsx3
+
+# TTS - Coqui TTS (Disabled due to build complexity)
+# TTS>=0.22.0

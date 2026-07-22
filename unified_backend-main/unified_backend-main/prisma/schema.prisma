@@ -1,0 +1,615 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  // provider = "prisma-client"
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+  OWNER
+}
+
+enum IssueType {
+  POTHOLE
+  GARBAGE_DUMP
+  STREETLIGHT_OUTAGE
+  WATER_LEAKAGE
+  ILLEGAL_PARKING
+  TRAFFIC_SIGNAL_ISSUE
+  TRANSPORT_ISSUE
+  NOISE_POLLUTION
+  OTHER
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  full_name      String
+  mobile_number  String   @unique
+  aadhar_number  String   @unique
+  email          String?  @unique
+  password       String
+  role           Role     @default(USER)
+  district       String? // ✅ added
+  state          String?
+  fcmTokens      String[] // Array of FCM tokens
+  profilePicture String? // Cloudinary URL for profile picture
+  voiceEnrolled  Boolean  @default(false)
+  created_at     DateTime @default(now())
+
+  notifications          Notification[]
+  reports                IssueReport[] // ✅ relation
+  sosAlerts              SOSAlert[]
+  medicalAids            MedicalAid[]
+  emergencyContacts      EmergencyContact[]
+  serviceRequests        ServiceRequest[]
+  settings               UserSettings?
+  certificates           Certificate[]
+  bills                  Bill[]
+  volunteerRegistrations VolunteerRegistration[]
+  eventRegistrations     EventRegistration[]
+
+  landRecords             LandRecord[]
+  wasteTrackers           WasteTracker[]
+  wastereports            WasteMissedReport[]
+  CommunityCenterbookings CommunityCenterBooking[]
+  CommunityCenterpayments CommunityCenterPayment[]
+  Parkingbookings         ParkingBooking[]
+}
+
+model UserSettings {
+  id                 Int      @id @default(autoincrement())
+  userId             Int      @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushNotifications  Boolean  @default(true)
+  emailNotifications Boolean  @default(true)
+  language           Language @default(EN)
+}
+
+enum Language {
+  EN
+  HI
+  TA
+  ML
+}
+
+model MedicalAid {
+  id             Int           @id @default(autoincrement())
+  userId         Int
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patientName    String
+  age            Int
+  hospitalName   String
+  story          String
+  amountNeeded   Float
+  paymentDetails String // UPI ID or GPay number
+  contactInfo    String
+  documents      String[] // Array of URLs (images/docs)
+  status         RequestStatus @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model EmergencyContact {
+  id          Int    @id @default(autoincrement())
+  userId      Int
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  phoneNumber String
+}
+
+model AppContent {
+  key         String   @id // e.g., "help", "about"
+  title       String
+  content     Json // Structured content
+  lastUpdated DateTime @updatedAt
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+model IssueReport {
+  id          Int       @id @default(autoincrement())
+  description String
+  location    String
+  type        IssueType
+
+  photo String? // Cloudinary URL (older model)
+  video String? // Cloudinary URL (older model)
+
+  userId Int // ✅ foreign key
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SOSAlert {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     SOSStatus @default(ACTIVE)
+  videoUrl   String?
+  deviceInfo Json?
+  createdAt  DateTime  @default(now())
+  endedAt    DateTime?
+
+  locations SOSLocation[]
+}
+
+model SOSLocation {
+  id         Int      @id @default(autoincrement())
+  sosAlertId Int
+  sosAlert   SOSAlert @relation(fields: [sosAlertId], references: [id], onDelete: Cascade)
+
+  latitude  Float
+  longitude Float
+  accuracy  Float?
+  speed     Float?
+  heading   Float?
+
+  batteryLevel   Int?
+  networkType    String?
+  signalStrength Int?
+
+  timestamp DateTime @default(now())
+}
+
+enum SOSStatus {
+  ACTIVE
+  COMPLETED
+}
+
+enum CertificateType {
+  AADHAAR_CARD
+  BIRTH_CERTIFICATE
+  DEATH_CERTIFICATE
+  INCOME_CERTIFICATE
+}
+
+enum BillType {
+  ELECTRICITY
+  WATER
+  PROPERTY_TAX
+}
+
+enum EventCategory {
+  CULTURAL
+  WORKSHOPS
+  SPORTS
+  GOVERNMENT
+}
+
+enum ServiceType {
+  AADHAAR_ENROLLMENT
+  PASSPORT_APPLICATION
+}
+
+enum PassportType {
+  FRESH
+  REISSUE
+  TATKAAL
+}
+
+model ServiceRequest {
+  id     String @id @default(uuid())
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  serviceType ServiceType
+  status      RequestStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  aadhaarEnrollment   AadhaarEnrollment?
+  passportApplication PassportApplication?
+
+  @@index([userId])
+  @@index([status])
+}
+
+model AadhaarEnrollment {
+  id               Int            @id @default(autoincrement())
+  serviceRequestId String         @unique
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+
+  fullName String
+  dob      DateTime
+  address  String   @db.Text
+}
+
+model PassportApplication {
+  id               Int            @id @default(autoincrement())
+  serviceRequestId String         @unique
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+
+  type          PassportType @default(FRESH)
+  applicantName String
+  dob           DateTime
+  placeOfBirth  String
+  aadharNumber  String
+}
+
+model Certificate {
+  id                Int             @id @default(autoincrement())
+  certificateType   CertificateType
+  certificateNumber String?
+  aadhaarNumber     String?
+  userId            Int
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pdfUrl            String
+  issuedDate        DateTime?
+  expiryDate        DateTime?
+  createdAt         DateTime        @default(now())
+
+  @@index([userId])
+  @@index([certificateNumber])
+  @@index([aadhaarNumber])
+}
+
+model Bill {
+  id             Int       @id @default(autoincrement())
+  billType       BillType
+  consumerNumber String?
+  propertyId     String?
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount         Float?
+  dueDate        DateTime?
+  billMonth      String?
+  pdfUrl         String
+  isPaid         Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+
+  @@index([userId])
+  @@index([consumerNumber])
+  @@index([propertyId])
+}
+
+model VolunteerDrive {
+  id            Int      @id @default(autoincrement())
+  title         String
+  description   String?  @db.Text
+  eventDate     DateTime
+  startTime     String
+  endTime       String
+  location      String?
+  maxVolunteers Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  registrations VolunteerRegistration[]
+}
+
+model VolunteerRegistration {
+  id        Int            @id @default(autoincrement())
+  driveId   Int
+  drive     VolunteerDrive @relation(fields: [driveId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    RequestStatus  @default(PENDING)
+  createdAt DateTime       @default(now())
+
+  @@unique([driveId, userId])
+  @@index([userId])
+  @@index([driveId])
+}
+
+model LocalEvent {
+  id           Int           @id @default(autoincrement())
+  title        String
+  description  String?       @db.Text
+  category     EventCategory
+  eventDate    String
+  location     String
+  maxAttendees Int?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  registrations EventRegistration[]
+
+  @@index([category])
+}
+
+model EventRegistration {
+  id        Int           @id @default(autoincrement())
+  eventId   Int
+  event     LocalEvent    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    RequestStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@index([eventId])
+}
+
+enum NotificationType {
+  BILL
+  STATUS_UPDATE
+  SECURITY
+  OTHER
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      NotificationType @default(OTHER)
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+}
+
+enum AnnouncementScope {
+  NATIONAL
+  STATE
+  DISTRICT
+}
+
+model Announcement {
+  id               Int               @id @default(autoincrement())
+  title            String
+  body             String
+  scope            AnnouncementScope
+  targetLocation   String? // Null if NATIONAL, otherwise State or District name
+  source           String
+  status           String
+  imageUrl         String?
+  sendNotification Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+
+  @@index([scope])
+  @@index([targetLocation])
+}
+
+model LandRecord {
+  id                 Int     @id @default(autoincrement())
+  surveyNumber       String
+  pattaNumber        Int
+  landExtent         Float
+  landClassification String
+  isAuthenticated    Boolean @default(false)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([surveyNumber])
+}
+
+model WasteTracker {
+  id                String           @id @default(uuid())
+  userId            Int
+  nextCollectionDay String // e.g. "Tue, Fri"
+  startTime         String // "08:00 AM"
+  endTime           String // "12:00 PM"
+  status            CollectionStatus @default(onRoute)
+  lastUpdated       DateTime         @updatedAt
+
+  user          User                @relation(fields: [userId], references: [id])
+  missedReports WasteMissedReport[]
+}
+
+model WasteMissedReport {
+  id             String   @id @default(uuid())
+  wasteTrackerId String
+  userId         Int
+  reason         String?
+  reportedAt     DateTime @default(now())
+
+  wasteTracker WasteTracker @relation(fields: [wasteTrackerId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+}
+
+enum CollectionStatus {
+  onRoute
+  collected
+  delayed
+  missed
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED // order created
+  PAID // payment success
+  FAILED
+  REFUNDED
+}
+
+model CommunityCenter {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  capacity    Int
+  pricePerDay Int // ₹ per day
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings CommunityCenterBooking[]
+}
+
+model CommunityCenterBooking {
+  id                String @id @default(uuid())
+  userId            Int
+  communityCenterId String
+
+  startDate   DateTime
+  endDate     DateTime
+  totalAmount Int
+  status      BookingStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user            User                    @relation(fields: [userId], references: [id])
+  communityCenter CommunityCenter         @relation(fields: [communityCenterId], references: [id])
+  payment         CommunityCenterPayment?
+
+  @@index([communityCenterId, startDate, endDate])
+}
+
+model CommunityCenterPayment {
+  id String @id @default(uuid())
+
+  bookingId String @unique
+  userId    Int
+
+  amount   Int // in paise (₹5000 = 500000)
+  currency String @default("INR")
+
+  razorpayOrderId   String  @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+
+  status PaymentStatus @default(CREATED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking CommunityCenterBooking @relation(fields: [bookingId], references: [id])
+  user    User                   @relation(fields: [userId], references: [id])
+}
+
+model PropertyTax {
+  id           Int    @id @default(autoincrement())
+  propertyCode String @unique
+  ownerName    String
+  address      String
+
+  zoneCode String
+  zoneName String
+
+  bills PropertyTaxBill[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PropertyTaxBill {
+  id            Int        @id @default(autoincrement())
+  financialYear String
+  amount        Int
+  status        BillStatus @default(PENDING)
+
+  propertyId Int
+  property   PropertyTax @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  payments PropertyTaxPayment[]
+
+  createdAt DateTime @default(now())
+}
+
+model PropertyTaxPayment {
+  id Int @id @default(autoincrement())
+
+  billId Int
+  bill   PropertyTaxBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  amount   Int // amount in paise
+  currency String @default("INR")
+
+  razorpayOrderId   String  @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+
+  status PaymentStatus @default(CREATED)
+
+  createdAt DateTime  @default(now())
+  paidAt    DateTime?
+
+  @@index([billId])
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+}
+
+// 
+model ParkingLot {
+  id             String           @id @default(uuid())
+  name           String
+  address        String
+  latitude       Float
+  longitude      Float
+  distanceKm     Float? // calculated at runtime (optional store)
+  pricePerHour   Int // in INR
+  totalSlots     Int
+  availableSlots Int
+  slots          ParkingSlot[]
+  bookings       ParkingBooking[]
+  isActive       Boolean          @default(true)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model ParkingSlot {
+  id         String            @id @default(uuid())
+  lotId      String
+  slotNumber String
+  status     ParkingSlotStatus @default(AVAILABLE)
+
+  lot      ParkingLot       @relation(fields: [lotId], references: [id])
+  bookings ParkingBooking[]
+
+  @@unique([lotId, slotNumber])
+}
+
+model ParkingBooking {
+  id        String               @id @default(uuid())
+  userId    Int
+  slotId    String
+  lotId     String
+  startTime DateTime
+  endTime   DateTime?
+  amount    Int
+  status    ParkingBookingStatus @default(ACTIVE)
+
+  user User        @relation(fields: [userId], references: [id])
+  slot ParkingSlot @relation(fields: [slotId], references: [id])
+  lot  ParkingLot  @relation(fields: [lotId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+enum ParkingSlotStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum ParkingBookingStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}

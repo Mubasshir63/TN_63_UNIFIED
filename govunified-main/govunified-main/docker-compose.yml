@@ -1,0 +1,155 @@
+# ============================================================
+# GovUnified – Full Stack with Docker Compose
+# ============================================================
+# Usage:
+#   docker compose up --build        (first time / after code changes)
+#   docker compose up -d             (detached mode)
+#   docker compose down              (stop all)
+#   docker compose down -v           (stop + remove volumes)
+# ============================================================
+
+services:
+  # ─── FastAPI Application ───────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: govunified-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./ai/.env
+    environment:
+      - PG_HOST=postgres
+      - PG_PORT=5432
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_ENABLED=true
+    volumes:
+      - whisper-cache:/root/.cache   # Persist Whisper model downloads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - govunified-net
+    restart: unless-stopped
+
+  # ─── Kafka Consumer (Analytics & DB Offload) ───────────────
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: govunified-consumer
+    env_file:
+      - ./ai/.env
+    environment:
+      - PG_HOST=postgres
+      - PG_PORT=5432
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_ENABLED=true
+    command: ["python", "-m", "ai.kafka.consumer"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - govunified-net
+    restart: unless-stopped
+
+  # ─── PostgreSQL (Complaints DB) ────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: govunified-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 03@Manoharesh
+      POSTGRES_DB: govunified
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - govunified-net
+    restart: unless-stopped
+
+  # ─── Ollama (Local LLM Inference) ─────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: govunified-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama   # Persist downloaded models
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - govunified-net
+    restart: unless-stopped
+
+  # ─── Zookeeper (Kafka Coordination) ───────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: govunified-zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - govunified-net
+    restart: unless-stopped
+
+  # ─── Apache Kafka (Event Streaming) ───────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: govunified-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    depends_on:
+      - zookeeper
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - govunified-net
+    restart: unless-stopped
+
+# ─── Volumes ──────────────────────────────────────────────────
+volumes:
+  postgres-data:
+    driver: local
+  ollama-models:
+    driver: local
+  whisper-cache:
+    driver: local
+
+# ─── Network ──────────────────────────────────────────────────
+networks:
+  govunified-net:
+    driver: bridge

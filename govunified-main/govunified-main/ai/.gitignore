@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual env
+venv/
+.env
+
+# Audio temp
+*.wav
+*.mp3
+*.ogg
+
+# Model caches
+models/
+tts_models/
+.cache/
+
+# Logs
+logs/
+*.log
+
+desktop.ini
+
+chat_logs.db

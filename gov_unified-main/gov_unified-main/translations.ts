@@ -1,0 +1,163 @@
+import type { Language } from './types';
+
+export const LANGUAGES: Record<Language, string> = {
+    en: 'English',
+    hi: 'हिंदी',
+    ta: 'தமிழ்',
+    ml: 'മലയാളം',
+};
+
+const translations = {
+    en: {
+        // Global
+        all: 'All',
+        back: 'Back',
+        save: 'Save',
+        cancel: 'Cancel',
+        notifications: 'Notifications',
+        markAllAsRead: 'Mark All As Read',
+        noNotifications: 'No New Notifications',
+        viewDetails: 'View Details',
+        openLink: 'Open Link',
+        registerNow: 'Register Now',
+        applyNow: 'Apply Now',
+        callNow: 'Call Now',
+        getDirections: 'Get Directions',
+        searchFacilities: 'Search Facilities...',
+        
+        // Splash
+        tagline: 'A Digital India Initiative',
+        footerTagline: 'Connecting Citizens With City',
+        
+        // Login
+        welcomeBackTitle: 'Welcome Back',
+        signInSubtitle: 'Sign in to your account',
+        officialPortal: 'Official Portal',
+        citizenHub: 'Citizen Hub',
+        commandCenter: 'Command Center',
+        verifyAccess: 'Verify Access',
+        
+        // Bottom Nav
+        home: 'Home',
+        services: 'Services',
+        mapView: 'Map',
+        report: 'Report',
+        profile: 'Profile',
+        
+        // Home
+        welcomeBack: 'Welcome Back, {name} 👋',
+        yourDashboardFor: 'City Hub: {district}',
+        searchPlaceholder: 'Search Services & Updates...',
+        govtAnnouncements: 'Government Announcements',
+        viewAll: 'View All',
+        emergencyServices: 'Emergency Services',
+        police: 'Police',
+        ambulance: 'Ambulance',
+        fireDept: 'Fire Dept',
+        bloodBank: 'Blood Bank',
+        hospitals: 'Hospitals',
+        newReport: 'New Report',
+        recentlyResolved: 'Recently Resolved',
+        
+        // Services
+        allServices: 'All Services',
+        featured: 'Featured',
+        govt: 'Government',
+        medical: 'Medical',
+        transport: 'Transport',
+        utilities: 'Utilities',
+        community: 'Community',
+        housing: 'Housing',
+        education: 'Education',
+        
+        // Specific Service Names
+        fileNewReport: 'File New Report',
+        medicalHelp: 'Medical Help',
+        momsCare: "Mom's Care",
+        waterPower: 'Water & Power',
+        cyberSafety: 'Cyber Safety Center',
+        govtSchemes: 'Government Schemes',
+        legalHelp: 'Legal Help',
+        complaintRegistration: 'Complaint Registration',
+        govtPortals: 'Government Portals',
+        downloadCenter: 'Download Center',
+        aadhaarServices: 'Aadhaar Services',
+        passportSeva: 'Passport Seva',
+        digitalLocker: 'Digital Locker',
+        findBloodBanks: 'Find Blood Banks',
+        bookVaccination: 'Book Vaccination',
+        emergencyAmbulance: 'Emergency Ambulance',
+        transportInfo: 'Transport Info',
+        metroCardRecharge: 'Metro Card Recharge',
+        parkingFinder: 'Parking Finder',
+        wasteTracker: 'Waste Tracker',
+        newConnection: 'New Connection',
+        localEvents: 'Local Events',
+        volunteer: 'Volunteer',
+        communityCenters: 'Community Centers',
+        propertyTax: 'Property Tax',
+        landRecords: 'Land Records',
+        schoolAdmissions: 'School Admissions',
+        publicLibraries: 'Public Libraries',
+        
+        // Report Categories
+        pothole: 'Pothole / Road Damage',
+        garbage: 'Garbage Dump',
+        streetlight: 'Streetlight Outage',
+        waterLeak: 'Water Leakage',
+        parking: 'Illegal Parking',
+        trafficSignal: 'Traffic Signal Issue',
+        publicTransport: 'Transport Issue',
+        noisePollution: 'Noise Pollution',
+        other: 'Other Issue',
+        selectCategory: 'Select Issue Category',
+        description: 'Detailed Description',
+        descriptionPlaceholder: 'Please describe the issue in detail...',
+        location: 'Current Location',
+        locationGps: 'GPS location is automatically attached.',
+        submitReport: 'Submit Report',
+        submitting: 'Processing Report...',
+        reportTitle: 'New {category} Report',
+        provideDetails: 'Provide Details For Investigation',
+        reportSubmitted: 'Report Submitted Successfully',
+        reportReceived: 'Your {category} report has been received.',
+        refId: 'Ref ID: {id}',
+        whatHappensNext: 'What Happens Next?',
+        underReviewTitle: 'Department Verification',
+        underReviewDesc: 'Authorities will verify the site within 24 hours.',
+        assignedTitle: 'Staff Assignment',
+        assignedDesc: 'A field officer will be assigned to resolve the issue.',
+        resolutionTitle: 'Final Resolution',
+        resolutionDesc: 'You will receive a photo update once resolved.',
+        fileAnotherReport: 'File Another Report',
+
+        // Profile
+        myReports: 'My Reports',
+        sosHistory: 'SOS History',
+        accountSettings: 'Account Settings',
+        aboutUs: 'About UNIFIED',
+        helpSupport: 'Help & Support',
+        logOut: 'Log Out',
+        trackApplications: 'Track Applications',
+        emergencyContacts: 'Emergency Contacts',
+        requestMedicalHelp: 'Request Medical Aid',
+        
+        // SOS
+        sos: 'SOS',
+        holdForEmergency: 'Hold For Emergency',
+        sosActivated: 'SOS Activated',
+        imSafe: "I'M SAFE",
+        secretWordSos: 'Voice SOS',
+        setSecretPhrase: 'Set Secret Phrase',
+        saveSuccess: 'Settings Saved Successfully!',
+    },
+    ta: {
+        home: 'முகப்பு',
+        services: 'சேவைகள்',
+        mapView: 'வரைபடம்',
+        report: 'புகார்',
+        profile: 'சுயவிவரம்',
+    }
+};
+
+export default translations;

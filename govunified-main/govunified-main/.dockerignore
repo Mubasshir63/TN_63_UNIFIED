@@ -1,0 +1,51 @@
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Git
+.git/
+.gitignore
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment files (injected via docker-compose)
+# ai/.env is used by docker-compose env_file, so we keep it
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Temp audio files
+*.wav
+*.mp3
+*.ogg
+
+# ML model caches (mounted as volumes instead)
+.cache/
+models/
+tts_models/
+
+# Logs & DB
+logs/
+*.log
+chat_logs.db
+
+# Docker volumes
+docker-volumes/
+
+# Misc
+query
+*.md
+!README.md
+
+

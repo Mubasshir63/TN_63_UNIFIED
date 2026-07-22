@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# VS Code settings
+.vscode/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# ML cache & models
+.cache/
+models/
+tts_models/
+
+# Logs
+logs/
+*.log
+
+#Audio temp
+*.wav
+*.mp3
+*.ogg
+
+chat_logs.db
+query
+
+# Docker
+docker-volumes/
+
+
