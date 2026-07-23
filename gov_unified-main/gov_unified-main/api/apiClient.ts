@@ -4,7 +4,9 @@
  * stored in localStorage to every request header.
  */
 
-const BACKEND_URL = 'http://localhost:5000/api';
+// VITE_BACKEND_URL is set in Vercel environment variables for production.
+// Falls back to localhost:5000 for local development.
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL as string | undefined) ?? 'http://localhost:5000/api';
 
 export function getToken(): string | null {
   return localStorage.getItem('UNIFIED_JWT_TOKEN');

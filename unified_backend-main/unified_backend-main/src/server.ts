@@ -36,9 +36,14 @@ import { requestLogger } from "./middleware/logger";
 
 export const app = express();
 
-// Hand-rolled CORS — no external package needed
+// Hand-rolled CORS — supports localhost (dev) + production origins via ALLOWED_ORIGINS env var
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const allowedOrigins = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  const defaultOrigins = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  const extraOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+    : [];
+  const allowedOrigins = [...defaultOrigins, ...extraOrigins];
+
   const origin = req.headers.origin as string | undefined;
   if (origin && allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
