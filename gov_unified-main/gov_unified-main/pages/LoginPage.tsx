@@ -4,10 +4,11 @@ import { INDIAN_STATES, LOCATION_COORDS } from '../constants';
 import { useTranslation } from '../hooks/useTranslation';
 import { ArrowLeftIcon } from '../components/icons/NavIcons';
 import { cloudCore } from '../api/backendCore';
+import { TN_MINISTRIES } from '../data/tnMinistriesData';
 
 interface LoginPageProps {
   onLogin: (identifier: string, password: string) => void;
-  onGovLogin: (email: string, password: string) => void;
+  onGovLogin: (email: string, password: string, ministryId?: string) => void;
   onRegister: (userData: Omit<User, 'profilePicture' | 'role' | 'email'>) => void;
   onLoginSuccess?: (user: User) => void;
 }
@@ -102,6 +103,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, 
     const [password, setPassword] = useState('');
     const [govEmail, setGovEmail] = useState('');
     const [govPassword, setGovPassword] = useState('');
+    const [selectedMinistryId, setSelectedMinistryId] = useState<string>('all');
 
     const [isRecordingVoice, setIsRecordingVoice] = useState(false);
     const [voiceTimer, setVoiceTimer] = useState(4);
@@ -276,21 +278,77 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, 
                         </button>
                     </div>
                 ) : (
-                    <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl shadow-slate-900/40 w-full max-w-sm text-white relative animate-fadeInUp">
+                    <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl shadow-slate-900/40 w-full max-w-md text-white relative animate-fadeInUp border border-slate-800">
                         <button onClick={() => setView('selection')} className="absolute top-6 left-6 p-2 text-slate-500 hover:text-white hover:bg-slate-800 rounded-full transition-all"><ArrowLeftIcon/></button>
                         
-                        <div className="text-center mb-8">
+                        <div className="text-center mb-6">
                             <h2 className="text-2xl font-black text-white tracking-wide uppercase">Command Center</h2>
-                            <p className="text-slate-400 text-xs font-bold mt-1 tracking-widest italic">Government Authorization Required</p>
+                            <p className="text-teal-400 text-xs font-bold mt-1 tracking-widest">State Officer Authorization Required</p>
                         </div>
 
-                        <form onSubmit={(e) => { e.preventDefault(); onGovLogin(govEmail, govPassword); }} className="space-y-4">
-                            <input type="email" placeholder="Official ID" value={govEmail} onChange={e => setGovEmail(e.target.value)} required className="w-full px-5 py-4 bg-slate-800 border border-slate-700 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition-all font-medium text-white" />
-                            <input type="password" placeholder="Access Code" value={govPassword} onChange={e => setGovPassword(e.target.value)} required className="w-full px-5 py-4 bg-slate-800 border border-slate-700 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition-all font-medium text-white" />
-                            <button type="submit" className="w-full py-4 bg-teal-600 text-white font-black rounded-2xl shadow-xl shadow-teal-900/50 transform hover:scale-[1.02] active:scale-95 transition-all mt-4">
-                                Verify Access
+                        <form onSubmit={(e) => { e.preventDefault(); onGovLogin(govEmail || 'mubasshir.mohamed@gov.in', govPassword || 'unified', selectedMinistryId); }} className="space-y-4">
+                            <div>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Target State Ministry (34 Available)</label>
+                                <select
+                                    value={selectedMinistryId}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        setSelectedMinistryId(val);
+                                        if (val !== 'all') {
+                                            setGovEmail(`${val}.admin@tn.gov.in`);
+                                            setGovPassword('unified');
+                                        } else {
+                                            setGovEmail('chiefsecretary@tn.gov.in');
+                                            setGovPassword('unified');
+                                        }
+                                    }}
+                                    className="w-full px-4 py-3.5 bg-slate-800 border-2 border-teal-500/40 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition-all font-bold text-white text-xs appearance-none"
+                                >
+                                    <option value="all" className="bg-slate-900 text-amber-300 font-bold">🏛️ Master Executive Command Center (All 34 Ministries)</option>
+                                    {TN_MINISTRIES.map(m => (
+                                        <option key={m.id} value={m.id} className="bg-slate-900 text-white">
+                                            {m.icon} {m.name} ({m.nameTA})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Official Govt Email</label>
+                                <input type="email" placeholder="official.id@tn.gov.in" value={govEmail} onChange={e => setGovEmail(e.target.value)} required className="w-full px-5 py-3.5 bg-slate-800 border border-slate-700 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition-all font-medium text-white text-xs" />
+                            </div>
+
+                            <div>
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Access Passcode</label>
+                                <input type="password" placeholder="Access Passcode" value={govPassword} onChange={e => setGovPassword(e.target.value)} required className="w-full px-5 py-3.5 bg-slate-800 border border-slate-700 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition-all font-medium text-white text-xs" />
+                            </div>
+
+                            <button type="submit" className="w-full py-4 bg-teal-600 hover:bg-teal-500 text-white font-black rounded-2xl shadow-xl shadow-teal-900/50 transform hover:scale-[1.02] active:scale-95 transition-all text-xs uppercase tracking-wider mt-2">
+                                Launch Ministry Portal ➔
                             </button>
                         </form>
+
+                        {/* Quick Presets for Demo */}
+                        <div className="mt-5 pt-4 border-t border-slate-800 text-center space-y-2">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">1-Click Official Portal Demos:</p>
+                            <div className="flex flex-wrap gap-1.5 justify-center">
+                                {[
+                                    { id: 'agri-farmers', label: '🌾 Agriculture' },
+                                    { id: 'health', label: '🏥 Health' },
+                                    { id: 'school-edu', label: '📚 Education' },
+                                    { id: 'transport', label: '🚌 Transport' },
+                                    { id: 'all', label: '🏛️ State Command' }
+                                ].map(p => (
+                                    <button
+                                        key={p.id}
+                                        onClick={() => onGovLogin(`${p.id}.admin@tn.gov.in`, 'unified', p.id)}
+                                        className="text-[10px] bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg font-bold border border-slate-700 transition-all"
+                                    >
+                                        {p.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 )}
             </div>

@@ -46,6 +46,17 @@ const NavItem: React.FC<{
   );
 };
 
+// TN Gov Icon — government building symbol
+const TNGovIcon: React.FC<{ isActive?: boolean; className?: string }> = ({ isActive, className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 21h18" />
+    <path d="M5 21V10l7-7 7 7v11" />
+    <rect x="9" y="14" width="2" height="3" rx="0.5" fill={isActive ? 'currentColor' : 'none'} />
+    <rect x="13" y="14" width="2" height="3" rx="0.5" fill={isActive ? 'currentColor' : 'none'} />
+    <path d="M2 10h20" />
+  </svg>
+);
+
 const BottomNav: React.FC<BottomNavProps> = ({ currentPage, setCurrentPage }) => {
   const { t } = useTranslation();
   
@@ -53,7 +64,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ currentPage, setCurrentPage }) =>
     { page: Page.Home, label: t('home'), Icon: HomeIcon, id: 'home-nav-item' },
     { page: Page.Services, label: t('services'), Icon: ServicesIcon, id: 'services-nav-item' },
     { page: Page.Map, label: t('mapView'), Icon: MapIcon, isCenter: true, id: 'map-nav-item' },
-    { page: Page.Report, label: t('report'), Icon: ReportIcon, id: 'report-nav-item' },
+    { page: Page.TNGov, label: 'TN Gov', Icon: TNGovIcon, id: 'tngov-nav-item' },
     { page: Page.Profile, label: t('profile'), Icon: ProfileIcon, id: 'profile-nav-item' },
   ];
 

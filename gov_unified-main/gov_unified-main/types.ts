@@ -6,14 +6,18 @@ export enum Page {
   Map = 'Map',
   Report = 'Report',
   Profile = 'Profile',
+  TNGov = 'TNGov',
+  TNDashboard = 'TNGov',
+  Agriculture = 'Agriculture',
+  TNAgriculture = 'Agriculture',
+  TNAIAssistant = 'TNAIAssistant',
 }
 
 export type GovtView = 
-  'control-room' | 'issues' | 'map' | 'cctv-grid' | 'sos' | 'profile' | 'analytics' | 'team' | 
+  | 'control-room' | 'issues' | 'map' | 'cctv-grid' | 'sos' | 'profile' | 'analytics' | 'team' | 
   'communications' | 'dataflow' | 'cyber-crime' |
-  // New Department Views
   'health' | 'transport' | 'sanitation' | 'water' | 'electricity' | 'housing' | 
-  'safety' | 'education' | 'finance' | 'public-works' | 'administration';
+  'safety' | 'education' | 'finance' | 'public-works' | 'administration' | 'tn-departments' | string;
 
 
 export type Language = 'en' | 'hi' | 'ta' | 'ml';
@@ -48,6 +52,8 @@ export interface User {
   profilePicture: string;
   location: LocationData;
   role: 'citizen' | 'official';
+  ministryId?: string;
+  ministryName?: string;
   notificationPreferences?: {
     email: boolean;
     push: boolean;
@@ -330,3 +336,297 @@ export interface AIDirective {
     status: 'Pending' | 'Accepted' | 'Completed';
     routePolyline?: [number, number][]; // Simplified route
 }
+
+// ============================================================
+// TAMIL NADU GOVERNMENT EXPANSION TYPES
+// ============================================================
+
+export type TNMinistryCategory =
+  | 'Governance'
+  | 'Infrastructure'
+  | 'Health & Welfare'
+  | 'Education'
+  | 'Agriculture & Environment'
+  | 'Economy & Industry'
+  | 'Social Services'
+  | 'Law & Order'
+  | 'Welfare'
+  | 'Employment'
+  | 'Health'
+  | 'Agriculture';
+
+export interface TNMinistry {
+  id: string;
+  name: string;
+  nameTA: string; // Tamil name
+  category: TNMinistryCategory;
+  description: string;
+  icon: string; // emoji
+  color: string; // CSS gradient
+  services: TNService[];
+  contactEmail?: string;
+  contactPhone?: string;
+  website?: string;
+  minister?: string;
+  headCount?: number;
+  activeSchemesCount?: number;
+}
+
+export interface TNService {
+  id: string;
+  name: string;
+  nameTA?: string;
+  description: string;
+  icon: string;
+  processingDays?: number;
+  fee?: number;
+  eligibility?: string;
+  documents?: string[];
+  applyOnline?: boolean;
+}
+
+export interface TNScheme {
+  id: string;
+  title: string;
+  titleTA?: string;
+  ministryId: string;
+  description: string;
+  eligibility: string;
+  benefits: string[];
+  applicationDeadline?: string;
+  totalBeneficiaries?: number;
+  amountPerBeneficiary?: number;
+  documents?: string[];
+  documentsRequired?: string[];
+  status: 'Active' | 'Inactive' | 'Upcoming';
+  category: TNMinistryCategory;
+  applicationUrl?: string;
+}
+
+export interface TNApplication {
+  id: string;
+  schemeId: string;
+  schemeName: string;
+  ministryName: string;
+  applicantName: string;
+  submittedAt: string;
+  status: 'Pending' | 'Under Review' | 'Approved' | 'Rejected' | 'Completed';
+  referenceNumber: string;
+  expectedCompletion?: string;
+  remarks?: string;
+}
+
+export interface TNAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  ministryId?: string;
+  ministryName?: string;
+  date: string;
+  type: 'Scheme' | 'Event' | 'Alert' | 'Policy';
+  priority: 'Normal' | 'High' | 'Urgent';
+}
+
+// Agriculture Types
+export interface FarmerProfile {
+  id: string;
+  name: string;
+  phone: string;
+  district: string;
+  taluk: string;
+  village: string;
+  landHolding: number; // in acres
+  soilType: string;
+  irrigationType: 'Canal' | 'Borewell' | 'Rainfed' | 'Tank';
+  crops: string[];
+  aadhaar: string;
+  registeredAt: string;
+  bankAccount?: string;
+  ifscCode?: string;
+}
+
+export interface CropAdvisory {
+  id: string;
+  crop: string;
+  season: 'Kharif' | 'Rabi' | 'Zaid' | 'Kuruvai' | 'Samba' | 'Navarai';
+  month: string;
+  advisory: string;
+  advisoryTA?: string;
+  source: string;
+  date?: string;
+  actionItems: string[];
+}
+
+export interface SoilHealthRecord {
+  id: string;
+  farmerId: string;
+  surveyNumber: string;
+  district: string;
+  sampleDate: string;
+  pH: number;
+  nitrogen: 'Low' | 'Medium' | 'High';
+  phosphorus: 'Low' | 'Medium' | 'High';
+  potassium: 'Low' | 'Medium' | 'High';
+  organicCarbon: number;
+  recommendation: string;
+  nextTestDate?: string;
+}
+
+export interface WeatherAlert {
+  id: string;
+  district: string;
+  date: string;
+  alertType: 'Drought' | 'Flood' | 'Cyclone' | 'Heatwave' | 'Cold Wave' | 'Rain';
+  severity: 'Watch' | 'Warning' | 'Emergency';
+  message: string;
+  temperature?: number;
+  humidity?: number;
+  rainfall?: number;
+  windSpeed?: number;
+}
+
+export interface MarketPrice {
+  id: string;
+  commodity: string;
+  commodityTA?: string;
+  market: string;
+  district: string;
+  date: string;
+  minPrice: number;
+  maxPrice: number;
+  modalPrice: number;
+  unit: string;
+  trend: 'Up' | 'Down' | 'Stable';
+  changePercent?: number;
+}
+
+export interface CropRecord {
+  id: string;
+  farmerId: string;
+  cropName: string;
+  variety: string;
+  sowingDate: string;
+  expectedHarvest: string;
+  areaAcres: number;
+  irrigated: boolean;
+  predictedYield?: number; // kg/acre
+  actualYield?: number;
+  season: string;
+}
+
+export interface AgriSubsidy {
+  id: string;
+  name: string;
+  nameTA?: string;
+  category: 'Seed' | 'Fertilizer' | 'Equipment' | 'Insurance' | 'Loan';
+  amount?: number;
+  percentSubsidy?: number;
+  eligibility: string;
+  applicationPeriod: string;
+  status: 'Open' | 'Closed' | 'Upcoming';
+  documentsRequired: string[];
+}
+
+export interface FarmerForumPost {
+  id: string;
+  authorName: string;
+  district: string;
+  title: string;
+  content: string;
+  category: 'Query' | 'Success Story' | 'Alert' | 'Market Info';
+  likes: number;
+  replies: number;
+  createdAt: string;
+  tags: string[];
+}
+
+export interface AIMinistryRoute {
+  intent: string;
+  ministry: string;
+  ministryId: string;
+  suggestedService: string;
+  confidence: number;
+}
+
+export interface TNAILog {
+  id: string;
+  userId?: string;
+  query: string;
+  language: 'en' | 'ta';
+  routedTo?: string;
+  response: string;
+  timestamp: string;
+  helpful?: boolean;
+}
+
+export interface MinistryStory {
+  id: string;
+  ministryId: string;
+  ministryName: string;
+  ministryNameTA: string;
+  avatarIcon: string;
+  avatarImg?: string;
+  avatarBg: string;
+  hasUnread: boolean;
+  slides: Array<{
+    id: string;
+    mediaUrl: string;
+    mediaType: 'image' | 'infographic';
+    caption: string;
+    captionTA: string;
+    ctaText?: string;
+    ctaPage?: Page;
+    ctaServiceId?: string;
+    timestamp: string;
+  }>;
+}
+
+export interface MinistryPostComment {
+  id: string;
+  userName: string;
+  userAvatar: string;
+  userDistrict: string;
+  text: string;
+  timestamp: string;
+  officialReply?: {
+    officialName: string;
+    text: string;
+    timestamp: string;
+  };
+}
+
+export interface MinistryPost {
+  id: string;
+  ministryId: string;
+  ministryName: string;
+  ministryNameTA: string;
+  ministryIcon: string;
+  ministryImg?: string;
+  district: string;
+  timestamp: string;
+  isVerified: boolean;
+  category: string;
+  mediaUrl: string;
+  mediaType?: 'image' | 'video_preview' | 'carousel';
+  mediaList?: string[];
+  headline: string;
+  headlineTA: string;
+  body: string;
+  bodyTA: string;
+  highlights: string[];
+  hashtags: string[];
+  likesCount: number;
+  commentsCount: number;
+  sharesCount: number;
+  isLiked?: boolean;
+  isBookmarked?: boolean;
+  comments?: MinistryPostComment[];
+  actionBtn?: {
+    label: string;
+    labelTA: string;
+    page?: Page;
+    serviceId?: string;
+    phone?: string;
+  };
+}
+

@@ -27,6 +27,9 @@ import propertyTaxPaymentRoutes from "./routes/propertyTaxPaymentRoutes.ts";
 import parkingLotRoutes from "./routes/parkingLotRoutes.ts";
 import parkingSlotRoutes from "./routes/parkingSlotRoutes.ts";
 import parkingBookingRoutes from "./routes/parkingBookingRoutes.ts";
+// === TAMIL NADU GOVERNMENT EXPANSION ROUTES ===
+import tnMinistryRoutes from "./routes/tn/ministryRoutes.ts";
+import tnAgricultureRoutes from "./routes/tn/agricultureRoutes.ts";
 
 if (process.env.NODE_ENV !== "test") {
   import("./workers/notificationWorker.ts");
@@ -90,6 +93,10 @@ app.use("/api/property-tax", propertyTaxRoutes);
 app.use("/api/parking-lots", parkingLotRoutes);
 app.use("/api/parking-slots", parkingSlotRoutes);
 app.use("/api/parking-bookings", parkingBookingRoutes);
+// === TAMIL NADU GOVERNMENT EXPANSION ===
+app.use("/api/tn", tnMinistryRoutes);
+app.use("/api/tn/agriculture", tnAgricultureRoutes);
+
 
 app.get("/", (_req, res) => {
   res.send("System Online ! ");

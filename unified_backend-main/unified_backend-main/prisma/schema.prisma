@@ -12,7 +12,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -66,6 +65,11 @@ model User {
   CommunityCenterbookings CommunityCenterBooking[]
   CommunityCenterpayments CommunityCenterPayment[]
   Parkingbookings         ParkingBooking[]
+
+  // TN Government Relations
+  schemeApplications      SchemeApplication[]
+  farmerProfile           FarmerProfile?
+  tnDocuments             TNDocument[]
 }
 
 model UserSettings {
@@ -614,3 +618,223 @@ enum ParkingBookingStatus {
   CANCELLED
   EXPIRED
 }
+
+// ============================================================
+// TAMIL NADU GOVERNMENT EXPANSION — NEW MODELS
+// ============================================================
+
+enum UserRole {
+  CITIZEN
+  MINISTRY_OFFICIAL
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum SchemeStatus {
+  ACTIVE
+  INACTIVE
+  UPCOMING
+}
+
+enum ApplicationStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum IrrigationType {
+  CANAL
+  BOREWELL
+  RAINFED
+  TANK
+}
+
+model Ministry {
+  id               String  @id @default(uuid())
+  name             String
+  nameTa           String
+  category         String
+  description      String  @db.Text
+  icon             String
+  color            String
+  minister         String?
+  contactEmail     String?
+  contactPhone     String?
+  website          String?
+  activeSchemesCount Int   @default(0)
+  isActive         Boolean @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  schemes          Scheme[]
+  applications     SchemeApplication[]
+
+  @@index([category])
+}
+
+model Scheme {
+  id                   String       @id @default(uuid())
+  title                String
+  titleTa              String?
+  ministryId           String
+  ministry             Ministry     @relation(fields: [ministryId], references: [id])
+  description          String       @db.Text
+  eligibility          String       @db.Text
+  benefits             String[]
+  applicationDeadline  DateTime?
+  totalBeneficiaries   Int?
+  amountPerBeneficiary Float?
+  documents            String[]
+  status               SchemeStatus @default(ACTIVE)
+  category             String
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  applications SchemeApplication[]
+
+  @@index([ministryId])
+  @@index([status])
+  @@index([category])
+}
+
+model SchemeApplication {
+  id              String            @id @default(uuid())
+  schemeId        String
+  scheme          Scheme            @relation(fields: [schemeId], references: [id])
+  ministryId      String
+  ministry        Ministry          @relation(fields: [ministryId], references: [id])
+  userId          Int
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicantName   String
+  applicantPhone  String
+  applicantEmail  String?
+  district        String?
+  referenceNumber String            @unique @default(uuid())
+  status          ApplicationStatus @default(PENDING)
+  remarks         String?           @db.Text
+  documents       String[]
+  submittedAt     DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  expectedCompletion DateTime?
+
+  @@index([userId])
+  @@index([schemeId])
+  @@index([status])
+}
+
+model FarmerProfile {
+  id             String   @id @default(uuid())
+  userId         Int      @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farmerId       String   @unique @default(uuid())
+  district       String
+  taluk          String
+  village        String
+  landHolding    Float    // in acres
+  soilType       String
+  irrigationType IrrigationType
+  crops          String[]
+  bankAccount    String?
+  ifscCode       String?
+  isVerified     Boolean  @default(false)
+  registeredAt   DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  cropRecords      CropRecord[]
+  soilHealthRecord SoilHealthRecord[]
+
+  @@index([district])
+}
+
+model CropRecord {
+  id              String        @id @default(uuid())
+  farmerId        String
+  farmer          FarmerProfile @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  cropName        String
+  variety         String
+  sowingDate      DateTime
+  expectedHarvest DateTime
+  areaAcres       Float
+  irrigated       Boolean       @default(false)
+  predictedYield  Float?
+  actualYield     Float?
+  season          String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([farmerId])
+}
+
+model SoilHealthRecord {
+  id              String        @id @default(uuid())
+  farmerId        String
+  farmer          FarmerProfile @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  surveyNumber    String
+  district        String
+  sampleDate      DateTime
+  pH              Float
+  nitrogen        String        // Low | Medium | High
+  phosphorus      String
+  potassium       String
+  organicCarbon   Float
+  recommendation  String        @db.Text
+  nextTestDate    DateTime?
+  createdAt       DateTime      @default(now())
+
+  @@index([farmerId])
+  @@index([district])
+}
+
+model MarketPrice {
+  id            String   @id @default(uuid())
+  commodity     String
+  commodityTa   String?
+  market        String
+  district      String
+  date          DateTime @default(now())
+  minPrice      Float
+  maxPrice      Float
+  modalPrice    Float
+  unit          String
+  trend         String   // Up | Down | Stable
+  changePercent Float?
+  source        String   @default("APMC")
+  createdAt     DateTime @default(now())
+
+  @@index([commodity])
+  @@index([district])
+  @@index([date])
+}
+
+model AILog {
+  id          String   @id @default(uuid())
+  userId      Int?
+  query       String   @db.Text
+  language    String   @default("en") // en | ta
+  routedTo    String?  // ministryId
+  response    String   @db.Text
+  model       String   @default("gemini-2.0-flash")
+  latencyMs   Int?
+  helpful     Boolean?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([routedTo])
+}
+
+model TNDocument {
+  id           String  @id @default(uuid())
+  userId       Int
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentType String
+  fileName     String
+  fileUrl      String
+  ministryId   String?
+  schemeId     String?
+  uploadedAt   DateTime @default(now())
+
+  @@index([userId])
+}
+

@@ -1,4 +1,3 @@
-
 import React, { useState, useContext, useEffect } from 'react';
 import GovtHeader from './components/GovtHeader';
 import GovtBottomNav from './components/GovtBottomNav';
@@ -26,11 +25,12 @@ import EducationView from './views/EducationView';
 import CCTVView from './views/CCTVView';
 
 import { DetailedReport, ReportStatus, SOSAlert, GovtView, Announcement, TeamMember } from '../../types';
+import { TN_MINISTRIES } from '../../data/tnMinistriesData';
 import IssueDetailDrawer from './components/IssueDetailDrawer';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { UserContext } from '../../contexts/UserContext';
 import * as mockApi from '../../api/mockApi';
-
+import MinistryAdminView from './views/MinistryAdminView';
 
 interface GovtDashboardPageProps {
     reports: DetailedReport[];
@@ -40,10 +40,19 @@ interface GovtDashboardPageProps {
     onSOSAction: (alertId: number, action: 'Acknowledge' | 'Resolve') => void;
 }
 
+// Dedicated Executive State Officer View for any of the 34 Tamil Nadu Departments
+const StateMinistryControlView: React.FC<{ ministryId?: string; onSelectDept: (id: string) => void; onBackToMaster?: () => void }> = ({ ministryId, onSelectDept, onBackToMaster }) => {
+    return (
+        <MinistryAdminView
+            ministryId={ministryId}
+            onSelectMinistry={(id) => onSelectDept(id)}
+            onBackToCommandCenter={onBackToMaster}
+        />
+    );
+};
 
 const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialReports, onUpdateReportStatus, onAssignReport, alerts: initialAlerts, onSOSAction }) => {
     const { user } = useContext(UserContext);
-    // FIX: Changed 'dashboard' to 'control-room' to match GovtView type
     const [activeView, setActiveView] = useState<GovtView>('control-room');
     const [selectedIssue, setSelectedIssue] = useState<DetailedReport | null>(null);
     const [announcements, setAnnouncements] = useState<Announcement[]>([]);
@@ -54,17 +63,11 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
     const [reports, setReports] = useState<DetailedReport[]>(initialReports);
     const [alerts, setAlerts] = useState<SOSAlert[]>(initialAlerts);
 
-    useEffect(() => {
-        setReports(initialReports);
-    }, [initialReports]);
-
-    useEffect(() => {
-        setAlerts(initialAlerts);
-    }, [initialAlerts]);
+    useEffect(() => { setReports(initialReports); }, [initialReports]);
+    useEffect(() => { setAlerts(initialAlerts); }, [initialAlerts]);
 
     useEffect(() => {
         setIsLoading(true);
-
         const fetchData = async () => {
             const [announcementData, teamData] = await Promise.all([
                 mockApi.getAnnouncements(),
@@ -74,23 +77,18 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
             setTeam(teamData);
             setIsLoading(false);
         };
-        
-        const timer = setTimeout(fetchData, 500); // Simulate network delay
+        const timer = setTimeout(fetchData, 300);
         return () => clearTimeout(timer);
-        
     }, [activeView]);
 
-
-    if (!user) { 
-        return null;
-    }
+    if (!user) return null;
 
     const handleAssignIssue = (issueId: number, assigneeName: string) => {
         onAssignReport(issueId, assigneeName);
         setSelectedIssue(prev => prev && prev.id === issueId ? { ...prev, assigned_to: { name: assigneeName, id: assigneeName, role: 'Officer' }, status: ReportStatus.UnderReview } : prev);
         showToast(`Issue #${issueId} assigned to ${assigneeName}`);
     };
-    
+
     const handleStatusChange = (issueId: number, newStatus: ReportStatus) => {
         onUpdateReportStatus(issueId, newStatus);
         setSelectedIssue(prev => prev && prev.id === issueId ? { ...prev, status: newStatus } : null);
@@ -102,7 +100,7 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
         setAnnouncements(prev => [newAnnouncement, ...prev]);
         showToast('Announcement published successfully!');
     };
-    
+
     const handleAddTeamMember = async (memberData: Pick<TeamMember, 'name' | 'role'>) => {
         const newMember = await mockApi.addTeamMember(memberData);
         setTeam(prev => [newMember, ...prev]);
@@ -125,7 +123,6 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
         }
     };
 
-
     const renderView = () => {
         switch (activeView) {
             case 'control-room':
@@ -141,14 +138,7 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
             case 'analytics':
                 return <AnalyticsView issues={reports} isLoading={isLoading} />;
             case 'team':
-                return <TeamManagementView 
-                    team={team}
-                    issues={reports}
-                    isLoading={isLoading} 
-                    onAddMember={handleAddTeamMember}
-                    onUpdateMember={handleUpdateTeamMember}
-                    onDeleteMember={handleDeleteTeamMember}
-                />;
+                return <TeamManagementView team={team} issues={reports} isLoading={isLoading} onAddMember={handleAddTeamMember} onUpdateMember={handleUpdateTeamMember} onDeleteMember={handleDeleteTeamMember} />;
             case 'communications':
                 return <CommunicationsView announcements={announcements} onCreate={handleCreateAnnouncement} isLoading={isLoading} />;
             case 'dataflow':
@@ -179,7 +169,11 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
             case 'administration':
                  return <ProfileView isLoading={isLoading} />;
             default:
-                // FIX: Changed 'dashboard' fallback to 'control-room'
+                // Check if activeView corresponds to any of the 34 TN State Department IDs
+                const matchMinistry = TN_MINISTRIES.find(m => m.id === activeView);
+                if (matchMinistry || activeView === 'tn-departments') {
+                    return <StateMinistryControlView ministryId={matchMinistry?.id || 'public-admin'} onSelectDept={(id) => setActiveView(id as GovtView)} />;
+                }
                 return <ControlRoomView reports={reports} onSelectIssue={setSelectedIssue} isLoading={isLoading} alerts={alerts} />;
         }
     };
@@ -201,6 +195,7 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
                 onClose={() => setSelectedIssue(null)}
                 onAssign={handleAssignIssue}
                 onStatusChange={handleStatusChange}
+                team={team}
             />
         </div>
     );
