@@ -13,7 +13,7 @@ services:
     plan: free
     rootDir: unified_backend-main/unified_backend-main
     buildCommand: npm install --legacy-peer-deps && npx prisma generate
-    startCommand: npx prisma db push --skip-generate && npm start
+    startCommand: npx prisma db push && npm start
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION
