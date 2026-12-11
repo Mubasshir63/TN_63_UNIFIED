@@ -1,5 +1,5 @@
 /**
- * Creates demo government logins (minister, MLA, village officer, water officer) so the routing can be seen.
+ * Creates the state admin login and demo government logins (minister, MLA, village officer, water officer) so the routing can be seen.
  * Run once after the first deploy:  OFFICIAL_PASSWORD='something-strong' npx tsx scripts/seed-officials.ts
  * Real accounts are created by the state admin with POST /api/users/officials.
  */
@@ -14,6 +14,7 @@ if (!pw || pw.length < 8) { console.error("Set OFFICIAL_PASSWORD (8+ characters)
 
 const base = { state: "Tamil Nadu", district: "Chennai" };
 const people = [
+  { role: "ADMIN", full_name: "State Administrator", email: "admin@unified.gov", designation: "State Administrator", govLevel: "STATE" },
   { role: "MINISTER", full_name: "Minister of Public Works", email: "minister.works@unified.gov", designation: "Minister, Public Works", department: "public-works", govLevel: "STATE" },
   { role: "MLA", full_name: "MLA, Mylapore", email: "mla.mylapore@unified.gov", designation: "MLA, Mylapore", constituency: "Mylapore", govLevel: "TALUK" },
   { role: "OFFICER", full_name: "VAO, Adyar", email: "vao.adyar@unified.gov", designation: "Village Administrative Officer", department: "public-works", govLevel: "VILLAGE", village: "Adyar" },
