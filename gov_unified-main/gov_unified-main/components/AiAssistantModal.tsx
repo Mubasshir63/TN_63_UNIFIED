@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { withPortal } from './withPortal';
 import { useTranslation } from '../hooks/useTranslation';
 import { AiAssistantIcon } from './icons/NavIcons';
 import { GoogleGenAI } from "@google/genai";
@@ -117,7 +118,7 @@ const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ onClose }) => {
             >
                 <header className="flex items-center p-4 border-b border-gray-200 flex-shrink-0">
                     <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 text-green-600"><AiAssistantIcon /></div>
+                        <div className="w-8 h-8 text-crimson-600"><AiAssistantIcon /></div>
                         <h2 className="text-lg font-bold text-gray-800">UNGAL SATTAM</h2>
                     </div>
                     <button onClick={onClose} className="ml-auto p-2 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
@@ -126,7 +127,7 @@ const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ onClose }) => {
                 <main className="flex-1 overflow-y-auto p-4 space-y-4">
                     {messages.map((msg, index) => (
                         <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-xs md:max-w-md p-3 rounded-2xl ${msg.role === 'user' ? 'bg-green-600 text-white rounded-br-lg' : 'bg-gray-200 text-gray-800 rounded-bl-lg'}`}>
+                            <div className={`max-w-xs md:max-w-md p-3 rounded-2xl ${msg.role === 'user' ? 'bg-primary-600 text-white rounded-br-lg' : 'bg-gray-200 text-gray-800 rounded-bl-lg'}`}>
                                 <p className="text-sm whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: msg.text.replace(/\n/g, '<br />') }}></p>
                             </div>
                         </div>
@@ -153,13 +154,13 @@ const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ onClose }) => {
                             onChange={(e) => setInput(e.target.value)}
                             onKeyPress={handleKeyPress}
                             placeholder="Ask about legal rights, FIRs..."
-                            className="flex-1 px-4 py-2.5 bg-gray-100 border-2 border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white"
+                            className="flex-1 px-4 py-2.5 bg-gray-100 border-2 border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white"
                             disabled={isLoading}
                         />
                         <button 
                             onClick={handleSend}
                             disabled={isLoading || input.trim() === ''}
-                            className="w-10 h-10 flex items-center justify-center bg-green-600 text-white rounded-full transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed hover:bg-green-700"
+                            className="w-10 h-10 flex items-center justify-center bg-primary-600 text-white rounded-full transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed hover:bg-primary-700"
                         >
                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
@@ -172,4 +173,4 @@ const AiAssistantModal: React.FC<AiAssistantModalProps> = ({ onClose }) => {
     );
 };
 
-export default AiAssistantModal;
+export default withPortal(AiAssistantModal);

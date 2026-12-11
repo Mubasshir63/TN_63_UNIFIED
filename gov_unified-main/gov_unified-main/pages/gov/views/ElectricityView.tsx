@@ -16,16 +16,16 @@ interface ElectricityViewProps {
     issues: DetailedReport[];
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 
 const powerConsumptionData = {
     labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
-    datasets: [{ label: 'Demand (MW)', data: [1200, 1100, 1500, 1800, 1750, 2100], borderColor: '#facc15', backgroundColor: 'rgba(250, 204, 21, 0.2)', fill: true, tension: 0.4 }],
+    datasets: [{ label: 'Demand (MW)', data: [1200, 1100, 1500, 1800, 1750, 2100], borderColor: '#F5B800', backgroundColor: 'rgba(250, 204, 21, 0.2)', fill: true, tension: 0.4 }],
 };
 
 const powerSourceData = {
     labels: ['Thermal', 'Solar', 'Wind', 'Hydro'],
-    datasets: [{ data: [65, 20, 10, 5], backgroundColor: ['#f97316', '#facc15', '#38bdf8', '#60a5fa'], borderWidth: 0 }],
+    datasets: [{ data: [65, 20, 10, 5], backgroundColor: ['#D69A00', '#F5B800', '#F5B800', '#CF3A4F'], borderWidth: 0 }],
 };
 
 const ElectricityView: React.FC<ElectricityViewProps> = ({ isLoading: initialIsLoading, issues }) => {

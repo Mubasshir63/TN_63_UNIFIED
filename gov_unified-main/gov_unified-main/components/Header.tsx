@@ -32,7 +32,7 @@ const Header: React.FC<HeaderProps> = ({
         <header className="sticky top-0 z-20 flex items-center justify-between p-4 bg-white/80 backdrop-blur-sm border-b border-gray-200">
             <button
                 onClick={onProfileClick}
-                className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-offset-2 ring-green-500 focus:outline-none focus:ring-green-700 transition flex-shrink-0"
+                className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-offset-2 ring-primary-500 focus:outline-none focus:ring-crimson-700 transition flex-shrink-0"
                 aria-label="Open Profile"
             >
                 <img src={user?.profilePicture} alt="Profile" className="w-full h-full object-cover" />
@@ -45,7 +45,7 @@ const Header: React.FC<HeaderProps> = ({
                 <input
                     type="text"
                     placeholder={searchPlaceholder}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-full bg-gray-100 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent focus:bg-white focus:shadow-md transition-all placeholder:text-gray-500 disabled:bg-gray-200/60 disabled:cursor-not-allowed"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-full bg-gray-100 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent focus:bg-white focus:shadow-md transition-all placeholder:text-gray-500 disabled:bg-gray-200/60 disabled:cursor-not-allowed"
                     value={searchQuery}
                     onChange={onSearchChange}
                     aria-label="Search"

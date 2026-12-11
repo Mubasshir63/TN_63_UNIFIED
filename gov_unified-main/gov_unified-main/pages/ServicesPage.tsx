@@ -1,58 +1,61 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { Page } from '../types';
+import { PHOTOS } from '../data/photos';
 import {
     NewReportIcon, MedicalHelpIcon, WaterPowerIcon, TransportIcon, ComplaintIcon, GovtPortalsIcon, DownloadIcon,
     DocumentTextIcon, UserCircleIcon, BloodBankIcon, HeartIcon, AmbulanceIcon, PayBillsIcon, ParkingIcon,
     WasteTrackerIcon, NewConnectionIcon, LocalEventsIcon, VolunteerIcon, HomeIcon,
-    SchemeIcon, LegalHelpIcon, KeyIcon, ShieldCheckIcon, PregnantWomanIcon
+    UsersIcon, SchemeIcon, LegalHelpIcon, KeyIcon, ShieldCheckIcon, PregnantWomanIcon
 } from '../components/icons/NavIcons';
 
 // High-fidelity service data with matching images
 const services = [
     // Featured
-    { key: 'fileNewReport', nameKey: 'fileNewReport', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&q=80&w=400', featured: true, icon: <NewReportIcon /> },
-    { key: 'medicalHelp', nameKey: 'medicalHelp', categoryKey: 'medical', image: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=400', featured: true, icon: <MedicalHelpIcon /> },
-    { key: 'momsCare', nameKey: "momsCare", categoryKey: 'medical', image: 'https://images.unsplash.com/photo-1555252333-9f8e92e65ee9?auto=format&fit=crop&q=80&w=400', featured: true, icon: <PregnantWomanIcon /> },
-    { key: 'waterPower', nameKey: 'waterPower', categoryKey: 'utilities', image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&q=80&w=400', featured: true, icon: <WaterPowerIcon /> },
+    { key: 'fileNewReport', nameKey: 'fileNewReport', categoryKey: 'govt', image: PHOTOS['svc-filereport'], featured: true, icon: <NewReportIcon /> },
+    { key: 'medicalHelp', nameKey: 'medicalHelp', categoryKey: 'medical', image: PHOTOS['svc-medicalhelp'], featured: true, icon: <MedicalHelpIcon /> },
+    { key: 'momsCare', nameKey: "momsCare", categoryKey: 'medical', image: PHOTOS['svc-momscare'], featured: true, icon: <PregnantWomanIcon /> },
+    { key: 'waterPower', nameKey: 'waterPower', categoryKey: 'utilities', image: PHOTOS['svc-waterpower'], featured: true, icon: <WaterPowerIcon /> },
     
     // Govt
-    { key: 'cyberSafety', nameKey: 'cyberSafety', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=400', icon: <ShieldCheckIcon /> },
-    { key: 'govtSchemes', nameKey: 'govtSchemes', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?auto=format&fit=crop&q=80&w=400', icon: <SchemeIcon /> },
-    { key: 'legalHelp', nameKey: 'legalHelp', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=400', icon: <LegalHelpIcon /> },
-    { key: 'complaintRegistration', nameKey: 'complaintRegistration', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=400', icon: <ComplaintIcon /> },
-    { key: 'govtPortals', nameKey: 'govtPortals', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=400', icon: <GovtPortalsIcon /> },
-    { key: 'downloadCenter', nameKey: 'downloadCenter', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&q=80&w=400', icon: <DownloadIcon /> },
-    { key: 'aadhaarServices', nameKey: 'aadhaarServices', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&q=80&w=400', icon: <UserCircleIcon /> },
-    { key: 'passportSeva', nameKey: 'passportSeva', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1544027993-37dbfe43562a?auto=format&fit=crop&q=80&w=400', icon: <DocumentTextIcon /> },
-    { key: 'digitalLocker', nameKey: 'digitalLocker', categoryKey: 'govt', image: 'https://images.unsplash.com/photo-1633265485768-30698f1d113f?auto=format&fit=crop&q=80&w=400', icon: <KeyIcon /> },
+    { key: 'cyberSafety', nameKey: 'cyberSafety', categoryKey: 'govt', image: PHOTOS['svc-cybersafety'], icon: <ShieldCheckIcon /> },
+    { key: 'govtSchemes', nameKey: 'govtSchemes', categoryKey: 'govt', image: PHOTOS['svc-govtschemes'], icon: <SchemeIcon /> },
+    { key: 'legalHelp', nameKey: 'legalHelp', categoryKey: 'govt', image: PHOTOS['svc-legalhelp'], icon: <LegalHelpIcon /> },
+    { key: 'complaintRegistration', nameKey: 'complaintRegistration', categoryKey: 'govt', image: PHOTOS['svc-complaint'], icon: <ComplaintIcon /> },
+    { key: 'govtPortals', nameKey: 'govtPortals', categoryKey: 'govt', image: PHOTOS['svc-govtportals'], icon: <GovtPortalsIcon /> },
+    { key: 'downloadCenter', nameKey: 'downloadCenter', categoryKey: 'govt', image: PHOTOS['svc-download'], icon: <DownloadIcon /> },
+    { key: 'aadhaarServices', nameKey: 'aadhaarServices', categoryKey: 'govt', image: PHOTOS['svc-aadhaar'], icon: <UserCircleIcon /> },
+    { key: 'passportSeva', nameKey: 'passportSeva', categoryKey: 'govt', image: PHOTOS['svc-passport'], icon: <DocumentTextIcon /> },
+    { key: 'digitalLocker', nameKey: 'digitalLocker', categoryKey: 'govt', image: PHOTOS['svc-digitallocker'], icon: <KeyIcon /> },
     
     // Medical
-    { key: 'findBloodBanks', nameKey: 'findBloodBanks', categoryKey: 'medical', image: 'https://images.unsplash.com/photo-1615461066841-6116ecaaba74?auto=format&fit=crop&q=80&w=400', icon: <BloodBankIcon /> },
-    { key: 'bookVaccination', nameKey: 'bookVaccination', categoryKey: 'medical', image: 'https://images.unsplash.com/photo-1618961734760-466979ec35b0?auto=format&fit=crop&q=80&w=400', icon: <HeartIcon /> },
-    { key: 'emergencyAmbulance', nameKey: 'emergencyAmbulance', categoryKey: 'medical', image: 'https://images.unsplash.com/photo-1587350859727-41846b01f9cc?auto=format&fit=crop&q=80&w=400', icon: <AmbulanceIcon /> },
+    { key: 'findBloodBanks', nameKey: 'findBloodBanks', categoryKey: 'medical', image: PHOTOS['svc-bloodbank'], icon: <BloodBankIcon /> },
+    { key: 'bookVaccination', nameKey: 'bookVaccination', categoryKey: 'medical', image: PHOTOS['svc-vaccination'], icon: <HeartIcon /> },
+    { key: 'emergencyAmbulance', nameKey: 'emergencyAmbulance', categoryKey: 'medical', image: PHOTOS['svc-ambulance'], icon: <AmbulanceIcon /> },
       
     // Transport
-    { key: 'transportInfo', nameKey: 'transportInfo', categoryKey: 'transport', image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=400', icon: <TransportIcon /> },
-    { key: 'metroCardRecharge', nameKey: 'metroCardRecharge', categoryKey: 'transport', image: 'https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&q=80&w=400', icon: <PayBillsIcon /> },
-    { key: 'parkingFinder', nameKey: 'parkingFinder', categoryKey: 'transport', image: 'https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&q=80&w=400', icon: <ParkingIcon /> },
+    { key: 'transportInfo', nameKey: 'transportInfo', categoryKey: 'transport', image: PHOTOS['svc-transport'], icon: <TransportIcon /> },
+    { key: 'metroCardRecharge', nameKey: 'metroCardRecharge', categoryKey: 'transport', image: PHOTOS['svc-metro'], icon: <PayBillsIcon /> },
+    { key: 'parkingFinder', nameKey: 'parkingFinder', categoryKey: 'transport', image: PHOTOS['svc-parking'], icon: <ParkingIcon /> },
     
     // Utilities
-    { key: 'wasteTracker', nameKey: 'wasteTracker', categoryKey: 'utilities', image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&q=80&w=400', icon: <WasteTrackerIcon /> },
-    { key: 'newConnection', nameKey: 'newConnection', categoryKey: 'utilities', image: 'https://images.unsplash.com/photo-1558449028-b53a39d100fc?auto=format&fit=crop&q=80&w=400', icon: <NewConnectionIcon /> },
+    { key: 'wasteTracker', nameKey: 'wasteTracker', categoryKey: 'utilities', image: PHOTOS['svc-waste'], icon: <WasteTrackerIcon /> },
+    { key: 'newConnection', nameKey: 'newConnection', categoryKey: 'utilities', image: PHOTOS['svc-newconnection'], icon: <NewConnectionIcon /> },
     
     // Community
-    { key: 'localEvents', nameKey: 'localEvents', categoryKey: 'community', image: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=400', icon: <LocalEventsIcon /> },
-    { key: 'volunteer', nameKey: 'volunteer', categoryKey: 'community', image: 'https://images.unsplash.com/photo-1559027615-cd169c5a242c?auto=format&fit=crop&q=80&w=400', icon: <VolunteerIcon /> },
-    { key: 'communityCenters', nameKey: 'communityCenters', categoryKey: 'community', image: 'https://images.unsplash.com/photo-1524813685485-3de527c4f4c9?auto=format&fit=crop&q=80&w=400', icon: <HomeIcon isActive /> },
+    { key: 'localEvents', nameKey: 'localEvents', categoryKey: 'community', image: PHOTOS['svc-events'], icon: <LocalEventsIcon /> },
+    { key: 'reminders', nameKey: 'reminders', categoryKey: 'govt', image: PHOTOS['svc-reminders'], featured: true, icon: <PayBillsIcon /> },
+    { key: 'neighbourhood', nameKey: 'neighbourhood', categoryKey: 'community', image: PHOTOS['svc-neighbourhood'], featured: true, icon: <UsersIcon /> },
+    { key: 'volunteer', nameKey: 'volunteer', categoryKey: 'community', image: PHOTOS['svc-volunteer'], icon: <VolunteerIcon /> },
+    { key: 'communityCenters', nameKey: 'communityCenters', categoryKey: 'community', image: PHOTOS['svc-community'], icon: <HomeIcon isActive /> },
 
     // Housing
-    { key: 'propertyTax', nameKey: 'propertyTax', categoryKey: 'housing', image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=400', icon: <PayBillsIcon /> },
-    { key: 'landRecords', nameKey: 'landRecords', categoryKey: 'housing', image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=400', icon: <DocumentTextIcon /> },
+    { key: 'propertyTax', nameKey: 'propertyTax', categoryKey: 'housing', image: PHOTOS['svc-propertytax'], icon: <PayBillsIcon /> },
+    { key: 'landRecords', nameKey: 'landRecords', categoryKey: 'housing', image: PHOTOS['svc-landrecords'], icon: <DocumentTextIcon /> },
 
     // Education
-    { key: 'schoolAdmissions', nameKey: 'schoolAdmissions', categoryKey: 'education', image: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=400', icon: <GovtPortalsIcon /> },
-    { key: 'publicLibraries', nameKey: 'publicLibraries', categoryKey: 'education', image: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=400', icon: <GovtPortalsIcon /> },
+    { key: 'schoolAdmissions', nameKey: 'schoolAdmissions', categoryKey: 'education', image: PHOTOS['svc-schools'], icon: <GovtPortalsIcon /> },
+    { key: 'publicLibraries', nameKey: 'publicLibraries', categoryKey: 'education', image: PHOTOS['svc-library'], icon: <GovtPortalsIcon /> },
 ];
 
 const categories = [
@@ -78,7 +81,7 @@ const CategoryChip: React.FC<{ label: string; isActive: boolean; onClick: () => 
 );
 
 const ServiceImageCard: React.FC<{ service: typeof services[0]; onClick: () => void; t: (key: any) => string; }> = ({ service, onClick, t }) => (
-    <button onClick={onClick} className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden group shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+    <button onClick={onClick} className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden group shadow-lg bg-gradient-to-br from-crimson-600 to-crimson-900 transform hover:-translate-y-1 transition-all duration-300">
         <img src={service.image} alt={t(service.nameKey as any)} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
         <div className="absolute top-3 left-3 bg-white/20 backdrop-blur-md rounded-xl p-2 border border-white/30 text-white shadow-xl">

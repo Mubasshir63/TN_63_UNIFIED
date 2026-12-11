@@ -1,10 +1,15 @@
+import BrandLogo from '../components/BrandLogo';
+import BrandMapLogo from '../components/BrandMapLogo';
+import Patrons from '../components/Patrons';
 import React, { useState } from 'react';
 import type { LocationData, User } from '../types';
 import { INDIAN_STATES, LOCATION_COORDS } from '../constants';
 import { useTranslation } from '../hooks/useTranslation';
-import { ArrowLeftIcon } from '../components/icons/NavIcons';
+import { ArrowLeftIcon, MicrophoneIcon } from '../components/icons/NavIcons';
 import { cloudCore } from '../api/backendCore';
 import { TN_MINISTRIES } from '../data/tnMinistriesData';
+import { LegalSheet } from '../components/LegalContent';
+import type { LegalKind } from '../data/legalText';
 
 interface LoginPageProps {
   onLogin: (identifier: string, password: string) => void;
@@ -14,39 +19,7 @@ interface LoginPageProps {
 }
 
 const TricolorLogo: React.FC<{ size?: 'sm' | 'lg' }> = ({ size = 'lg' }) => (
-    <div className="flex flex-col items-center">
-        <svg height={size === 'lg' ? "50" : "30"} viewBox="0 0 200 40" className="w-64 sm:w-80">
-            <defs>
-                <linearGradient id="tricolorGradientLogin" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#FF9933" />
-                    <stop offset="33%" stopColor="#FF9933" />
-                    <stop offset="33.01%" stopColor="#FFFFFF" />
-                    <stop offset="48%" stopColor="#FFFFFF" />
-                    <stop offset="48.01%" stopColor="#000080" />
-                    <stop offset="51.99%" stopColor="#000080" />
-                    <stop offset="52%" stopColor="#FFFFFF" />
-                    <stop offset="66.99%" stopColor="#FFFFFF" />
-                    <stop offset="67%" stopColor="#138808" />
-                    <stop offset="100%" stopColor="#138808" />
-                </linearGradient>
-            </defs>
-            <text
-                x="50%"
-                y="50%"
-                dy=".35em"
-                textAnchor="middle"
-                fontSize="36"
-                fontFamily="Inter, sans-serif"
-                fontWeight="900"
-                fill="url(#tricolorGradientLogin)"
-                stroke="#1e293b"
-                strokeWidth="0.5"
-                letterSpacing="2"
-            >
-                UNIFIED
-            </text>
-        </svg>
-    </div>
+    <BrandLogo size={size === 'lg' ? 'lg' : 'sm'} tone="light" withTagline={size === 'lg'} />
 );
 
 const LocationSetup: React.FC<{ onLocationSet: (location: LocationData) => void }> = ({ onLocationSet }) => {
@@ -91,10 +64,22 @@ const LocationSetup: React.FC<{ onLocationSet: (location: LocationData) => void 
     );
 };
 
+const fmtAadhaar = (v: string) => v.replace(/(\d{4})(?=\d)/g, '$1 ');
+
+const Field: React.FC<{ label: string; hint?: string; error?: string; children: React.ReactNode }> = ({ label, hint, error, children }) => (
+    <label className="block">
+        <span className="flex justify-between items-baseline mb-1"><span className="text-[11px] font-black text-ink-500 uppercase tracking-wider">{label}</span>{hint && !error && <span className="text-[10px] text-ink-400 font-semibold">{hint}</span>}</span>
+        {children}
+        {error && <span className="block mt-1 text-[11px] font-bold text-crimson-600 animate-fadeInUp">{error}</span>}
+    </label>
+);
+
 type View = 'selection' | 'citizen' | 'government';
 
 const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, onLoginSuccess }) => {
+    const { language, setLanguage, t } = useTranslation();
     const [view, setView] = useState<View>('selection');
+    const [legal, setLegal] = useState<LegalKind | null>(null);
     const [step, setStep] = useState(1);
     const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
     const [name, setName] = useState('');
@@ -104,6 +89,15 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, 
     const [govEmail, setGovEmail] = useState('');
     const [govPassword, setGovPassword] = useState('');
     const [selectedMinistryId, setSelectedMinistryId] = useState<string>('all');
+    const [touched, setTouched] = useState<Record<string, boolean>>({});
+    const [showPw, setShowPw] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const touch = (k: string) => setTouched(p => ({ ...p, [k]: true }));
+    const nameOk = name.trim().length >= 3;
+    const phoneOk = /^[6-9]\d{9}$/.test(phone);
+    const aadhaarOk = aadhaar.length === 12;
+    const passwordOk = authMode === 'signup' ? password.length >= 8 : password.length >= 1;
+    const strength = Math.min(4, (password.length >= 8 ? 1 : 0) + (/[A-Z]/.test(password) ? 1 : 0) + (/\d/.test(password) ? 1 : 0) + (/[^A-Za-z0-9]/.test(password) ? 1 : 0));
 
     const [isRecordingVoice, setIsRecordingVoice] = useState(false);
     const [voiceTimer, setVoiceTimer] = useState(4);
@@ -162,12 +156,16 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, 
         }
     };
 
-    const inputClasses = "w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-2 focus:ring-teal-500 outline-none transition-all font-medium text-slate-800";
+    const fieldInput = "w-full px-4 py-3.5 bg-ink-50 border-2 border-ink-100 rounded-2xl focus:border-crimson-500 focus:bg-white outline-none transition-all font-semibold text-ink-900 placeholder:text-ink-300";
 
-    const handleCitizenSubmit = (e: React.FormEvent) => {
+    const handleCitizenSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (authMode === 'login') onLogin(phone, password);
-        else setStep(2);
+        setTouched({ name: true, phone: true, aadhaar: true, password: true });
+        if (!phoneOk || !passwordOk || (authMode === 'signup' && (!nameOk || !aadhaarOk))) return;
+        if (authMode === 'login') {
+            setBusy(true);
+            try { await Promise.resolve(onLogin(phone, password)); } finally { setBusy(false); }
+        } else setStep(2);
     };
 
     if (step === 2) return (
@@ -177,130 +175,149 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, 
     );
 
     return (
-        <div className="h-full w-full bg-slate-50 flex flex-col relative overflow-hidden">
+        <div className="h-full w-full bg-gradient-to-b from-crimson-700 via-crimson-900 to-crimson-950 flex flex-col relative overflow-hidden">
+            <LegalSheet kind={legal} onClose={() => setLegal(null)} />
             {/* Background Decorative Elements */}
-            <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-teal-50 to-transparent pointer-events-none opacity-50"></div>
-            <div className="absolute -top-20 -right-20 w-64 h-64 bg-teal-100 rounded-full blur-3xl opacity-30"></div>
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-teal-100 rounded-full blur-3xl opacity-30"></div>
+            <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-brand-400/20 to-transparent pointer-events-none"></div>
+            <div className="absolute -top-20 -right-20 w-64 h-64 bg-brand-400 rounded-full blur-3xl opacity-20"></div>
+            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-brand-400 rounded-full blur-3xl opacity-20"></div>
 
+            <Patrons size={56} delay=".1s" />
+            <div className="absolute top-7 left-1/2 -translate-x-1/2 z-20 flex rounded-full bg-black/25 backdrop-blur border border-white/20 p-0.5 text-xs font-bold">
+                {(['en', 'ta'] as const).map(l => (
+                    <button key={l} onClick={() => setLanguage(l)} className={`px-3 py-1.5 rounded-full transition-colors ${language === l ? 'bg-brand-400 text-ink-950' : 'text-white/80'}`}>{l === 'en' ? 'EN' : 'தமிழ்'}</button>
+                ))}
+            </div>
             <div className="flex-1 flex flex-col items-center justify-center p-6 z-10">
                 {view === 'selection' ? (
                     <div className="w-full max-sm text-center space-y-12 animate-scaleIn">
-                        <div className="space-y-3">
-                            <TricolorLogo />
-                            <p className="text-slate-500 font-bold uppercase tracking-[0.2em] text-[10px]">Smart Infrastructure Platform</p>
+                        <div className="flex flex-col items-center">
+                            <BrandMapLogo size={210} className="mb-3" />
+                            <h1 className="fx-rise text-4xl font-black tracking-tight text-brand-300">Unified</h1>
+                            <p className="fx-rise text-white/70 font-bold uppercase tracking-[0.2em] text-[10px] mt-1" style={{ animationDelay: '.15s' }}>{t('loginTagline')}</p>
                         </div>
 
                         <div className="space-y-4">
                             <button 
                                 onClick={() => setView('citizen')} 
-                                className="w-full py-5 bg-white border-2 border-slate-100 rounded-3xl shadow-xl shadow-slate-200/50 flex flex-col items-center group hover:border-teal-500 transition-all active:scale-95"
+                                className="fx-rise fx-tilt fx-shine w-full py-5 bg-white border-2 border-slate-100 rounded-3xl shadow-xl shadow-slate-200/50 flex flex-col items-center group hover:border-teal-500 transition-all active:scale-95"
                             >
-                                <span className="text-lg font-black text-slate-800">Citizen Hub</span>
-                                <span className="text-xs font-bold text-teal-600 mt-1 uppercase tracking-widest">Access Services</span>
+                                <span className="text-lg font-black text-slate-800">{t('citizenHub')}</span>
+                                <span className="text-xs font-bold text-teal-600 mt-1 uppercase tracking-widest">{t('accessServices')}</span>
                             </button>
 
                             <button 
                                 onClick={() => setView('government')} 
-                                className="w-full py-5 bg-slate-900 rounded-3xl shadow-2xl shadow-slate-900/30 flex flex-col items-center transform hover:bg-slate-800 transition-all active:scale-95"
+                                className="fx-rise fx-tilt w-full py-5 bg-ink-900 border border-brand-400/40 rounded-3xl shadow-2xl shadow-slate-900/30 flex flex-col items-center transform hover:bg-slate-800 transition-all active:scale-95"
                             >
-                                <span className="text-lg font-black text-white tracking-wide">Official Portal</span>
-                                <span className="text-xs font-bold text-teal-400 mt-1 uppercase tracking-widest">Government Login</span>
+                                <span className="text-lg font-black text-white tracking-wide">{t('officialPortal')}</span>
+                                <span className="text-xs font-bold text-teal-400 mt-1 uppercase tracking-widest">{t('governmentLogin')}</span>
                             </button>
                         </div>
 
-                        <p className="text-slate-400 text-xs font-semibold leading-relaxed px-8">
-                            A secure Digital India platform for connecting citizens with government services in real-time.
-                        </p>
+                        <div className="grid grid-cols-3 gap-2 px-1">
+                            {[[t('chipReport'), t('chipReportSub')], [t('chipTrack'), t('chipTrackSub')], [t('chipSos'), t('chipSosSub')]].map(([a, b], i) => (
+                                <div key={a} className="fx-rise rounded-2xl bg-white/10 backdrop-blur border border-white/15 py-2.5" style={{ animationDelay: `${0.35 + i * 0.12}s` }}>
+                                    <div className="text-brand-300 font-black text-sm">{a}</div>
+                                    <div className="text-white/60 text-[10px] font-semibold">{b}</div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 ) : view === 'citizen' ? (
-                    <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl shadow-slate-200 w-full max-w-sm relative animate-fadeInUp border border-slate-100">
-                        <button onClick={() => setView('selection')} className="absolute top-6 left-6 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-all"><ArrowLeftIcon/></button>
-                        
-                        <div className="text-center mb-8">
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight uppercase leading-tight">Welcome Back</h2>
-                            <p className="text-slate-500 text-sm font-semibold mt-1">Sign in to your account</p>
+                    <div className="bg-white p-6 pt-5 rounded-[2rem] shadow-2xl w-full max-w-sm relative animate-fadeInUp border border-brand-200/60">
+                        <button onClick={() => setView('selection')} aria-label="Back" className="absolute top-4 left-4 p-2 text-ink-400 hover:text-ink-700 hover:bg-ink-50 rounded-full transition-all"><ArrowLeftIcon className="w-5 h-5" /></button>
+
+                        <div className="flex flex-col items-center pt-2 mb-4">
+                            <BrandMapLogo size={84} className="mb-1" />
+                            <h2 className="text-2xl font-black text-ink-900 tracking-tight mt-1">{authMode === 'login' ? t('welcomeBackTitle') : t('joinUnified')}</h2>
+                            <p className="text-ink-500 text-sm font-semibold mt-0.5 text-center">{authMode === 'login' ? t('signInSubtitle') : t('joinSub')}</p>
                         </div>
 
-                        <form onSubmit={handleCitizenSubmit} className="space-y-4">
-                            {authMode === 'signup' && <input type="text" placeholder="Full Name" value={name} onChange={e => setName(e.target.value)} required className={inputClasses} />}
-                            <input type="tel" placeholder="Mobile Number" value={phone} onChange={e => setPhone(e.target.value)} required className={inputClasses} />
-                            {authMode === 'signup' && <input type="text" placeholder="Aadhaar Number" value={aadhaar} onChange={e => setAadhaar(e.target.value)} required className={inputClasses} />}
-                            <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className={inputClasses} />
-                            
-                            <button type="submit" className="w-full py-4 bg-teal-600 text-white font-black rounded-2xl shadow-lg shadow-teal-200 transform hover:scale-[1.02] active:scale-95 transition-all mt-4">
-                                {authMode === 'login' ? 'Sign In' : 'Create Account'}
+                        <div className="grid grid-cols-2 p-1 bg-ink-100 rounded-2xl mb-4 text-sm font-black">
+                            {(['login', 'signup'] as const).map(m => (
+                                <button key={m} type="button" onClick={() => { setAuthMode(m); setTouched({}); }} className={`py-2.5 rounded-xl transition-all ${authMode === m ? 'bg-white text-crimson-800 shadow' : 'text-ink-500'}`}>
+                                    {m === 'login' ? t('signIn') : t('signUp')}
+                                </button>
+                            ))}
+                        </div>
+
+                        <form onSubmit={handleCitizenSubmit} className="space-y-3" noValidate>
+                            {authMode === 'signup' && (
+                                <Field label={t('fullName')} error={touched.name && !nameOk ? t('errName') : ''}>
+                                    <input autoComplete="name" type="text" placeholder="e.g. Karthik Raja" value={name} onChange={e => setName(e.target.value)} onBlur={() => touch('name')} className={fieldInput} />
+                                </Field>
+                            )}
+                            <Field label={t('mobileNumber')} error={touched.phone && !phoneOk ? t('errPhone') : ''}>
+                                <div className="flex items-stretch">
+                                    <span className="px-3 grid place-items-center bg-brand-100 text-crimson-800 font-black text-sm rounded-l-2xl border-2 border-r-0 border-ink-100">+91</span>
+                                    <input autoComplete="tel" inputMode="numeric" maxLength={10} type="tel" placeholder="98765 43210" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} onBlur={() => touch('phone')} className={fieldInput + ' rounded-l-none'} />
+                                </div>
+                            </Field>
+                            {authMode === 'signup' && (
+                                <Field label={t('aadhaarNumber')} hint={t('aadhaarHint')} error={touched.aadhaar && !aadhaarOk ? t('errAadhaar') : ''}>
+                                    <input inputMode="numeric" maxLength={14} type="text" placeholder="1234 5678 9012" value={fmtAadhaar(aadhaar)} onChange={e => setAadhaar(e.target.value.replace(/\D/g, '').slice(0, 12))} onBlur={() => touch('aadhaar')} className={fieldInput} />
+                                </Field>
+                            )}
+                            <Field label={t('password')} hint={authMode === 'signup' ? t('errPassword8') : ''} error={touched.password && !passwordOk ? (authMode === 'signup' ? t('errPassword8') : t('errPassword')) : ''}>
+                                <div className="relative">
+                                    <input autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} type={showPw ? 'text' : 'password'} placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} onBlur={() => touch('password')} className={fieldInput + ' pr-16'} />
+                                    <button type="button" onClick={() => setShowPw(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-crimson-700">{showPw ? t('hide') : t('show')}</button>
+                                </div>
+                                {authMode === 'signup' && password && (
+                                    <div className="flex gap-1 mt-2">{[0, 1, 2, 3].map(i => <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i < strength ? (strength < 3 ? 'bg-brand-500' : 'bg-emerald-500') : 'bg-ink-100'}`} />)}</div>
+                                )}
+                            </Field>
+
+                            <button type="submit" disabled={busy} className="fx-shine w-full py-4 bg-gradient-to-r from-crimson-700 to-crimson-600 text-white font-black rounded-2xl shadow-lg shadow-crimson-900/25 active:scale-[.98] transition-all mt-2 disabled:opacity-70">
+                                {busy ? t('pleaseWait') : authMode === 'login' ? t('signIn') : t('continueBtn')}
                             </button>
+                            <p className="text-center text-[11px] text-ink-500 font-semibold leading-relaxed">
+                                {t('agreeTo')}{' '}
+                                <button type="button" onClick={() => setLegal('terms')} className="underline font-black text-crimson-700">{t('termsOfUse')}</button>{' '}{t('andWord')}{' '}
+                                <button type="button" onClick={() => setLegal('privacy')} className="underline font-black text-crimson-700">{t('privacyPolicy')}</button>
+                            </p>
                         </form>
 
                         {authMode === 'login' && (
-                            <div className="mt-4">
-                                <div className="flex items-center my-4">
-                                    <div className="flex-1 border-t border-slate-100"></div>
-                                    <span className="px-3 text-[10px] text-slate-400 font-black uppercase tracking-[0.15em] whitespace-nowrap">Or Secure Voice</span>
-                                    <div className="flex-1 border-t border-slate-100"></div>
+                            <div className="mt-3">
+                                <div className="flex items-center my-3">
+                                    <div className="flex-1 border-t border-ink-100"></div>
+                                    <span className="px-3 text-[10px] text-ink-400 font-black uppercase tracking-[0.15em] whitespace-nowrap">{t('orLabel')}</span>
+                                    <div className="flex-1 border-t border-ink-100"></div>
                                 </div>
-
                                 {isRecordingVoice ? (
-                                    <div className="w-full py-4 bg-teal-50 border-2 border-teal-200 rounded-2xl flex flex-col items-center justify-center space-y-2 animate-pulse">
-                                        <span className="text-xs font-black text-teal-800 uppercase tracking-wider">Recording Passphrase...</span>
-                                        <span className="text-[10px] text-slate-500 font-semibold">Say: "My voice is my password"</span>
-                                        <div className="text-xl font-black text-teal-600">{voiceTimer}s</div>
+                                    <div className="w-full py-3 bg-brand-50 border-2 border-brand-300 rounded-2xl flex flex-col items-center space-y-1 animate-pulse">
+                                        <span className="text-xs font-black text-crimson-800 uppercase tracking-wider">Listening… say: "My voice is my password"</span>
+                                        <div className="text-xl font-black text-crimson-700">{voiceTimer}s</div>
                                     </div>
                                 ) : (
-                                    <button 
-                                        type="button"
-                                        onClick={handleVoiceLogin}
-                                        className="w-full py-4 border-2 border-slate-100 hover:border-teal-500 text-slate-700 hover:text-teal-700 font-black rounded-2xl flex items-center justify-center space-x-2 bg-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-sm"
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 text-teal-600">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
-                                        </svg>
-                                        <span className="text-xs uppercase tracking-wider">Sign In with Voice</span>
+                                    <button type="button" onClick={handleVoiceLogin} className="w-full py-3 border-2 border-ink-100 hover:border-crimson-500 text-ink-700 font-black rounded-2xl flex items-center justify-center gap-2 bg-white transition-all active:scale-[.98]">
+                                        <MicrophoneIcon className="w-5 h-5" />
+                                        <span className="text-xs uppercase tracking-wider">{t('voiceSignIn')}</span>
                                     </button>
                                 )}
-
-                                {voiceError && (
-                                    <p className="text-center text-[10px] font-black uppercase tracking-wider text-rose-500 mt-3 animate-fadeInUp">{voiceError}</p>
-                                )}
+                                {voiceError && <p className="text-center text-[11px] font-bold text-crimson-600 mt-2 animate-fadeInUp">{voiceError}</p>}
                             </div>
                         )}
-                        
-                        <button 
-                            onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')} 
-                            className="w-full text-center mt-6 text-sm text-slate-500 font-bold hover:text-teal-600 transition-colors"
-                        >
-                            {authMode === 'login' ? (
-                                <span>Don't have an account? <span className="text-teal-600 underline">Sign Up</span></span>
-                            ) : (
-                                <span>Already have an account? <span className="text-teal-600 underline">Login</span></span>
-                            )}
-                        </button>
                     </div>
                 ) : (
                     <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl shadow-slate-900/40 w-full max-w-md text-white relative animate-fadeInUp border border-slate-800">
                         <button onClick={() => setView('selection')} className="absolute top-6 left-6 p-2 text-slate-500 hover:text-white hover:bg-slate-800 rounded-full transition-all"><ArrowLeftIcon/></button>
                         
-                        <div className="text-center mb-6">
+                        <div className="text-center mb-6 pt-8">
+                            <BrandMapLogo size={110} className="mx-auto mb-2" />
                             <h2 className="text-2xl font-black text-white tracking-wide uppercase">Command Center</h2>
-                            <p className="text-teal-400 text-xs font-bold mt-1 tracking-widest">State Officer Authorization Required</p>
+                            <p className="text-teal-400 text-xs font-bold mt-1 tracking-widest">Minister · MLA · Officer login</p>
                         </div>
 
-                        <form onSubmit={(e) => { e.preventDefault(); onGovLogin(govEmail || 'mubasshir.mohamed@gov.in', govPassword || 'unified', selectedMinistryId); }} className="space-y-4">
+                        <form onSubmit={(e) => { e.preventDefault(); onGovLogin(govEmail.trim(), govPassword, selectedMinistryId); }} className="space-y-4">
                             <div>
                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1">Target State Ministry (34 Available)</label>
                                 <select
                                     value={selectedMinistryId}
                                     onChange={(e) => {
-                                        const val = e.target.value;
-                                        setSelectedMinistryId(val);
-                                        if (val !== 'all') {
-                                            setGovEmail(`${val}.admin@tn.gov.in`);
-                                            setGovPassword('unified');
-                                        } else {
-                                            setGovEmail('chiefsecretary@tn.gov.in');
-                                            setGovPassword('unified');
-                                        }
+                                        setSelectedMinistryId(e.target.value);
                                     }}
                                     className="w-full px-4 py-3.5 bg-slate-800 border-2 border-teal-500/40 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 transition-all font-bold text-white text-xs appearance-none"
                                 >
@@ -328,34 +345,15 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onGovLogin, onRegister, 
                             </button>
                         </form>
 
-                        {/* Quick Presets for Demo */}
-                        <div className="mt-5 pt-4 border-t border-slate-800 text-center space-y-2">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">1-Click Official Portal Demos:</p>
-                            <div className="flex flex-wrap gap-1.5 justify-center">
-                                {[
-                                    { id: 'agri-farmers', label: '🌾 Agriculture' },
-                                    { id: 'health', label: '🏥 Health' },
-                                    { id: 'school-edu', label: '📚 Education' },
-                                    { id: 'transport', label: '🚌 Transport' },
-                                    { id: 'all', label: '🏛️ State Command' }
-                                ].map(p => (
-                                    <button
-                                        key={p.id}
-                                        onClick={() => onGovLogin(`${p.id}.admin@tn.gov.in`, 'unified', p.id)}
-                                        className="text-[10px] bg-slate-800 hover:bg-teal-600 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg font-bold border border-slate-700 transition-all"
-                                    >
-                                        {p.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
                     </div>
                 )}
             </div>
 
-            <p className="text-center p-6 text-slate-400 text-[10px] font-black uppercase tracking-widest z-10">
-                Official Government of India Platform
-            </p>
+            <div className="z-10 pb-5 pt-2 flex flex-col items-center gap-2">
+                <p className="text-center text-white/60 text-[10px] font-black uppercase tracking-widest">
+                    {t('tagline')}
+                </p>
+            </div>
         </div>
     );
 };

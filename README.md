@@ -119,3 +119,30 @@ Copy `.env.md` inside `unified_backend-main/unified_backend-main/` and rename to
 ## 📄 License
 
 MIT © UNIFIED Gov Platform Team
+
+
+---
+
+## Launch guide (production)
+
+**1. Database** - create a free PostgreSQL database (Neon / Railway). Copy its connection string.
+
+**2. Backend (Railway)** - deploy `unified_backend-main/unified_backend-main`. Set these variables (see `.env.example`):
+`DATABASE_URL`, `JWT_SECRET` (64+ random characters), `CLOUDINARY_*`, `REDIS_URL`, `ALLOWED_ORIGINS` (your Vercel URL), `OFFICIAL_PASSWORD`.
+The start command creates/updates all tables automatically (`prisma db push`).
+Then run **once** to create the government accounts: `npm run seed` (uses `OFFICIAL_PASSWORD`).
+Officials sign in with the seeded email, e.g. `mubasshir.mohamed@gov.in`, and the password you chose.
+
+**3. Web app (Vercel)** - deploy `gov_unified-main/gov_unified-main`, set `VITE_BACKEND_URL=https://<your-backend>/api` and `GEMINI_API_KEY`.
+
+**4. Android APK** - in GitHub: Settings -> Secrets and variables -> Actions -> Variables, add `BACKEND_URL` (same https URL). Then Actions -> "Build Android APK" -> Run workflow. Download `unified-debug-apk` from the run. (A Play Store release needs a signed build; ask and we add signing.)
+
+**5. Security checklist before going public**
+- Rotate every key that was ever committed (Neon, Cloudinary, Redis, Razorpay, JWT).
+- Restrict the Gemini key (it is visible inside any web/Android build).
+- Keep `serviceAccountKey.json` (Firebase) out of Git; mount it as a secret on Railway.
+
+## How a complaint travels
+Citizen files a complaint -> `POST /api/issues` (saved in PostgreSQL with location, photo, priority) ->
+Officials' dashboard polls `GET /api/issues` every 8 seconds and shows it -> officer changes status / assigns / escalates (`PATCH /api/issues/:id/status`) ->
+the citizen sees the new status and the officer's note in their reports within seconds.

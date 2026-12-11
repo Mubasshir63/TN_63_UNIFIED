@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { withPortal } from './withPortal';
 import { 
   VideoCameraIcon, ShieldCheckIcon, LocationMarkerIcon, BuildingOfficeIcon, 
   UserCircleIcon, CheckCircleIcon, XMarkIcon, ExclamationTriangleIcon, PhoneIcon, LockClosedIcon
@@ -10,7 +11,7 @@ interface BriberyReportModalProps {
   onSubmitted: (refNo: string) => void;
 }
 
-export const BriberyReportModal: React.FC<BriberyReportModalProps> = ({ isOpen, onClose, onSubmitted }) => {
+const BriberyReportModalBase: React.FC<BriberyReportModalProps> = ({ isOpen, onClose, onSubmitted }) => {
   const [department, setDepartment] = useState('');
   const [officerName, setOfficerName] = useState('');
   const [bribeAmount, setBribeAmount] = useState('');
@@ -232,7 +233,7 @@ export const BriberyReportModal: React.FC<BriberyReportModalProps> = ({ isOpen, 
               {/* Department Involved */}
               <div>
                 <label className="text-slate-300 text-xs font-extrabold block mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
-                  <BuildingOfficeIcon className="w-4 h-4 text-emerald-400" />
+                  <BuildingOfficeIcon className="w-4 h-4 text-brand-400" />
                   <span>Government Department</span>
                 </label>
                 <input
@@ -326,3 +327,5 @@ export const BriberyReportModal: React.FC<BriberyReportModalProps> = ({ isOpen, 
     </div>
   );
 };
+
+export const BriberyReportModal = withPortal(BriberyReportModalBase);

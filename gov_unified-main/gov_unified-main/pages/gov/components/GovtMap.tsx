@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { DetailedReport } from '../../../types';
 import { ReportStatus } from '../../../types';
+import { addBaseMap } from '../../../utils/baseMap';
 
 declare const L: any;
 
@@ -24,7 +25,7 @@ const categoryIconPaths: Record<string, string> = {
 };
 
 const getMarkerIconHTML = (color: string, iconPath: string) => `
-  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="46" viewBox="0 0 38 46" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
+  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="46" viewBox="0 0 38 46">
     <path fill="${color}" stroke="#FFF" stroke-width="2" d="M19 44C19 44 37 26.3333 37 18C37 8.625 28.941 1 19 1C9.059 1 1 8.625 1 18C1 26.3333 19 44 19 44Z"/>
     <g transform="translate(7, 6) scale(0.9)">
         <path fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${iconPath}"/>
@@ -41,9 +42,7 @@ const GovtMap: React.FC<GovtMapProps> = ({ issues, onMarkerClick, center, showHe
         if (mapRef.current) return;
 
         const map = L.map('govt-map', { center: [center.lat, center.lng], zoom: 12, zoomControl: false });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20
-        }).addTo(map);
+        addBaseMap(map, 'light');
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         
         markersRef.current = L.layerGroup().addTo(map);
@@ -65,7 +64,7 @@ const GovtMap: React.FC<GovtMapProps> = ({ issues, onMarkerClick, center, showHe
             if (issue.status === ReportStatus.Resolved) {
                 color = '#16a34a'; // green-600
             } else if (issue.assigned_to) {
-                color = '#f59e0b'; // amber-500 (yellow)
+                color = '#A87400'; // amber-500 (yellow)
             } else { // New/unassigned
                 color = '#ef4444'; // red-500
             }

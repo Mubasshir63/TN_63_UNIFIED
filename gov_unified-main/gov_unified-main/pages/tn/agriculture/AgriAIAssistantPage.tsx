@@ -55,7 +55,7 @@ const AgriAIAssistantPage: React.FC<AgriAIAssistantPageProps> = ({ onBack }) => 
   return (
     <div className="h-full flex flex-col bg-stone-50 animate-page-enter">
       {/* Premium Header */}
-      <div className="bg-gradient-to-br from-green-900 to-emerald-700 px-4 pt-5 pb-4 flex-shrink-0">
+      <div className="bg-gradient-to-br from-crimson-900 to-crimson-700 px-4 pt-5 pb-4 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -70,8 +70,8 @@ const AgriAIAssistantPage: React.FC<AgriAIAssistantPageProps> = ({ onBack }) => 
             </div>
           </div>
           <div className="flex bg-white/10 backdrop-blur-sm rounded-full p-1 border border-white/20">
-            <button onClick={() => setLanguage('en')} className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${language === 'en' ? 'bg-white text-green-800' : 'text-white/70'}`}>EN</button>
-            <button onClick={() => setLanguage('ta')} className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${language === 'ta' ? 'bg-white text-green-800' : 'text-white/70'}`}>தமிழ்</button>
+            <button onClick={() => setLanguage('en')} className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${language === 'en' ? 'bg-white text-crimson-800' : 'text-white/70'}`}>EN</button>
+            <button onClick={() => setLanguage('ta')} className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${language === 'ta' ? 'bg-white text-crimson-800' : 'text-white/70'}`}>தமிழ்</button>
           </div>
         </div>
       </div>
@@ -81,11 +81,11 @@ const AgriAIAssistantPage: React.FC<AgriAIAssistantPageProps> = ({ onBack }) => 
         {messages.map(msg => (
           <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'assistant' && (
-              <div className="w-8 h-8 bg-gradient-to-br from-green-700 to-emerald-600 rounded-full flex items-center justify-center text-sm mr-2 flex-shrink-0 mt-1 shadow-sm">🌱</div>
+              <div className="w-8 h-8 bg-gradient-to-br from-crimson-700 to-crimson-600 rounded-full flex items-center justify-center text-sm mr-2 flex-shrink-0 mt-1 shadow-sm">🌱</div>
             )}
             <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
               msg.role === 'user'
-                ? 'bg-green-700 text-white rounded-tr-sm shadow-sm'
+                ? 'bg-primary-700 text-white rounded-tr-sm shadow-sm'
                 : 'bg-white text-stone-800 rounded-tl-sm shadow-sm border border-stone-100'
             }`}>
               <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
@@ -98,10 +98,10 @@ const AgriAIAssistantPage: React.FC<AgriAIAssistantPageProps> = ({ onBack }) => 
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="w-8 h-8 bg-green-700 rounded-full flex items-center justify-center text-sm mr-2 shadow-sm">🌱</div>
+            <div className="w-8 h-8 bg-primary-700 rounded-full flex items-center justify-center text-sm mr-2 shadow-sm">🌱</div>
             <div className="bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm border border-stone-100">
               <div className="flex gap-1">
-                {[0, 150, 300].map(d => <div key={d} className="w-2 h-2 bg-green-600 rounded-full animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
+                {[0, 150, 300].map(d => <div key={d} className="w-2 h-2 bg-primary-600 rounded-full animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
               </div>
             </div>
           </div>
@@ -113,7 +113,7 @@ const AgriAIAssistantPage: React.FC<AgriAIAssistantPageProps> = ({ onBack }) => 
             <div className="flex flex-wrap gap-2">
               {SUGGESTED_QUERIES.map((q, i) => (
                 <button key={i} onClick={() => sendMessage(q)}
-                  className="text-xs bg-white border border-green-200 text-green-800 px-3 py-1.5 rounded-full active:scale-95 transition-transform shadow-sm font-medium">
+                  className="text-xs bg-white border border-brand-200 text-crimson-800 px-3 py-1.5 rounded-full active:scale-95 transition-transform shadow-sm font-medium">
                   {q}
                 </button>
               ))}
@@ -129,9 +129,9 @@ const AgriAIAssistantPage: React.FC<AgriAIAssistantPageProps> = ({ onBack }) => 
           <input type="text" value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(input); } }}
             placeholder={language === 'ta' ? 'உங்கள் கேள்வியை தமிழில் கேளுங்கள்...' : 'Ask about crops, schemes, diseases...'}
-            className="flex-1 bg-stone-50 text-stone-800 text-sm rounded-2xl px-4 py-3 border-2 border-stone-200 focus:outline-none focus:border-green-700 transition-colors" />
+            className="flex-1 bg-stone-50 text-stone-800 text-sm rounded-2xl px-4 py-3 border-2 border-stone-200 focus:outline-none focus:border-crimson-700 transition-colors" />
           <button onClick={() => sendMessage(input)} disabled={!input.trim() || isLoading}
-            className="w-12 h-12 bg-green-700 hover:bg-green-800 rounded-2xl flex items-center justify-center active:scale-95 transition-all disabled:opacity-50 shadow-sm">
+            className="w-12 h-12 bg-primary-700 hover:bg-primary-800 rounded-2xl flex items-center justify-center active:scale-95 transition-all disabled:opacity-50 shadow-sm">
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>

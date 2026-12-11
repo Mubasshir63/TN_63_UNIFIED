@@ -54,18 +54,18 @@ const RequestMedicalHelpPage: React.FC<RequestMedicalHelpPageProps> = ({ onBack,
         setSubmitted(true);
     };
 
-    const inputClasses = "w-full px-4 py-3 bg-gray-50 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all";
+    const inputClasses = "w-full px-4 py-3 bg-gray-50 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all";
 
     if (submitted) {
         return (
             <ServicePageLayout title="Request Submitted" subtitle="" onBack={onBack}>
                 <div className="text-center py-10 flex flex-col items-center justify-center h-full">
-                    <div className="bg-green-100 text-green-600 rounded-full p-4 mb-4 inline-block">
+                    <div className="bg-brand-100 text-crimson-600 rounded-full p-4 mb-4 inline-block">
                         <CheckCircleIcon />
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800">Your Request is Under Review</h2>
                     <p className="text-gray-600 mt-2 max-w-md">Your request for medical assistance has been submitted. It will be reviewed by our team and will be made public upon successful verification. You will be notified of the status.</p>
-                    <button onClick={onBack} className="mt-6 w-full max-w-xs py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transition-transform shadow-lg">
+                    <button onClick={onBack} className="mt-6 w-full max-w-xs py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transition-transform shadow-lg">
                         Back to Profile
                     </button>
                 </div>
@@ -100,18 +100,18 @@ const RequestMedicalHelpPage: React.FC<RequestMedicalHelpPageProps> = ({ onBack,
                     {image ? (
                         <div className="relative group animate-scaleIn"><img src={image} alt="Patient preview" className="w-full h-48 object-cover rounded-xl" /><button type="button" onClick={() => imageInputRef.current?.click()} className="absolute inset-0 bg-black/50 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">Change Photo</button></div>
                     ) : (
-                        <button type="button" onClick={() => imageInputRef.current?.click()} className="w-full h-32 bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-600 hover:bg-green-50 hover:text-green-600 border-2 border-transparent hover:border-green-200 transition-all"><CameraIcon /><span className="mt-2 text-sm font-semibold">Upload Photo</span></button>
+                        <button type="button" onClick={() => imageInputRef.current?.click()} className="w-full h-32 bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-600 hover:bg-brand-50 hover:text-crimson-600 border-2 border-transparent hover:border-brand-200 transition-all"><CameraIcon /><span className="mt-2 text-sm font-semibold">Upload Photo</span></button>
                     )}
                 </div>
 
                 <div>
                     <label className="text-sm font-medium text-gray-700 block mb-2">Verification Documents</label>
                     <input type="file" multiple ref={docInputRef} onChange={handleDocChange} className="hidden" />
-                    <button type="button" onClick={() => docInputRef.current?.click()} className="w-full h-24 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:bg-gray-100 hover:border-green-500 transition-colors"><DocumentTextIcon /><span className="mt-1 text-sm font-semibold">Upload Medical Reports, Bills, etc.</span></button>
+                    <button type="button" onClick={() => docInputRef.current?.click()} className="w-full h-24 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:bg-gray-100 hover:border-primary-500 transition-colors"><DocumentTextIcon /><span className="mt-1 text-sm font-semibold">Upload Medical Reports, Bills, etc.</span></button>
                     {documents.length > 0 && <div className="mt-2 text-sm text-gray-600">{documents.length} file(s) selected.</div>}
                 </div>
                 
-                 <button type="submit" className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-transform shadow-lg flex items-center justify-center space-x-2"><HeartIcon className="w-5 h-5" /><span>Submit Request</span></button>
+                 <button type="submit" className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transform hover:scale-105 transition-transform shadow-lg flex items-center justify-center space-x-2"><HeartIcon className="w-5 h-5" /><span>Submit Request</span></button>
             </form>
         </ServicePageLayout>
     );

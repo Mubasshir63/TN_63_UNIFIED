@@ -86,13 +86,13 @@ const MetroCardRechargePage: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                         </div>
                     </div>
                 ) : (
-                    <div className="text-center py-10 animate-scaleIn bg-white rounded-3xl shadow-xl p-8 border border-green-100">
-                        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="text-center py-10 animate-scaleIn bg-white rounded-3xl shadow-xl p-8 border border-brand-100">
+                        <div className="w-20 h-20 bg-brand-100 text-crimson-600 rounded-full flex items-center justify-center mx-auto mb-4">
                             <CheckCircleIcon className="w-12 h-12" />
                         </div>
                         <h2 className="text-2xl font-bold">Recharge Successful</h2>
                         <p className="text-gray-500 mt-2">₹{amount} added to card {cardNumber.slice(-4)}</p>
-                        <button onClick={onBack} className="mt-8 w-full py-3 bg-green-600 text-white font-bold rounded-xl">Back to Services</button>
+                        <button onClick={onBack} className="mt-8 w-full py-3 bg-primary-600 text-white font-bold rounded-xl">Back to Services</button>
                     </div>
                 )}
             </div>

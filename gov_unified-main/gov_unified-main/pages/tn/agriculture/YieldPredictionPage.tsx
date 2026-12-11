@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
-const selectClass = "w-full bg-gray-50 text-gray-800 rounded-2xl px-3 py-3 text-sm border-2 border-gray-200 focus:outline-none focus:border-green-500 transition-colors";
-const inputClass = "w-full bg-gray-50 text-gray-800 rounded-2xl px-4 py-3 text-sm border-2 border-gray-200 focus:outline-none focus:border-green-500 transition-colors";
+const selectClass = "w-full bg-gray-50 text-gray-800 rounded-2xl px-3 py-3 text-sm border-2 border-gray-200 focus:outline-none focus:border-primary-500 transition-colors";
+const inputClass = "w-full bg-gray-50 text-gray-800 rounded-2xl px-4 py-3 text-sm border-2 border-gray-200 focus:outline-none focus:border-primary-500 transition-colors";
 
 const YieldPredictionPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [form, setForm] = useState({ crop: '', area: '', soil: '', irrigation: '', rainfall: '', district: '' });
@@ -47,7 +47,7 @@ const YieldPredictionPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   };
 
   const gradeColors = {
-    'Excellent': { bg: 'bg-green-50 border-green-200', badge: 'bg-green-600 text-white', text: 'text-green-700' },
+    'Excellent': { bg: 'bg-brand-50 border-brand-200', badge: 'bg-primary-600 text-white', text: 'text-crimson-700' },
     'Good': { bg: 'bg-blue-50 border-blue-200', badge: 'bg-blue-600 text-white', text: 'text-blue-700' },
     'Below Average': { bg: 'bg-amber-50 border-amber-200', badge: 'bg-amber-500 text-white', text: 'text-amber-700' },
   };
@@ -63,7 +63,7 @@ const YieldPredictionPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           </button>
           <div>
             <h1 className="text-xl font-bold text-gray-800">Smart Yield Prediction</h1>
-            <p className="text-green-700 text-xs font-medium">AI-powered crop yield forecasting</p>
+            <p className="text-crimson-700 text-xs font-medium">AI-powered crop yield forecasting</p>
           </div>
         </div>
       </div>
@@ -103,7 +103,7 @@ const YieldPredictionPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <input type="number" placeholder="e.g., 650" value={form.rainfall} onChange={e => update('rainfall', e.target.value)} className={inputClass} />
         </div>
         <button onClick={predict} disabled={!form.crop || !form.area}
-          className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-2xl active:scale-95 transition-all disabled:opacity-50 text-lg shadow-sm">
+          className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3.5 rounded-2xl active:scale-95 transition-all disabled:opacity-50 text-lg shadow-sm">
           🔮 Predict Yield
         </button>
 
@@ -130,11 +130,11 @@ const YieldPredictionPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-              <h3 className="text-green-600 font-bold mb-3">💡 To Maximize Yield</h3>
+              <h3 className="text-crimson-600 font-bold mb-3">💡 To Maximize Yield</h3>
               <ul className="space-y-1">
                 {prediction.tips.map((t, i) => (
                   <li key={i} className="text-gray-600 text-xs flex gap-2">
-                    <span className="text-green-600">✓</span>{t}
+                    <span className="text-crimson-600">✓</span>{t}
                   </li>
                 ))}
               </ul>

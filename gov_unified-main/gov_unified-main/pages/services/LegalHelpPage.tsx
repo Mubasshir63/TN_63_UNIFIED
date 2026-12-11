@@ -12,7 +12,7 @@ interface LegalHelpPageProps {
 const InfoCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
     <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex items-center mb-3">
-            <div className="mr-3 text-green-600">
+            <div className="mr-3 text-crimson-600">
                 <InfoIcon className="w-6 h-6" />
             </div>
             <h3 className="font-bold text-gray-800 text-lg">{title}</h3>
@@ -31,9 +31,9 @@ const LegalHelpPage: React.FC<LegalHelpPageProps> = ({ onBack, onLaunchAiAssista
             onBack={onBack}
         >
             <div className="space-y-6">
-                <div className="bg-white p-5 rounded-2xl border-2 border-green-500 shadow-lg">
+                <div className="bg-white p-5 rounded-2xl border-2 border-primary-500 shadow-lg">
                     <div className="flex items-center mb-3">
-                        <div className="mr-3 text-green-600">
+                        <div className="mr-3 text-crimson-600">
                             <AiAssistantIcon />
                         </div>
                         <h3 className="font-bold text-gray-800 text-lg">{t('aiLegalAssistantTitle')}</h3>
@@ -41,7 +41,7 @@ const LegalHelpPage: React.FC<LegalHelpPageProps> = ({ onBack, onLaunchAiAssista
                     <p className="text-sm text-gray-600 mb-4 pl-9">{t('aiLegalAssistantDesc')}</p>
                     <button 
                         onClick={onLaunchAiAssistant}
-                        className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-transform shadow-sm ml-9"
+                        className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transform hover:scale-105 transition-transform shadow-sm ml-9"
                         style={{width: 'calc(100% - 2.25rem)'}}
                     >
                         {t('launchAiAssistant')}
@@ -67,7 +67,7 @@ const LegalHelpPage: React.FC<LegalHelpPageProps> = ({ onBack, onLaunchAiAssista
 
                 <InfoCard title={t('statePolicePortalsTitle')}>
                     <p>Access your state's official police portal for online services, citizen charters, and more.</p>
-                    <a href="https://www.police.gov.in/" target="_blank" rel="noopener noreferrer" className="text-green-600 font-semibold hover:underline">
+                    <a href="https://www.police.gov.in/" target="_blank" rel="noopener noreferrer" className="text-crimson-600 font-semibold hover:underline">
                         Find Your State Police Portal &rarr;
                     </a>
                 </InfoCard>

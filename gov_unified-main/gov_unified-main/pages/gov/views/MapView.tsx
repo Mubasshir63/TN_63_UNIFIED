@@ -40,12 +40,12 @@ const MapView: React.FC<MapViewProps> = ({ issues, onSelectIssue, userLocation, 
     return (
         <div className="h-full w-full relative">
             <div className="absolute top-4 left-4 z-[401] bg-white/80 backdrop-blur-sm p-3 rounded-lg shadow-lg flex items-center space-x-3">
-                 <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)} className="bg-white border-gray-300 rounded-md shadow-sm p-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500">
+                 <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)} className="bg-white border-gray-300 rounded-md shadow-sm p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500">
                      <option value="all">All Statuses</option>
                      <option value={ReportStatus.UnderReview}>Under Review</option>
                      <option value={ReportStatus.Resolved}>Resolved</option>
                 </select>
-                <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value as any)} className="bg-white border-gray-300 rounded-md shadow-sm p-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-500">
+                <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value as any)} className="bg-white border-gray-300 rounded-md shadow-sm p-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500">
                     <option value="all">All Priorities</option>
                     <option value="Critical">Critical</option>
                     <option value="High">High</option>

@@ -11,7 +11,7 @@ const CropAdvisoryPage: React.FC<CropAdvisoryPageProps> = ({ onBack }) => {
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
       {/* Premium Hero */}
-      <div className="bg-gradient-to-br from-green-900 to-green-700 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-crimson-700 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -25,7 +25,7 @@ const CropAdvisoryPage: React.FC<CropAdvisoryPageProps> = ({ onBack }) => {
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {crops.map(c => (
               <button key={c} onClick={() => setSelectedCrop(c)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${selectedCrop === c ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${selectedCrop === c ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {c}
               </button>
             ))}
@@ -38,7 +38,7 @@ const CropAdvisoryPage: React.FC<CropAdvisoryPageProps> = ({ onBack }) => {
           <div key={adv.id} className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <span className="text-green-700 font-black text-lg">{adv.crop}</span>
+                <span className="text-crimson-700 font-black text-lg">{adv.crop}</span>
                 <span className="text-stone-400 text-xs ml-2">• {adv.season} Season</span>
               </div>
               <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">{adv.month}</span>
@@ -50,7 +50,7 @@ const CropAdvisoryPage: React.FC<CropAdvisoryPageProps> = ({ onBack }) => {
               <ul className="space-y-1">
                 {adv.actionItems.map((item, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-stone-600">
-                    <span className="text-green-700 font-bold">{i + 1}.</span> {item}
+                    <span className="text-crimson-700 font-bold">{i + 1}.</span> {item}
                   </li>
                 ))}
               </ul>

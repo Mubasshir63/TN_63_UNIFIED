@@ -11,7 +11,7 @@ interface SchoolAdmissionsPageProps {
 const InfoCard: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
     <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex items-center mb-3">
-            <div className="mr-3 text-green-600"><InfoIcon className="w-6 h-6"/></div>
+            <div className="mr-3 text-crimson-600"><InfoIcon className="w-6 h-6"/></div>
             <h3 className="font-bold text-gray-800 text-lg">{title}</h3>
         </div>
         <div className="space-y-2 text-sm text-gray-600 pl-9">{children}</div>
@@ -35,8 +35,8 @@ const SchoolAdmissionsPage: React.FC<SchoolAdmissionsPageProps> = ({ onBack }) =
                         <li>Income Certificate (for RTE/Scholarships)</li>
                     </ul>
                 </InfoCard>
-                 <a href="https://tnschools.gov.in/" target="_blank" rel="noopener noreferrer" className="w-full flex items-center p-4 bg-white rounded-xl border border-gray-200 text-left hover:bg-gray-50 hover:border-green-400 transition-all duration-200 group">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gray-100 group-hover:bg-green-100 flex items-center justify-center text-gray-600 group-hover:text-green-600 transition-colors">
+                 <a href="https://tnschools.gov.in/" target="_blank" rel="noopener noreferrer" className="w-full flex items-center p-4 bg-white rounded-xl border border-gray-200 text-left hover:bg-gray-50 hover:border-primary-400 transition-all duration-200 group">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gray-100 group-hover:bg-brand-100 flex items-center justify-center text-gray-600 group-hover:text-crimson-600 transition-colors">
                         <GovtPortalsIcon />
                     </div>
                     <div className="ml-4">

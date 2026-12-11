@@ -16,7 +16,7 @@ const IrrigationPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-blue-800 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-blue-800 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -30,7 +30,7 @@ const IrrigationPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {SOURCES.map(s => (
               <button key={s} onClick={() => setActiveSource(s)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${activeSource === s ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${activeSource === s ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {s}
               </button>
             ))}
@@ -44,16 +44,16 @@ const IrrigationPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <p className="text-stone-500 text-xs mb-1">Coverage</p>
             <p className="text-stone-800 font-bold text-sm">{current.coverage}</p>
           </div>
-          <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
+          <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4">
             <p className="text-stone-500 text-xs mb-1">Efficiency</p>
-            <p className="text-green-800 font-black text-xl">{current.efficiency}</p>
+            <p className="text-crimson-800 font-black text-xl">{current.efficiency}</p>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm">
           <p className="text-stone-500 text-xs font-bold mb-2">🌱 Best for Crops</p>
           <div className="flex flex-wrap gap-1">
-            {current.crops.map(c => <span key={c} className="text-xs bg-green-50 text-green-800 border border-green-100 px-2 py-0.5 rounded-full">{c}</span>)}
+            {current.crops.map(c => <span key={c} className="text-xs bg-brand-50 text-crimson-800 border border-brand-100 px-2 py-0.5 rounded-full">{c}</span>)}
           </div>
         </div>
 
@@ -62,14 +62,14 @@ const IrrigationPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <ul className="space-y-2">
             {current.tips.map((t, i) => (
               <li key={i} className="flex items-start gap-2 text-xs text-stone-600">
-                <span className="text-green-700 font-bold">{i + 1}.</span>{t}
+                <span className="text-crimson-700 font-bold">{i + 1}.</span>{t}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
-          <p className="text-green-800 font-bold text-xs mb-1">🎁 Government Support</p>
+        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4">
+          <p className="text-crimson-800 font-bold text-xs mb-1">🎁 Government Support</p>
           <p className="text-stone-700 text-sm">{current.subsidy}</p>
         </div>
       </div>

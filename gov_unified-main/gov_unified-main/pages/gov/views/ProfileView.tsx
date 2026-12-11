@@ -9,7 +9,7 @@ ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, ArcEleme
 
 // --- Reusable Sub-components ---
 const StatCard: React.FC<{ label: string; value: string | number; icon: React.ReactNode; color: 'blue' | 'green' | 'yellow' | 'red' }> = ({ label, value, icon, color }) => {
-    const colors = { blue: 'bg-blue-100 text-blue-600', green: 'bg-green-100 text-green-600', yellow: 'bg-yellow-100 text-yellow-600', red: 'bg-red-100 text-red-600' };
+    const colors = { blue: 'bg-blue-100 text-blue-600', green: 'bg-brand-100 text-crimson-600', yellow: 'bg-yellow-100 text-yellow-600', red: 'bg-red-100 text-red-600' };
     return (<div className={`p-3 rounded-lg text-center ${colors[color]}`}><div className="text-2xl font-bold">{value}</div><div className="text-xs font-semibold opacity-80">{label}</div></div>);
 };
 const SettingsItem: React.FC<{ title: string, subtitle: string, children: React.ReactNode }> = ({ title, subtitle, children }) => (
@@ -58,9 +58,9 @@ const ProfileView: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
     const [activeTab, setActiveTab] = useState<'performance' | 'settings'>('performance');
 
     // Mock data for charts
-    const lineChartData = { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Issues Resolved', data: [5, 8, 6, 10, 7, 9, 11], borderColor: '#14b8a6', backgroundColor: 'rgba(20, 184, 166, 0.1)', fill: true, tension: 0.4 }] };
-    const doughnutChartData = { labels: ['Critical', 'High', 'Medium'], datasets: [{ data: [3, 8, 21], backgroundColor: ['#ef4444', '#f97316', '#f59e0b'], borderWidth: 0 }] };
-    const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+    const lineChartData = { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Issues Resolved', data: [5, 8, 6, 10, 7, 9, 11], borderColor: '#14b8a6', backgroundColor: 'rgba(176, 30, 47, 0.1)', fill: true, tension: 0.4 }] };
+    const doughnutChartData = { labels: ['Critical', 'High', 'Medium'], datasets: [{ data: [3, 8, 21], backgroundColor: ['#ef4444', '#D69A00', '#A87400'], borderWidth: 0 }] };
+    const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 
     if (isLoading) return <ProfileSkeleton />;
     if (!user) return <div>User not found.</div>;
@@ -79,7 +79,7 @@ const ProfileView: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
                 <div className="lg:col-span-1 bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-700 flex flex-col items-center text-center tilt-card">
                     <div className="relative mb-4">
                         <img src={user.profilePicture} alt={user.name} className="w-24 h-24 rounded-full border-4 border-slate-600 shadow-md" />
-                        <span className="absolute bottom-1 right-1 block h-4 w-4 rounded-full bg-green-500 ring-2 ring-slate-800"></span>
+                        <span className="absolute bottom-1 right-1 block h-4 w-4 rounded-full bg-primary-600 ring-2 ring-slate-800"></span>
                     </div>
                     <h1 className="text-2xl font-bold text-slate-100">{user.name}</h1>
                     <p className="text-teal-400 font-semibold">City Administrator, New Delhi</p>
@@ -88,7 +88,7 @@ const ProfileView: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
                         <p className="flex items-center"><strong className="w-20 font-semibold text-slate-400">Email:</strong><span className="text-slate-300">{user.email}</span></p>
                         <p className="flex items-center"><strong className="w-20 font-semibold text-slate-400">Phone:</strong><span className="text-slate-300">+91 9876543210 (Official)</span></p>
                         <div className="flex items-center"><strong className="w-20 font-semibold text-slate-400">Status:</strong>
-                            <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-green-500/20 text-green-400">On Duty</span>
+                            <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-primary-600/20 text-brand-400">On Duty</span>
                         </div>
                     </div>
                     <button className="mt-6 w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-teal-600 hover:bg-teal-500 transform hover:scale-105 transition-transform shadow-sm">
@@ -123,7 +123,7 @@ const ProfileView: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
                                     </div>
                                     <div>
                                         <h4 className="font-semibold text-slate-300 mb-2">Open Issues by Priority</h4>
-                                        <div className="h-56"><Doughnut data={doughnutChartData} options={{ ...chartOptions, plugins: { legend: { position: 'right', labels: {color: '#94a3b8'} } } }} /></div>
+                                        <div className="h-56"><Doughnut data={doughnutChartData} options={{ ...chartOptions, plugins: { legend: { position: 'right', labels: {color: '#A89C8A'} } } }} /></div>
                                     </div>
                                 </div>
                             </div>

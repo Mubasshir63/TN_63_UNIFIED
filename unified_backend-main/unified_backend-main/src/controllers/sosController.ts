@@ -23,10 +23,22 @@ export const startSOS = async (req: AuthRequest, res: Response) => {
             signalStrength
         } = req.body;
 
-        if (!latitude || !longitude) {
+        if (!Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude)) || latitude === "" || longitude === "") {
             return res.status(400).json({
                 message: "Location data (latitude and longitude) is required to start an SOS alert."
             });
+        }
+
+        // One live SOS per person: if one is already running, add the new position to it.
+        const running = await prisma.sOSAlert.findFirst({
+            where: { userId, status: { in: ["ACTIVE", "ACKNOWLEDGED"] } },
+            orderBy: { createdAt: "desc" },
+        });
+        if (running) {
+            await prisma.sOSLocation.create({
+                data: { sosAlertId: running.id, latitude: Number(latitude), longitude: Number(longitude) },
+            });
+            return res.status(200).json(running);
         }
 
         const sosAlert = await prisma.sOSAlert.create({
@@ -78,7 +90,7 @@ export const updateSOSLocation = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ message: "Invalid SOS Alert ID." });
         }
 
-        if (!latitude || !longitude) {
+        if (!Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude)) || latitude === "" || longitude === "" || latitude == null || longitude == null) {
             return res.status(400).json({ message: "Location data (latitude and longitude) is required for updates." });
         }
 
@@ -93,6 +105,9 @@ export const updateSOSLocation = async (req: AuthRequest, res: Response) => {
 
         if (sosAlert.userId !== req.user?.id) {
             return res.status(403).json({ message: "Forbidden: You do not own this SOS alert." });
+        }
+        if (sosAlert.status === "COMPLETED") {
+            return res.status(409).json({ message: "This SOS has already ended." });
         }
 
         const location = await prisma.sOSLocation.create({
@@ -131,7 +146,8 @@ export const completeSOS = async (req: AuthRequest, res: Response) => {
         }
 
         // Ownership check
-        if (alert.userId !== req.user?.id) {
+        const isOfficial = req.user?.role === "ADMIN" || req.user?.role === "OWNER";
+        if (alert.userId !== req.user?.id && !isOfficial) {
             return res.status(403).json({ message: "Forbidden: You do not own this SOS alert." });
         }
 
@@ -216,5 +232,49 @@ export const getMySOSAlerts = async (req: AuthRequest, res: Response) => {
         res.json(getPaginatedResponse(alerts, total, page, limit));
     } catch (error: any) {
         res.status(500).json({ error: error.message });
+    }
+};
+
+
+/** Officials: SOS alerts (active first, then recent) with the latest known location. */
+export const getActiveSOSAlerts = async (_req: AuthRequest, res: Response) => {
+    try {
+        const alerts = await prisma.sOSAlert.findMany({
+            orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+            take: 100,
+            include: {
+                user: { select: { id: true, full_name: true, mobile_number: true, profilePicture: true } },
+                locations: { orderBy: { timestamp: "desc" }, take: 1 },
+            },
+        });
+        res.json(alerts);
+    } catch (error) {
+        console.error("Error fetching SOS alerts:", error);
+        res.status(500).json({ message: "Failed to fetch SOS alerts" });
+    }
+};
+
+
+/** Officials: mark an SOS as seen / help dispatched. */
+export const acknowledgeSOS = async (req: AuthRequest, res: Response) => {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id)) return res.status(400).json({ message: "Invalid SOS Alert ID." });
+        const alert = await prisma.sOSAlert.findUnique({ where: { id } });
+        if (!alert) return res.status(404).json({ message: "SOS Alert not found." });
+        if (alert.status === "COMPLETED") return res.status(409).json({ message: "This SOS has already ended." });
+
+        const updated = await prisma.sOSAlert.update({
+            where: { id },
+            data: {
+                status: "ACKNOWLEDGED",
+                acknowledgedAt: new Date(),
+                acknowledgedBy: String(req.body?.by || "Control room"),
+            },
+        });
+        res.json(updated);
+    } catch (error) {
+        console.error("Error acknowledging SOS:", error);
+        res.status(500).json({ message: "Failed to acknowledge SOS alert" });
     }
 };

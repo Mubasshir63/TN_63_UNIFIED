@@ -16,22 +16,22 @@ interface WaterViewProps {
     issues: DetailedReport[];
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 const barChartOptions = { ...chartOptions, plugins: { legend: { display: false } }, scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, grid: { display: false } } } };
 
 const consumptionData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [
-        { label: 'Supply (MLD)', data: [550, 560, 555, 570, 565, 580, 575], borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.2)', fill: true, tension: 0.4 },
-        { label: 'Consumption (MLD)', data: [540, 550, 552, 560, 568, 570, 565], borderColor: '#a78bfa', backgroundColor: 'rgba(167, 139, 250, 0.2)', fill: true, tension: 0.4 },
+        { label: 'Supply (MLD)', data: [550, 560, 555, 570, 565, 580, 575], borderColor: '#F5B800', backgroundColor: 'rgba(245, 184, 0, 0.2)', fill: true, tension: 0.4 },
+        { label: 'Consumption (MLD)', data: [540, 550, 552, 560, 568, 570, 565], borderColor: '#B01E2F', backgroundColor: 'rgba(167, 139, 250, 0.2)', fill: true, tension: 0.4 },
     ],
 };
 const reservoirData = {
     labels: ['Reservoir A', 'Reservoir B', 'Reservoir C', 'Reservoir D'],
     datasets: [{
         label: 'Level (%)', data: [85, 92, 78, 88],
-        backgroundColor: ['rgba(56, 189, 248, 0.6)', 'rgba(34, 197, 94, 0.6)', 'rgba(245, 158, 11, 0.6)', 'rgba(167, 139, 250, 0.6)'],
-        borderColor: ['#38bdf8', '#22c55e', '#f59e0b', '#a78bfa'], borderWidth: 2,
+        backgroundColor: ['rgba(245, 184, 0, 0.6)', 'rgba(245, 184, 0, 0.6)', 'rgba(245, 158, 11, 0.6)', 'rgba(167, 139, 250, 0.6)'],
+        borderColor: ['#F5B800', '#D69A00', '#A87400', '#B01E2F'], borderWidth: 2,
     }],
 };
 

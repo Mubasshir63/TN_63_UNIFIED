@@ -10,7 +10,7 @@ interface DetectionResult {
 }
 
 const SEVERITY_STYLE = {
-  Low:      { card: 'bg-green-50 border-green-200',   badge: 'bg-green-100 text-green-800',   dot: 'bg-green-500' },
+  Low:      { card: 'bg-brand-50 border-brand-200',   badge: 'bg-brand-100 text-crimson-800',   dot: 'bg-primary-600' },
   Moderate: { card: 'bg-amber-50 border-amber-200',   badge: 'bg-amber-100 text-amber-800',   dot: 'bg-amber-500' },
   High:     { card: 'bg-red-50 border-red-200',       badge: 'bg-red-100 text-red-700',       dot: 'bg-red-500' },
   Critical: { card: 'bg-red-100 border-red-300',      badge: 'bg-red-600 text-white',         dot: 'bg-red-700' },
@@ -67,7 +67,7 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-green-900 to-red-800 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-red-800 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3) 0%, transparent 50%)' }} />
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
@@ -92,7 +92,7 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
           <div className="flex flex-wrap gap-2">
             {CROPS.map(crop => (
               <button key={crop} onClick={() => setSelectedCrop(prev => prev === crop ? '' : crop)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${selectedCrop === crop ? 'bg-green-700 text-white' : 'bg-stone-100 text-stone-600'}`}>
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${selectedCrop === crop ? 'bg-primary-700 text-white' : 'bg-stone-100 text-stone-600'}`}>
                 {crop}
               </button>
             ))}
@@ -102,7 +102,7 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
         {/* Image Upload */}
         {!imagePreview ? (
           <div onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-stone-300 rounded-3xl p-10 text-center cursor-pointer hover:border-green-600 hover:bg-green-50/50 transition-all active:scale-[0.98]">
+            className="border-2 border-dashed border-stone-300 rounded-3xl p-10 text-center cursor-pointer hover:border-primary-600 hover:bg-brand-50/50 transition-all active:scale-[0.98]">
             <div className="text-5xl mb-3">📸</div>
             <p className="text-stone-800 font-bold mb-1">Upload Crop Photo</p>
             <p className="text-stone-500 text-sm mb-2">Take a clear photo of the affected plant</p>
@@ -121,7 +121,7 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
         {/* Analyze Button */}
         {imagePreview && state !== 'result' && (
           <button onClick={analyzeImage} disabled={state === 'analyzing'}
-            className="w-full bg-green-700 hover:bg-green-800 text-white font-black py-4 rounded-2xl active:scale-95 transition-all disabled:opacity-60 text-lg shadow-sm">
+            className="w-full bg-primary-700 hover:bg-primary-800 text-white font-black py-4 rounded-2xl active:scale-95 transition-all disabled:opacity-60 text-lg shadow-sm">
             {state === 'analyzing' ? (
               <span className="flex items-center justify-center gap-2">
                 <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -160,9 +160,9 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
             </div>
 
             <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm">
-              <h3 className="text-green-700 font-bold mb-3 flex items-center gap-2"><span>💊</span> Recommended Treatments</h3>
+              <h3 className="text-crimson-700 font-bold mb-3 flex items-center gap-2"><span>💊</span> Recommended Treatments</h3>
               <ul className="space-y-2">
-                {result.treatments.map((t, i) => <li key={i} className="flex items-start gap-2 text-sm text-stone-600"><span className="text-green-700 font-bold">{i + 1}.</span>{t}</li>)}
+                {result.treatments.map((t, i) => <li key={i} className="flex items-start gap-2 text-sm text-stone-600"><span className="text-crimson-700 font-bold">{i + 1}.</span>{t}</li>)}
               </ul>
             </div>
 
@@ -173,9 +173,9 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
               </ul>
             </div>
 
-            <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
-              <p className="text-green-800 font-bold text-sm mb-1">🏛️ Contact TNAU Expert</p>
-              <p className="text-stone-600 text-xs">For severe cases, contact your Agricultural Extension Officer or call TNAU Helpline: <span className="text-green-700 font-bold">1800-425-1551</span></p>
+            <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4">
+              <p className="text-crimson-800 font-bold text-sm mb-1">🏛️ Contact TNAU Expert</p>
+              <p className="text-stone-600 text-xs">For severe cases, contact your Agricultural Extension Officer or call TNAU Helpline: <span className="text-crimson-700 font-bold">1800-425-1551</span></p>
             </div>
 
             <button onClick={reset} className="w-full bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold py-3 rounded-2xl active:scale-95 transition-all">
@@ -190,7 +190,7 @@ const CropDiseasePage: React.FC<CropDiseasPageProps> = ({ onBack }) => {
             <h3 className="text-stone-800 font-bold text-sm mb-3">📸 Photo Tips for Best Results</h3>
             <ul className="space-y-2">
               {['Take photo in natural daylight, avoid shadows', 'Focus on the affected leaf or plant part', 'Include both healthy and diseased areas', 'Hold camera steady, ensure image is sharp', 'Use minimum 2MP camera quality'].map((tip, i) => (
-                <li key={i} className="flex items-center gap-2 text-stone-500 text-xs"><span className="text-green-700">✓</span>{tip}</li>
+                <li key={i} className="flex items-center gap-2 text-stone-500 text-xs"><span className="text-crimson-700">✓</span>{tip}</li>
               ))}
             </ul>
           </div>

@@ -1,3 +1,4 @@
+import { timeAgo } from '../../../utils/timeAgo';
 
 import React, { useContext, useMemo, useState, useEffect } from 'react';
 import { UserContext } from '../../../contexts/UserContext';
@@ -8,12 +9,7 @@ import {
 } from '../../../components/icons/NavIcons';
 import * as mockApi from '../../../api/mockApi';
 
-const timeSince = (date: string) => {
-    const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
-    if (seconds < 10) return "Just now";
-    if (seconds < 60) return `${seconds}s ago`;
-    return `${Math.floor(seconds / 60)}m ago`;
-};
+const timeSince = (date: any) => timeAgo(date);
 
 const CityHealthMetric: React.FC<{ label: string; value: string; color: string; icon: React.ReactNode }> = ({ label, value, color, icon }) => (
     <div className="bg-slate-800/40 border border-slate-700 p-3 rounded-lg flex items-center space-x-3">
@@ -27,7 +23,7 @@ const CityHealthMetric: React.FC<{ label: string; value: string; color: string; 
 
 const DepartmentStatus: React.FC<{ departments: Department[] }> = ({ departments }) => {
     const statusClasses = {
-        Normal: { bg: 'bg-green-500/10', text: 'text-green-400', border: 'border-green-500/20' },
+        Normal: { bg: 'bg-primary-600/10', text: 'text-brand-400', border: 'border-primary-500/20' },
         Warning: { bg: 'bg-yellow-500/10', text: 'text-yellow-400', border: 'border-yellow-500/20' },
         Critical: { bg: 'bg-red-500/10', text: 'text-red-400', border: 'border-red-500/20' },
     };
@@ -87,7 +83,7 @@ const LiveConsole: React.FC<{ reports: DetailedReport[], alerts: SOSAlert[], onS
                             <span>{timeSince(item.timestamp)}</span>
                         </div>
                         <p className="truncate">{item.type === 'sos' ? `ACTIVE SOS: ${item.user.name}` : item.title}</p>
-                        <p className="text-[8px] opacity-50">COORD: {item.coords?.lat.toFixed(4)}, {item.coords?.lng.toFixed(4)}</p>
+                        <p className="text-[8px] opacity-50">COORD: {(() => { const c = (item as any).coords || (item as any).location?.coords; return c ? `${Number(c.lat).toFixed(4)}, ${Number(c.lng).toFixed(4)}` : 'n/a'; })()}</p>
                     </div>
                 ))}
             </div>
@@ -115,7 +111,7 @@ const ControlRoomView: React.FC<{ reports: DetailedReport[], onSelectIssue: (i: 
             {/* Top Metrics Row */}
             <div className="col-span-12 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-2">
                 {/* CheckCircleIcon added to the import above */}
-                <CityHealthMetric label="Air Quality" value="48 - Good" color="text-green-400" icon={<CheckCircleIcon className="w-4 h-4"/>} />
+                <CityHealthMetric label="Air Quality" value="48 - Good" color="text-brand-400" icon={<CheckCircleIcon className="w-4 h-4"/>} />
                 <CityHealthMetric label="Power Grid" value="1.2 GW" color="text-yellow-400" icon={<StreetlightIcon className="w-4 h-4"/>} />
                 <CityHealthMetric label="Water Supply" value="94.2 MLD" color="text-blue-400" icon={<WaterLeakIcon className="w-4 h-4"/>} />
                 <CityHealthMetric label="City Sentiment" value="Positive" color="text-purple-400" icon={<AiAssistantIcon className="w-4 h-4"/>} />

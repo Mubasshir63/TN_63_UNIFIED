@@ -46,7 +46,7 @@ const SchemeCard: React.FC<{ scheme: GovtScheme }> = ({ scheme }) => {
         <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
             <div className="p-5">
                 <div className="flex items-start space-x-4 mb-3">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center text-green-600">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-brand-100 flex items-center justify-center text-crimson-600">
                         <SchemeIcon />
                     </div>
                     <div>
@@ -71,7 +71,7 @@ const SchemeCard: React.FC<{ scheme: GovtScheme }> = ({ scheme }) => {
             <div className="bg-gray-50 p-4">
                  <button 
                     onClick={handleApply}
-                    className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-transform shadow-sm">
+                    className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transform hover:scale-105 transition-transform shadow-sm">
                     {t('applyNow')}
                 </button>
             </div>

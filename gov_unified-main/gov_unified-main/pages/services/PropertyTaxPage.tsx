@@ -74,22 +74,22 @@ const PropertyTaxPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                                 placeholder="Property ID / Assessment No." 
                                 value={propertyId} 
                                 onChange={e => setPropertyId(e.target.value)} 
-                                className="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-xl outline-none focus:border-green-500 transition-all"
+                                className="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-xl outline-none focus:border-primary-500 transition-all"
                                 required
                             />
-                            <button type="submit" disabled={status === 'searching'} className="w-full py-4 bg-green-600 text-white font-bold rounded-2xl shadow-lg transition-all flex justify-center items-center">
+                            <button type="submit" disabled={status === 'searching'} className="w-full py-4 bg-primary-600 text-white font-bold rounded-2xl shadow-lg transition-all flex justify-center items-center">
                                 {status === 'searching' ? <div className="w-6 h-6 border-2 border-white/50 border-t-white rounded-full animate-spin"></div> : 'Fetch Bill Details'}
                             </button>
                         </div>
                     </form>
                 ) : status === 'found' ? (
                     <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden animate-scaleIn">
-                        <div className="p-6 bg-green-50 border-b border-green-100">
-                             <p className="text-xs font-bold text-green-600 uppercase tracking-widest">Bill Found</p>
-                             <h3 className="text-2xl font-black text-green-900 mt-1">
+                        <div className="p-6 bg-brand-50 border-b border-brand-100">
+                             <p className="text-xs font-bold text-crimson-600 uppercase tracking-widest">Bill Found</p>
+                             <h3 className="text-2xl font-black text-crimson-900 mt-1">
                                  ₹{(pendingBill?.amount || 0).toLocaleString()}
                              </h3>
-                             <p className="text-sm text-green-700">Due for FY {pendingBill?.financialYear || '—'}</p>
+                             <p className="text-sm text-crimson-700">Due for FY {pendingBill?.financialYear || '—'}</p>
                         </div>
                         <div className="p-6 space-y-4">
                             <div className="flex justify-between border-b pb-2"><span className="text-gray-400 text-sm">Owner</span><span className="font-bold text-gray-800">{propertyData?.ownerName}</span></div>
@@ -100,12 +100,12 @@ const PropertyTaxPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             </div>
                         </div>
                         <div className="p-4 bg-gray-50 border-t">
-                            <button onClick={handlePayment} className="w-full py-4 bg-green-600 text-white font-bold rounded-2xl shadow-lg">Pay Securely Now</button>
+                            <button onClick={handlePayment} className="w-full py-4 bg-primary-600 text-white font-bold rounded-2xl shadow-lg">Pay Securely Now</button>
                         </div>
                     </div>
                 ) : (
-                    <div className="text-center py-10 animate-scaleIn bg-white rounded-3xl shadow-xl p-8 border border-green-100">
-                        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="text-center py-10 animate-scaleIn bg-white rounded-3xl shadow-xl p-8 border border-brand-100">
+                        <div className="w-20 h-20 bg-brand-100 text-crimson-600 rounded-full flex items-center justify-center mx-auto mb-4">
                             <CheckCircleIcon className="w-12 h-12" />
                         </div>
                         <h2 className="text-2xl font-bold">Tax Paid Successfully</h2>

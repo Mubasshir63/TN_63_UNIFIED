@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
+import { withPortal } from './withPortal';
 import { useTranslation } from '../hooks/useTranslation';
+import { addBaseMap } from '../utils/baseMap';
 
 declare const L: any;
 
@@ -39,7 +41,7 @@ const ReportConfirmationModal: React.FC<ReportConfirmationModalProps> = ({
             attributionControl: false,
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(map);
+        addBaseMap(map, 'light');
         L.marker([lat, lng]).addTo(map);
 
         mapRef.current = map;
@@ -116,7 +118,7 @@ const ReportConfirmationModal: React.FC<ReportConfirmationModalProps> = ({
                         </button>
                         <button
                             onClick={onConfirm}
-                            className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transition-colors"
+                            className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transition-colors"
                         >
                             {t('confirmSubmission')}
                         </button>
@@ -127,4 +129,4 @@ const ReportConfirmationModal: React.FC<ReportConfirmationModalProps> = ({
     );
 };
 
-export default ReportConfirmationModal;
+export default withPortal(ReportConfirmationModal);

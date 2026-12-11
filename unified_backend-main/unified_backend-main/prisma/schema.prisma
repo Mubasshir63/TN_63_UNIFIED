@@ -18,6 +18,17 @@ enum Role {
   USER
   ADMIN
   OWNER
+  MINISTER
+  MLA
+  OFFICER
+}
+
+// How wide an official's area is. Used to route complaints to the right desk.
+enum GovLevel {
+  STATE
+  DISTRICT
+  TALUK
+  VILLAGE
 }
 
 enum IssueType {
@@ -47,8 +58,17 @@ model User {
   voiceEnrolled  Boolean  @default(false)
   created_at     DateTime @default(now())
 
+  // Government accounts only (role MINISTER / MLA / OFFICER)
+  designation  String? // e.g. "Village Administrative Officer", "RTO", "Minister of Public Works"
+  department   String? // department key, e.g. "public-works", "water" (see utils/routing.ts)
+  govLevel     GovLevel?
+  taluk        String?
+  village      String?
+  constituency String?
+
   notifications          Notification[]
   reports                IssueReport[] // ✅ relation
+  issueUpvotes           IssueUpvote[]
   sosAlerts              SOSAlert[]
   medicalAids            MedicalAid[]
   emergencyContacts      EmergencyContact[]
@@ -127,20 +147,82 @@ enum RequestStatus {
   COMPLETED
 }
 
+enum IssueStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum IssuePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
 model IssueReport {
   id          Int       @id @default(autoincrement())
+  title       String    @default("")
+  category    String    @default("Other")
   description String
   location    String
   type        IssueType
 
+  status   IssueStatus   @default(SUBMITTED)
+  priority IssuePriority @default(MEDIUM)
+  latitude  Float?
+  longitude Float?
+
   photo String? // Cloudinary URL (older model)
   video String? // Cloudinary URL (older model)
 
-  userId Int // ✅ foreign key
+  // Routing: who is responsible for this complaint (filled in when it is created)
+  department   String?
+  district     String?
+  taluk        String?
+  village      String?
+  constituency String?
+
+  userId Int // foreign key
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  updates IssueUpdate[]
+  upvotes IssueUpvote[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([userId])
+  @@index([department])
+  @@index([district])
+}
+
+model IssueUpvote {
+  id      Int         @id @default(autoincrement())
+  issueId Int
+  issue   IssueReport @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  userId  Int
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([issueId, userId])
+  @@index([issueId])
+}
+
+model IssueUpdate {
+  id        Int         @id @default(autoincrement())
+  issueId   Int
+  issue     IssueReport @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  message   String
+  by        String
+  status    IssueStatus?
+  createdAt DateTime    @default(now())
+
+  @@index([issueId])
 }
 
 model SOSAlert {
@@ -152,6 +234,8 @@ model SOSAlert {
   deviceInfo Json?
   createdAt  DateTime  @default(now())
   endedAt    DateTime?
+  acknowledgedAt DateTime?
+  acknowledgedBy String?
 
   locations SOSLocation[]
 }
@@ -176,6 +260,7 @@ model SOSLocation {
 
 enum SOSStatus {
   ACTIVE
+  ACKNOWLEDGED
   COMPLETED
 }
 

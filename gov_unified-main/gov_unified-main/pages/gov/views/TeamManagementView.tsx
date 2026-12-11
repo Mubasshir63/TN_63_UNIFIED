@@ -27,7 +27,7 @@ const TeamMemberCard: React.FC<TeamMemberCardProps> = ({ member, stats, onEdit, 
         <div className="w-full grid grid-cols-2 gap-2 text-xs my-auto">
             {/* FIX: Use stats prop instead of non-existent member.stats */}
             <div className="bg-blue-50 p-2 rounded-lg"><p className="font-bold text-blue-700 text-lg">{stats.assigned}</p><p className="text-blue-600 font-medium">Assigned</p></div>
-            <div className="bg-green-50 p-2 rounded-lg"><p className="font-bold text-green-700 text-lg">{stats.resolved}</p><p className="text-green-600 font-medium">Resolved</p></div>
+            <div className="bg-brand-50 p-2 rounded-lg"><p className="font-bold text-crimson-700 text-lg">{stats.resolved}</p><p className="text-crimson-600 font-medium">Resolved</p></div>
             <div className="bg-yellow-50 p-2 rounded-lg"><p className="font-bold text-yellow-700 text-lg">{stats.avgTime}</p><p className="text-yellow-600 font-medium">Avg Time</p></div>
             <div className="bg-indigo-50 p-2 rounded-lg"><p className="font-bold text-indigo-700 text-lg">{stats.sla}%</p><p className="text-indigo-600 font-medium">SLA</p></div>
         </div>

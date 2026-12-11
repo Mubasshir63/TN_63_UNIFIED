@@ -14,17 +14,17 @@ interface EducationViewProps {
     issues: DetailedReport[];
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 const barChartOptions = { ...chartOptions, plugins: { legend: { display: false } }, scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, grid: { display: false } } } };
 
 const enrollmentData = {
     labels: ['Primary', 'Middle', 'Secondary', 'Higher Sec.'],
-    datasets: [{ label: 'Students', data: [45000, 32000, 28000, 21000], backgroundColor: 'rgba(167, 139, 250, 0.6)', borderColor: '#a78bfa', borderWidth: 2 }],
+    datasets: [{ label: 'Students', data: [45000, 32000, 28000, 21000], backgroundColor: 'rgba(167, 139, 250, 0.6)', borderColor: '#B01E2F', borderWidth: 2 }],
 };
 
 const attendanceData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-    datasets: [{ label: 'Avg. Attendance (%)', data: [92, 94, 93, 91, 88], borderColor: '#22c55e', tension: 0.4 }],
+    datasets: [{ label: 'Avg. Attendance (%)', data: [92, 94, 93, 91, 88], borderColor: '#D69A00', tension: 0.4 }],
 };
 
 const SchoolCard: React.FC<{ school: School }> = ({ school }) => (

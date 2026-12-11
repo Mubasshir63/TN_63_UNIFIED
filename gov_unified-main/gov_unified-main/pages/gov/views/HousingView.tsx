@@ -16,20 +16,20 @@ interface HousingViewProps {
     issues: DetailedReport[];
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 const barChartOptions = { ...chartOptions, plugins: { legend: { display: false } }, scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, grid: { display: false } } } };
 
 const permitsData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
     datasets: [{
         label: 'Permits Issued', data: [120, 150, 130, 180, 160, 210],
-        backgroundColor: 'rgba(139, 92, 246, 0.6)', borderColor: '#8b5cf6', borderWidth: 2,
+        backgroundColor: 'rgba(139, 92, 246, 0.6)', borderColor: '#8F1524', borderWidth: 2,
     }],
 };
 
 const housingTypeData = {
     labels: ['Apartment', 'Independent', 'Public Housing', 'Gated Community'],
-    datasets: [{ data: [45, 25, 15, 15], backgroundColor: ['#38bdf8', '#a78bfa', '#f472b6', '#22c55e'], borderWidth: 0 }],
+    datasets: [{ data: [45, 25, 15, 15], backgroundColor: ['#F5B800', '#B01E2F', '#E4697A', '#D69A00'], borderWidth: 0 }],
 };
 
 const HousingView: React.FC<HousingViewProps> = ({ isLoading: initialIsLoading, issues }) => {

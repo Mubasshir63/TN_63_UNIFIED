@@ -1,7 +1,10 @@
+import { useTranslation } from '../hooks/useTranslation';
+import { withPortal } from './withPortal';
 import React, { useEffect, useRef } from 'react';
 import type { DetailedReport } from '../types';
 import StatusBadge from './StatusBadge';
 import { DocumentTextIcon, MagnifyingGlassIcon, UserCircleIcon, CheckCircleIcon, InfoIcon } from './icons/NavIcons';
+import { addBaseMap } from '../utils/baseMap';
 
 
 declare const L: any;
@@ -12,6 +15,7 @@ interface ReportDetailModalProps {
 }
 
 const ReportDetailModal: React.FC<ReportDetailModalProps> = ({ report, onClose }) => {
+    const { t } = useTranslation();
     const mapContainerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<any>(null);
 
@@ -36,7 +40,7 @@ const ReportDetailModal: React.FC<ReportDetailModalProps> = ({ report, onClose }
             iconColor = isCurrent ? 'text-white' : 'text-purple-600';
         } else if (lowerMessage.includes('resolved')) {
             IconComponent = CheckCircleIcon;
-            iconBgColor = isCurrent ? 'bg-green-500' : 'bg-green-100';
+            iconBgColor = isCurrent ? 'bg-primary-600' : 'bg-green-100';
             iconColor = isCurrent ? 'text-white' : 'text-green-600';
         }
 
@@ -57,9 +61,7 @@ const ReportDetailModal: React.FC<ReportDetailModalProps> = ({ report, onClose }
             attributionControl: false,
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        }).addTo(map);
+        addBaseMap(map, 'light');
 
         L.marker([lat, lng]).addTo(map);
 
@@ -118,7 +120,7 @@ const ReportDetailModal: React.FC<ReportDetailModalProps> = ({ report, onClose }
 
                         {(report.photo || report.video) && (
                             <div className="mb-6">
-                                <h3 className="font-bold text-lg text-gray-800 mb-2">Evidence</h3>
+                                <h3 className="font-bold text-lg text-gray-800 mb-2">{t('evidence')}</h3>
                                 <div className="space-y-4">
                                     {report.photo && (
                                         <img src={report.photo} alt={report.title} className="w-full h-auto object-cover rounded-xl" />
@@ -137,12 +139,36 @@ const ReportDetailModal: React.FC<ReportDetailModalProps> = ({ report, onClose }
                         </div>
 
                         <div className="mb-6">
-                            <h3 className="font-bold text-lg text-gray-800 mb-2">Description</h3>
+                            <h3 className="font-bold text-lg text-gray-800 mb-3">{t('progress')}</h3>
+                            {(() => {
+                                const raw = ((report as any).rawStatus as string) || 'SUBMITTED';
+                                const steps = [['SUBMITTED', t('stepReceived')], ['UNDER_REVIEW', t('stepReviewed')], ['IN_PROGRESS', t('stepWorking')], ['RESOLVED', t('stepSolved')]];
+                                const rejected = raw === 'REJECTED';
+                                const at = Math.max(0, steps.findIndex(([k]) => k === raw));
+                                if (rejected) return <p className="text-sm font-bold text-crimson-700 bg-crimson-50 rounded-xl p-3">This complaint was closed by the department. See the timeline below for the reason.</p>;
+                                return (
+                                    <div className="flex items-start">
+                                        {steps.map(([k, label], i) => (
+                                            <React.Fragment key={k}>
+                                                <div className="flex flex-col items-center w-14">
+                                                    <div className={`w-7 h-7 rounded-full grid place-items-center text-xs font-black transition-all ${i < at ? 'bg-emerald-500 text-white' : i === at ? 'bg-crimson-600 text-white ring-4 ring-crimson-200 fx-pulse' : 'bg-ink-100 text-ink-400'}`}>{i < at ? '✓' : i + 1}</div>
+                                                    <span className={`mt-1 text-[10px] font-bold ${i <= at ? 'text-ink-800' : 'text-ink-400'}`}>{label}</span>
+                                                </div>
+                                                {i < steps.length - 1 && <div className={`flex-1 h-1 mt-3 rounded-full ${i < at ? 'bg-emerald-500' : 'bg-ink-100'}`} />}
+                                            </React.Fragment>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+
+                        <div className="mb-6">
+                            <h3 className="font-bold text-lg text-gray-800 mb-2">{t('descriptionLabel')}</h3>
                             <p className="text-gray-700 whitespace-pre-wrap">{report.description}</p>
                         </div>
 
                         <div>
-                             <h3 className="font-bold text-lg text-gray-800 mb-4">Status Timeline</h3>
+                             <h3 className="font-bold text-lg text-gray-800 mb-4">{t('statusTimeline')}</h3>
                              <div className="space-y-0">
                                  {report.updates.map((update, index) => {
                                      const isLast = index === report.updates.length - 1;
@@ -182,4 +208,4 @@ const ReportDetailModal: React.FC<ReportDetailModalProps> = ({ report, onClose }
     );
 };
 
-export default ReportDetailModal;
+export default withPortal(ReportDetailModal);

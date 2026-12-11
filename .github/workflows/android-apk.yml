@@ -1,0 +1,62 @@
+name: Build Android APK
+
+# Builds an installable Unified APK on GitHub's servers.
+# Run it from the "Actions" tab ("Run workflow"), or it runs on every push to main.
+#
+# One-time setup (repo Settings -> Secrets and variables -> Actions -> Variables):
+#   BACKEND_URL   e.g. https://your-backend.up.railway.app/api   (must be https)
+# Optional secret:
+#   GEMINI_API_KEY   for the AI assistant
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'gov_unified-main/gov_unified-main/**'
+      - '.github/workflows/android-apk.yml'
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gov_unified-main/gov_unified-main
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gov_unified-main/gov_unified-main/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install web dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build web app
+        env:
+          VITE_BACKEND_URL: ${{ vars.BACKEND_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$VITE_BACKEND_URL" ]; then echo "::error::Set the BACKEND_URL repository variable (https://.../api)"; exit 1; fi
+          npm run build
+
+      - name: Sync into Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: gov_unified-main/gov_unified-main/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-debug-apk
+          path: gov_unified-main/gov_unified-main/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

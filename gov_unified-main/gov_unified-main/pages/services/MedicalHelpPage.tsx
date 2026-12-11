@@ -21,7 +21,7 @@ const facilities = [
 const FilterChip: React.FC<{ label: string, isActive: boolean, onClick: () => void }> = ({ label, isActive, onClick }) => (
     <button
         onClick={onClick}
-        className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 border-2 ${isActive ? 'bg-green-600 text-white border-green-600' : 'bg-white text-gray-700 border-gray-300 hover:border-green-500'}`}
+        className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 border-2 ${isActive ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-700 border-gray-300 hover:border-primary-500'}`}
     >
         {label}
     </button>
@@ -51,7 +51,7 @@ const FacilityCard: React.FC<{ facility: typeof facilities[0] }> = ({ facility }
                 </div>
             </div>
             <div className="flex space-x-2">
-                <button onClick={handleCall} className="flex-1 py-2 px-3 text-sm text-center font-semibold text-green-700 bg-green-100 rounded-lg hover:bg-green-200 transition-colors">{t('callNow')}</button>
+                <button onClick={handleCall} className="flex-1 py-2 px-3 text-sm text-center font-semibold text-crimson-700 bg-brand-100 rounded-lg hover:bg-brand-200 transition-colors">{t('callNow')}</button>
                 <button onClick={handleDirections} className="flex-1 py-2 px-3 text-sm text-center font-semibold text-blue-700 bg-blue-100 rounded-lg hover:bg-blue-200 transition-colors">{t('getDirections')}</button>
             </div>
         </div>
@@ -81,7 +81,7 @@ const MedicalHelpPage: React.FC<MedicalHelpPageProps> = ({ onBack }) => {
                     <input 
                         type="text" 
                         placeholder={t('searchFacilities')}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border-2 border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border-2 border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />

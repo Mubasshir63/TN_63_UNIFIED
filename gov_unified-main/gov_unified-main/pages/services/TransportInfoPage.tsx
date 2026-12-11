@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ServicePageLayout from './ServicePageLayout';
 import { useNotifications } from '../../contexts/NotificationsContext';
+import { PHOTOS } from '../../data/photos';
 import { SearchIcon } from '../../components/icons/NavIcons';
 
 interface TransportInfoPageProps {
@@ -20,11 +21,11 @@ const TransportInfoPage: React.FC<TransportInfoPageProps> = ({ onBack }) => {
     const { showToast } = useNotifications();
 
     const popularPlaces = [
-        { name: 'Chennai International Airport', image: 'https://picsum.photos/seed/chennaiairport/400/300' },
-        { name: 'Chennai Central Railway Station', image: 'https://picsum.photos/seed/chennaistation/400/300' },
-        { name: 'T. Nagar Shopping District', image: 'https://picsum.photos/seed/tnagar/400/300' },
-        { name: 'Marina Beach', image: 'https://picsum.photos/seed/marinabeach/400/300' },
-        { name: 'Guindy National Park', image: 'https://picsum.photos/seed/guindypark/400/300' },
+        { name: 'Chennai International Airport', image: PHOTOS['place-airport'] },
+        { name: 'Chennai Central Railway Station', image: PHOTOS['place-central'] },
+        { name: 'T. Nagar Shopping District', image: PHOTOS['place-tnagar'] },
+        { name: 'Marina Beach', image: PHOTOS['place-marina'] },
+        { name: 'Guindy National Park', image: PHOTOS['place-guindy'] },
     ];
 
     return (
@@ -42,7 +43,7 @@ const TransportInfoPage: React.FC<TransportInfoPageProps> = ({ onBack }) => {
                     <input
                         type="text"
                         placeholder="Enter pickup location"
-                        className="w-full bg-gray-100 border-2 border-gray-200/60 rounded-full py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-green-500 focus:bg-white transition-all"
+                        className="w-full bg-gray-100 border-2 border-gray-200/60 rounded-full py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
                     />
                 </div>
 

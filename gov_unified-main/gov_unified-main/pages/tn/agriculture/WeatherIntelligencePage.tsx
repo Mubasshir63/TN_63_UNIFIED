@@ -22,7 +22,7 @@ const WeatherIntelligencePage: React.FC<{ onBack: () => void }> = ({ onBack }) =
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-sky-700 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-sky-700 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 85% 15%, rgba(255,255,255,0.4) 0%, transparent 55%)' }} />
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
@@ -36,7 +36,7 @@ const WeatherIntelligencePage: React.FC<{ onBack: () => void }> = ({ onBack }) =
           </div>
           <select value={selectedDistrict} onChange={e => setSelectedDistrict(e.target.value)}
             className="w-full bg-white/15 backdrop-blur-sm text-white rounded-2xl px-4 py-3 text-sm border border-white/20 focus:outline-none focus:border-white/50">
-            {DISTRICTS.map(d => <option key={d} value={d} className="bg-green-900 text-white">{d} District</option>)}
+            {DISTRICTS.map(d => <option key={d} value={d} className="bg-crimson-900 text-white">{d} District</option>)}
           </select>
         </div>
       </div>
@@ -71,8 +71,8 @@ const WeatherIntelligencePage: React.FC<{ onBack: () => void }> = ({ onBack }) =
         </div>
 
         {/* Agricultural Advisory */}
-        <div className="bg-green-50 border border-green-200 rounded-2xl p-4">
-          <h3 className="text-green-800 font-bold mb-2 flex items-center gap-2"><span>🌾</span> Agricultural Advisory</h3>
+        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4">
+          <h3 className="text-crimson-800 font-bold mb-2 flex items-center gap-2"><span>🌾</span> Agricultural Advisory</h3>
           <p className="text-stone-700 text-sm leading-relaxed">{weather.advisory}</p>
         </div>
 

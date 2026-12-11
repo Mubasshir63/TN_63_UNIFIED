@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { withPortal } from './withPortal';
 import type { SOSAlert } from '../types';
 import { CalendarIcon, LocationMarkerIcon, UserCircleIcon } from './icons/NavIcons';
 
@@ -12,7 +13,7 @@ const SOSDetailModal: React.FC<SOSDetailModalProps> = ({ alert, onClose }) => {
     const statusStyles = {
         Active: { text: 'text-red-800', bg: 'bg-red-100' },
         Acknowledged: { text: 'text-yellow-800', bg: 'bg-yellow-100' },
-        Resolved: { text: 'text-green-800', bg: 'bg-green-100' },
+        Resolved: { text: 'text-crimson-800', bg: 'bg-brand-100' },
     };
     const currentStatusStyle = statusStyles[alert.status];
 
@@ -77,4 +78,4 @@ const SOSDetailModal: React.FC<SOSDetailModalProps> = ({ alert, onClose }) => {
     );
 };
 
-export default SOSDetailModal;
+export default withPortal(SOSDetailModal);

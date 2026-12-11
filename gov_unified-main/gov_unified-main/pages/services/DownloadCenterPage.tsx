@@ -60,12 +60,12 @@ const DownloadItem: React.FC<DownloadItemProps> = ({ docKey, title, placeholder,
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value.replace(/\D/g, ''))}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                        className="w-full px-4 py-3 bg-gray-50 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                     />
                     <button 
                         onClick={handleDownload}
                         disabled={!inputValue || isDownloading}
-                        className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm flex items-center justify-center space-x-2"
+                        className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm flex items-center justify-center space-x-2"
                     >
                         {isDownloading ? (
                             <>

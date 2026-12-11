@@ -5,7 +5,7 @@ declare global {
     interface Request {
       user?: {
         id: number;
-        role: "USER" | "ADMIN" | "OWNER";
+        role: "USER" | "ADMIN" | "OWNER" | "MINISTER" | "MLA" | "OFFICER";
       };
       pagination: {
         page: number;

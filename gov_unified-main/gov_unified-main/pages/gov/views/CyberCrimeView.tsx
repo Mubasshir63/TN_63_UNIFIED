@@ -7,6 +7,7 @@ import { Doughnut, Bar } from 'react-chartjs-2';
 import { CyberReport, ThreatLevel, NetworkNode, NetworkLink } from '../../../types';
 import * as mockApi from '../../../api/mockApi';
 import { GoogleGenAI } from "@google/genai";
+import { addBaseMap } from '../../../utils/baseMap';
 
 declare const L: any; // Leaflet type
 
@@ -46,22 +47,22 @@ const NetworkGraph: React.FC = () => {
                      const ty = 100 + (tIndex * 50);
                      
                      return (
-                         <line key={i} x1={sx} y1={sy} x2={tx} y2={ty} stroke="#0891b2" strokeWidth="1" strokeOpacity="0.5" />
+                         <line key={i} x1={sx} y1={sy} x2={tx} y2={ty} stroke="#A87400" strokeWidth="1" strokeOpacity="0.5" />
                      );
                  })}
                   {graphData.nodes.map((node, i) => {
                       const cx = 100 + (i * 60) + (i % 2) * 60;
                       const cy = 100 + (i * 50);
-                      let color = '#22d3ee'; // default cyan
+                      let color = '#FFD84D'; // default cyan
                       if (node.type === 'Scammer') color = '#ef4444'; // red
-                      if (node.type === 'Victim') color = '#3b82f6'; // blue
-                      if (node.type === 'IP') color = '#eab308'; // yellow
+                      if (node.type === 'Victim') color = '#8F1524'; // blue
+                      if (node.type === 'IP') color = '#D69A00'; // yellow
 
                       return (
                           <g key={node.id} className="cursor-pointer hover:opacity-80">
                               <circle cx={cx} cy={cy} r="6" fill={color} className="animate-pulse" style={{animationDuration: '3s'}} />
                               <circle cx={cx} cy={cy} r="12" fill="transparent" stroke={color} strokeWidth="1" strokeOpacity="0.3" />
-                              <text x={cx} y={cy + 20} textAnchor="middle" fill="#94a3b8" fontSize="8" fontFamily="monospace">{node.label}</text>
+                              <text x={cx} y={cy + 20} textAnchor="middle" fill="#A89C8A" fontSize="8" fontFamily="monospace">{node.label}</text>
                           </g>
                       );
                   })}
@@ -160,14 +161,11 @@ const CyberCrimeView: React.FC<CyberCrimeViewProps> = ({ isLoading: initialIsLoa
              });
              
              // Dark Matter Tiles for that Cyber Look
-             L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                subdomains: 'abcd',
-                maxZoom: 19
-            }).addTo(map);
+             addBaseMap(map, 'dark');
 
              const heatData = reports.map(r => [r.user.location.lat, r.user.location.lng, r.threatLevel === 'Critical' ? 1 : 0.5]);
              // Cyber colors: Cyan to Red
-             L.heatLayer(heatData, { radius: 25, gradient: {0.2: '#0891b2', 0.6: '#22d3ee', 1: '#ef4444'} }).addTo(map);
+             L.heatLayer(heatData, { radius: 25, gradient: {0.2: '#A87400', 0.6: '#FFD84D', 1: '#ef4444'} }).addTo(map);
 
              mapInstanceRef.current = map;
         } else if (viewMode !== 'map' && mapInstanceRef.current) {
@@ -208,10 +206,10 @@ const CyberCrimeView: React.FC<CyberCrimeViewProps> = ({ isLoading: initialIsLoa
                     <p className="text-xs text-red-600 font-mono uppercase">Critical Threats</p>
                     <p className="text-2xl font-bold text-red-100 font-mono">{reports.filter(r => r.threatLevel === 'Critical').length}</p>
                 </div>
-                <div className="bg-slate-900/50 border border-green-900/30 p-4 rounded-lg relative overflow-hidden group">
-                    <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity text-green-500"><ShieldCheckIcon className="w-12 h-12"/></div>
-                    <p className="text-xs text-green-600 font-mono uppercase">URLs Blocked</p>
-                    <p className="text-2xl font-bold text-green-100 font-mono">142</p>
+                <div className="bg-slate-900/50 border border-crimson-900/30 p-4 rounded-lg relative overflow-hidden group">
+                    <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity text-brand-600"><ShieldCheckIcon className="w-12 h-12"/></div>
+                    <p className="text-xs text-crimson-600 font-mono uppercase">URLs Blocked</p>
+                    <p className="text-2xl font-bold text-brand-100 font-mono">142</p>
                 </div>
                 <div className="bg-slate-900/50 border border-yellow-900/30 p-4 rounded-lg relative overflow-hidden group">
                     <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity text-yellow-500"><LockClosedIcon className="w-12 h-12"/></div>

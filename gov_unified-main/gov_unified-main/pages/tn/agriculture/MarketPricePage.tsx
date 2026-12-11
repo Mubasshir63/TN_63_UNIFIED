@@ -15,7 +15,7 @@ const MarketPricePage: React.FC<MarketPricePageProps> = ({ onBack }) => {
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-green-700 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-crimson-700 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -37,7 +37,7 @@ const MarketPricePage: React.FC<MarketPricePageProps> = ({ onBack }) => {
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {districts.map(d => (
               <button key={d} onClick={() => setDistrict(d)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${district === d ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${district === d ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {d}
               </button>
             ))}
@@ -56,18 +56,18 @@ const MarketPricePage: React.FC<MarketPricePageProps> = ({ onBack }) => {
               </div>
               <div className="flex items-center gap-1">
                 <span>{price.trend === 'Up' ? '🔺' : price.trend === 'Down' ? '🔻' : '➡️'}</span>
-                <span className={`text-xs font-bold ${price.trend === 'Up' ? 'text-green-700' : price.trend === 'Down' ? 'text-red-600' : 'text-stone-400'}`}>
+                <span className={`text-xs font-bold ${price.trend === 'Up' ? 'text-crimson-700' : price.trend === 'Down' ? 'text-red-600' : 'text-stone-400'}`}>
                   {price.changePercent !== undefined ? `${price.changePercent > 0 ? '+' : ''}${price.changePercent}%` : 'Stable'}
                 </span>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="bg-stone-50 border border-stone-100 rounded-xl p-2 text-center">
-                <p className="text-green-700 font-black text-sm">₹{price.minPrice}</p>
+                <p className="text-crimson-700 font-black text-sm">₹{price.minPrice}</p>
                 <p className="text-stone-400 text-xs">Min</p>
               </div>
-              <div className="bg-green-50 border border-green-200 rounded-xl p-2 text-center">
-                <p className="text-green-800 font-black text-sm">₹{price.modalPrice}</p>
+              <div className="bg-brand-50 border border-brand-200 rounded-xl p-2 text-center">
+                <p className="text-crimson-800 font-black text-sm">₹{price.modalPrice}</p>
                 <p className="text-stone-400 text-xs">Modal</p>
               </div>
               <div className="bg-stone-50 border border-stone-100 rounded-xl p-2 text-center">

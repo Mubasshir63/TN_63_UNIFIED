@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { withPortal } from './withPortal';
 import { User } from '../types';
 import * as mockApi from '../api/mockApi';
 import { useNotifications } from '../contexts/NotificationsContext';
@@ -38,7 +39,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ user, onClose
         }
     };
 
-    const inputClasses = "w-full px-4 py-3 bg-gray-100 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all text-gray-800";
+    const inputClasses = "w-full px-4 py-3 bg-gray-100 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-gray-800";
 
     return (
         <div 
@@ -71,7 +72,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ user, onClose
                      <button onClick={onClose} className="w-full py-2.5 px-4 text-gray-700 font-semibold rounded-xl bg-gray-200 hover:bg-gray-300">
                         Cancel
                     </button>
-                    <button onClick={handleSave} disabled={isSaving} className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50">
+                    <button onClick={handleSave} disabled={isSaving} className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50">
                         {isSaving ? 'Saving...' : 'Update Password'}
                     </button>
                 </div>
@@ -80,4 +81,4 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ user, onClose
     );
 };
 
-export default ChangePasswordModal;
+export default withPortal(ChangePasswordModal);

@@ -1,355 +1,416 @@
-import { 
-    DetailedReport, SOSAlert, User, ReportStatus, 
-    Announcement, LocationData
+/**
+ * backendCore.ts
+ * The single data layer of the app. Everything is stored on the server:
+ * a citizen files a complaint -> it is saved in the database -> officials
+ * see it on their dashboard within a few seconds (polling), and citizens
+ * see status updates from officials the same way.
+ *
+ * There is no offline/local fallback for accounts or complaints on purpose:
+ * a real app must never pretend a complaint was filed when it was not.
+ */
+import {
+    DetailedReport, SOSAlert, User, ReportStatus, Announcement,
 } from '../types';
+import {
+    ApiError, apiGet, apiPatch, apiPost, apiPostForm, setToken, BACKEND_URL, getToken,
+} from './apiClient';
 
-interface UnifiedDatabase {
-    users: User[];
-    reports: DetailedReport[];
-    sos: SOSAlert[];
-    announcements: Announcement[];
-}
+const POLL_MS = 8000;
+const ASSIGN_KEY = 'UNIFIED_ASSIGNMENTS_V1';
 
-const DB_KEY = 'UNIFIED_TN_CORE_V1';
-const BACKEND_URL = 'http://localhost:5000/api';
+type Listener = (event: string, data: any) => void;
 
 /** Map backend DB user fields to frontend User type */
-function mapBackendUser(backendUser: any): User {
+function mapBackendUser(b: any): User {
     return {
-        ...backendUser,
-        name: backendUser.full_name || backendUser.name || 'Unknown',
-        phone: backendUser.mobile_number || backendUser.phone || '',
-        aadhaar: backendUser.aadhar_number || backendUser.aadhaar || '',
-        email: backendUser.email || `${backendUser.mobile_number}@unified.user`,
-        profilePicture: backendUser.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${backendUser.full_name || backendUser.name}`,
-        location: backendUser.location || {
+        ...b,
+        id: b.id,
+        name: b.full_name || b.name || 'Citizen',
+        phone: b.mobile_number || b.phone || '',
+        aadhaar: b.aadhar_number || b.aadhaar || '',
+        email: b.email || `${b.mobile_number}@unified.user`,
+        profilePicture: b.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(b.full_name || b.name || 'user')}`,
+        location: b.location || {
             country: 'India',
-            state: backendUser.state || 'Tamil Nadu',
-            district: backendUser.district || 'Chennai',
-            coords: { lat: 13.0827, lng: 80.2707 }
+            state: b.state || 'Tamil Nadu',
+            district: b.district || 'Chennai',
+            coords: { lat: 13.0827, lng: 80.2707 },
         },
-        role: backendUser.role === 'official' || backendUser.role === 'ADMIN' || backendUser.role === 'OWNER' ? 'official' : 'citizen',
+        role: ['official', 'ADMIN', 'OWNER', 'MINISTER', 'MLA', 'OFFICER'].includes(b.role) ? 'official' : 'citizen',
+        govRole: b.govRole || (['ADMIN', 'OWNER', 'MINISTER', 'MLA', 'OFFICER'].includes(b.role) ? b.role : null),
     };
 }
 
-class BackendCore {
-    private db: UnifiedDatabase;
-    private listeners: Array<(event: string, data: any) => void> = [];
-    private syncChannel: BroadcastChannel;
+const STATUS_LABEL: Record<string, string> = {
+    SUBMITTED: 'Submitted',
+    UNDER_REVIEW: 'Under review',
+    IN_PROGRESS: 'In progress',
+    RESOLVED: 'Resolved',
+    REJECTED: 'Rejected',
+};
 
-    constructor() {
-        this.syncChannel = new BroadcastChannel('unified_stealth_sync');
-        const stored = localStorage.getItem(DB_KEY);
-        
-        this.db = stored ? JSON.parse(stored) : {
-            users: [],
-            reports: [],
-            sos: [],
-            announcements: [
-                { id: 1, title: 'Tamil Nadu Smart Network Active', content: 'Connecting 38 districts in real-time.', source: 'Command Center', timestamp: new Date().toISOString(), status: ReportStatus.Resolved }
-            ]
-        };
+const PRIORITY_LABEL: Record<string, DetailedReport['priority']> = {
+    LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', CRITICAL: 'Critical',
+};
 
-        this.syncChannel.onmessage = (event) => {
-            if (event.data.type === 'SYNC') {
-                this.db = event.data.payload;
-                this.broadcastLocal('CLOUD_SYNC', this.db);
-            }
-        };
+function toReportStatus(raw: string): ReportStatus {
+    if (raw === 'RESOLVED' || raw === 'REJECTED') return ReportStatus.Resolved;
+    return ReportStatus.UnderReview;
+}
 
-        this.ensureOfficialAccounts();
-    }
+function readAssignments(): Record<string, any> {
+    try { return JSON.parse(localStorage.getItem(ASSIGN_KEY) || '{}'); } catch { return {}; }
+}
 
-    private ensureOfficialAccounts() {
-        const officials = [
-            { name: 'MUBASSHIR', email: 'mubasshir.mohamed@gov.in' },
-            { name: 'HISHAM', email: 'hisham.mohamed@gov.in' }
-        ];
-        officials.forEach(off => {
-            if (!this.db.users.find(u => u.email === off.email)) {
-                this.db.users.push({
-                    name: off.name, email: off.email, phone: '9999988888',
-                    aadhaar: '123456781234', password: 'unified',
-                    profilePicture: `https://api.dicebear.com/7.x/avataaars/svg?seed=${off.name}`,
-                    role: 'official',
-                    location: { country: 'India', state: 'Tamil Nadu', district: 'Chennai', coords: { lat: 13.0827, lng: 80.2707 } }
-                });
-            }
-        });
-        this.persist();
-    }
+function mapIssue(i: any): DetailedReport {
+    const assignments = readAssignments();
+    const report: DetailedReport = {
+        id: i.id,
+        title: i.title || i.category || 'Complaint',
+        category: i.category || 'Other',
+        description: i.description,
+        status: toReportStatus(i.status),
+        date: i.createdAt,
+        location: i.location,
+        coords: {
+            lat: typeof i.latitude === 'number' ? i.latitude : 13.0827,
+            lng: typeof i.longitude === 'number' ? i.longitude : 80.2707,
+        },
+        photo: i.photo || undefined,
+        video: i.video || undefined,
+        priority: PRIORITY_LABEL[i.priority] || 'Medium',
+        updates: (i.updates || []).map((u: any) => ({
+            timestamp: u.createdAt,
+            message: u.message,
+            by: u.by,
+        })),
+        assigned_to: assignments[i.id],
+    };
+    (report as any).rawStatus = i.status;
+    (report as any).statusLabel = STATUS_LABEL[i.status] || i.status;
+    (report as any).reporter = i.user ? { name: i.user.full_name, phone: i.user.mobile_number } : undefined;
+    return report;
+}
 
-    private persist() {
-        localStorage.setItem(DB_KEY, JSON.stringify(this.db));
-        this.syncChannel.postMessage({ type: 'SYNC', payload: this.db });
-    }
-
-    private broadcastLocal(event: string, data: any) {
-        this.listeners.forEach(l => l(event, data));
-    }
-
-    public subscribe(callback: (event: string, data: any) => void) {
-        this.listeners.push(callback);
-        return () => { this.listeners = this.listeners.filter(l => l !== callback); };
-    }
-
-    // ── Authentication ───────────────────────────────────────
-
-    public async login(id: string, pw: string, role: 'citizen' | 'official'): Promise<User | null> {
-        try {
-            const response = await fetch(`${BACKEND_URL}/users/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ identifier: id, password: pw }),
-            });
-            if (response.ok) {
-                const data = await response.json();
-                localStorage.setItem('UNIFIED_JWT_TOKEN', data.token);
-                const mappedUser = mapBackendUser(data.user);
-                // Filter by role if needed
-                if (role === 'official' && mappedUser.role !== 'official') {
-                    return null;
-                }
-                return mappedUser;
-            }
-        } catch (e) {
-            console.warn("Backend server connection failed, falling back to local database", e);
-        }
-        return this.db.users.find(u => (u.phone === id || u.email === id) && u.role === role && u.password === pw) || null;
-    }
-
-    public async register(userData: Partial<User>): Promise<User> {
-        try {
-            const response = await fetch(`${BACKEND_URL}/users`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    full_name: userData.name,
-                    mobile_number: userData.phone,
-                    aadhar_number: userData.aadhaar,
-                    password: userData.password,
-                    role: userData.role === 'official' ? 'ADMIN' : 'USER',
-                    district: userData.location?.district,
-                    state: userData.location?.state,
-                }),
-            });
-            if (response.ok) {
-                const data = await response.json();
-                return mapBackendUser(data.user);
-            }
-        } catch (e) {
-            console.warn("Backend registration connection failed, falling back to local database", e);
-        }
-        const newUser = { 
-            ...userData, role: userData.role || 'citizen', 
-            profilePicture: `https://api.dicebear.com/7.x/avataaars/svg?seed=${userData.name}`,
-            email: `${userData.phone}@unified.user` 
-        } as User;
-        this.db.users.push(newUser);
-        this.persist();
-        return newUser;
-    }
-
-    // ── Voice Authentication ──────────────────────────────────
-
-    public async enrollVoice(audioBlob: Blob): Promise<any> {
-        const token = localStorage.getItem('UNIFIED_JWT_TOKEN');
-        const formData = new FormData();
-        formData.append('audio', audioBlob, 'voice.webm');
-
-        const response = await fetch(`${BACKEND_URL}/users/voice-enroll`, {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`
-            },
-            body: formData,
-        });
-
-        if (!response.ok) {
-            throw new Error(await response.text());
-        }
-        return response.json();
-    }
-
-    public async loginVoice(mobileNumber: string, audioBlob: Blob): Promise<User | null> {
-        const formData = new FormData();
-        formData.append('audio', audioBlob, 'voice.webm');
-        formData.append('mobile_number', mobileNumber);
-
-        const response = await fetch(`${BACKEND_URL}/users/voice-login`, {
-            method: 'POST',
-            body: formData,
-        });
-
-        if (!response.ok) {
-            const text = await response.text();
-            throw new Error(text || 'Voice verification failed');
-        }
-
-        const data = await response.json();
-        localStorage.setItem('UNIFIED_JWT_TOKEN', data.token);
-        return mapBackendUser(data.user);
-    }
-
-    // ── Reports / Issues ─────────────────────────────────────
-
-    public getReports() { return [...this.db.reports]; }
-    public getSOS() { return [...this.db.sos]; }
-    public getAnnouncements() { return this.db.announcements; }
-
-    public async createReport(data: any, user: User) {
-        try {
-            const token = localStorage.getItem('UNIFIED_JWT_TOKEN');
-            const response = await fetch(`${BACKEND_URL}/issues`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    description: data.description || data.title,
-                    location: data.location || 'Chennai',
-                    type: 'OTHER',
-                    userId: user.id
-                }),
-            });
-            if (response.ok) {
-                const issue = await response.json();
-                const mappedReport: DetailedReport = {
-                    id: issue.id,
-                    title: data.title,
-                    category: data.category,
-                    description: issue.description,
-                    status: ReportStatus.UnderReview,
-                    date: issue.createdAt,
-                    location: issue.location,
-                    coords: data.coords,
-                    photo: issue.photo,
-                    video: issue.video,
-                    priority: data.priority || 'Medium',
-                    updates: [{ timestamp: new Date().toISOString(), message: 'Report received by district node.', by: 'District AI' }]
-                };
-                this.db.reports.unshift(mappedReport);
-                this.persist();
-                this.broadcastLocal('NEW_ISSUE', mappedReport);
-                return mappedReport;
-            }
-        } catch (e) {
-            console.warn("Backend createReport connection failed, falling back to local database", e);
-        }
-
-        const newReport: DetailedReport = {
-            id: Date.now(), title: data.title, category: data.category, description: data.description,
-            status: ReportStatus.UnderReview, date: new Date().toISOString(),
-            location: data.location || "Detected Location", coords: data.coords,
-            photo: data.photo, video: data.video, priority: data.priority || 'Medium',
-            updates: [{ timestamp: new Date().toISOString(), message: 'Report received by district node.', by: 'District AI' }]
-        };
-        this.db.reports.unshift(newReport);
-        this.persist();
-        this.broadcastLocal('NEW_ISSUE', newReport);
-        return newReport;
-    }
-
-    public async updateReport(id: number, updates: Partial<DetailedReport>, actor: string) {
-        try {
-            const token = localStorage.getItem('UNIFIED_JWT_TOKEN');
-            const response = await fetch(`${BACKEND_URL}/issues/${id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    description: updates.description,
-                    location: updates.location,
-                }),
-            });
-            if (response.ok) {
-                // Success
-            }
-        } catch (e) {
-            console.warn("Backend updateReport connection failed, falling back to local database", e);
-        }
-
-        const idx = this.db.reports.findIndex(r => r.id === id);
-        if (idx === -1) return null;
-        this.db.reports[idx] = { ...this.db.reports[idx], ...updates };
-        this.persist();
-        this.broadcastLocal('ISSUE_UPDATED', this.db.reports[idx]);
-        return this.db.reports[idx];
-    }
-
-    // ── SOS Alerts ──────────────────────────────────────────
-
-    public async createSOS(user: User, video?: string) {
-        try {
-            const token = localStorage.getItem('UNIFIED_JWT_TOKEN');
-            const response = await fetch(`${BACKEND_URL}/sos/start`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    latitude: user.location.coords?.lat || 13.0827,
-                    longitude: user.location.coords?.lng || 80.2707,
-                    deviceInfo: { browser: navigator.userAgent }
-                }),
-            });
-            if (response.ok) {
-                const sos = await response.json();
-                if (video) {
-                    // Upload video in background
-                    const uploadData = new FormData();
-                    uploadData.append('video', video);
-                    uploadData.append('sosAlertId', String(sos.id));
-                    fetch(`${BACKEND_URL}/sos/upload-video`, {
-                        method: 'POST',
-                        headers: {
-                            'Authorization': `Bearer ${token}`
-                        },
-                        body: uploadData
-                    }).catch(console.error);
-                }
-            }
-        } catch (e) {
-            console.warn("Backend createSOS connection failed, falling back to local database", e);
-        }
-
-        const alert: SOSAlert = {
-            id: Date.now(), user: { name: user.name, phone: user.phone, profilePicture: user.profilePicture },
-            timestamp: new Date().toISOString(), location: { address: 'Live Feed TN', coords: user.location.coords },
-            status: 'Active', recordedVideo: video
-        };
-        this.db.sos.unshift(alert);
-        this.persist();
-        this.broadcastLocal('SOS_ALERT', alert);
-        return alert;
-    }
-
-    public async resolveSOS(id: number, actor: string) {
-        try {
-            const token = localStorage.getItem('UNIFIED_JWT_TOKEN');
-            await fetch(`${BACKEND_URL}/sos/complete`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({ sosAlertId: id }),
-            });
-        } catch (e) {
-            console.warn("Backend resolveSOS connection failed, falling back to local database", e);
-        }
-
-        const idx = this.db.sos.findIndex(s => s.id === id);
-        if (idx !== -1) {
-            this.db.sos[idx].status = 'Resolved';
-            this.persist();
-            this.broadcastLocal('SOS_RESOLVED', id);
-        }
+function dataUrlToBlob(dataUrl: string): Blob | null {
+    try {
+        const [meta, b64] = dataUrl.split(',');
+        const mime = /data:(.*?);base64/.exec(meta)?.[1] || 'application/octet-stream';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let n = 0; n < bin.length; n++) bytes[n] = bin.charCodeAt(n);
+        return new Blob([bytes], { type: mime });
+    } catch {
+        return null;
     }
 }
 
+class BackendCore {
+    private reports: DetailedReport[] = [];
+    private sos: SOSAlert[] = [];
+    private announcements: Announcement[] = [
+        { id: 1, title: 'Welcome to Unified', content: 'One app for every Tamil Nadu government service.', source: 'Government of Tamil Nadu', timestamp: new Date().toISOString(), status: ReportStatus.Resolved },
+    ];
+    private listeners: Listener[] = [];
+    private timer: ReturnType<typeof setInterval> | null = null;
+    private currentUser: User | null = null;
+    private knownIssueIds = new Set<number>();
+    private knownSosIds = new Set<number>();
+    private firstLoad = true;
+    private sosFirstLoad = true;
+    private sosTimer: ReturnType<typeof setInterval> | null = null;
+    private visibilityHandler = () => { if (document.visibilityState === 'visible') this.refresh(); };
+
+    // ── Subscriptions ────────────────────────────────────────
+    public subscribe(cb: Listener) {
+        this.listeners.push(cb);
+        return () => { this.listeners = this.listeners.filter(l => l !== cb); };
+    }
+    private emit(event: string, data?: any) { this.listeners.forEach(l => l(event, data)); }
+
+    // ── Live sync (polling) ──────────────────────────────────
+    public startSync(user: User) {
+        this.stopSync();
+        this.currentUser = user;
+        this.firstLoad = true;
+        this.sosFirstLoad = true;
+        this.refresh();
+        this.timer = setInterval(() => this.refresh(), POLL_MS);
+        if (user.role === 'official') {
+            this.refreshSos();
+            this.sosTimer = setInterval(() => this.refreshSos(), 3000);
+        }
+        document.addEventListener('visibilitychange', this.visibilityHandler);
+    }
+
+    public stopSync() {
+        if (this.timer) clearInterval(this.timer);
+        if (this.sosTimer) clearInterval(this.sosTimer);
+        this.timer = null;
+        this.sosTimer = null;
+        document.removeEventListener('visibilitychange', this.visibilityHandler);
+        this.currentUser = null;
+        this.reports = [];
+        this.sos = [];
+        this.knownIssueIds.clear();
+        this.knownSosIds.clear();
+    }
+
+    public async refresh() {
+        const user = this.currentUser;
+        if (!user || !getToken()) return;
+        try {
+            const isOfficial = user.role === 'official';
+            const res: any = await apiGet(isOfficial ? '/issues?page_size=100' : '/issues/mine?page_size=100');
+            const list: any[] = Array.isArray(res) ? res : res.data || [];
+            const mapped = list.map(mapIssue);
+
+            const fresh = mapped.filter(r => !this.knownIssueIds.has(r.id));
+            mapped.forEach(r => this.knownIssueIds.add(r.id));
+            this.reports = mapped;
+            if (isOfficial && !this.firstLoad) fresh.forEach(r => this.emit('NEW_ISSUE', r));
+
+            this.firstLoad = false;
+            this.emit('SYNC', null);
+        } catch (e) {
+            console.warn('Sync failed', e);
+        }
+    }
+
+    /** SOS is polled faster (every 3s) than complaints because every second counts. */
+    public async refreshSos() {
+        const user = this.currentUser;
+        if (!user || user.role !== 'official' || !getToken()) return;
+        try {
+            const sosList: any[] = await apiGet('/sos/active');
+            const mappedSos = sosList.map(s => this.mapSos(s));
+            const freshSos = mappedSos.filter(s => s.status === 'Active' && !this.knownSosIds.has(s.id));
+            mappedSos.forEach(s => this.knownSosIds.add(s.id));
+            const changed = JSON.stringify(mappedSos) !== JSON.stringify(this.sos);
+            this.sos = mappedSos;
+            if (!this.sosFirstLoad) freshSos.forEach(s => this.emit('SOS_ALERT', s));
+            this.sosFirstLoad = false;
+            if (changed) this.emit('SYNC', null);
+        } catch (e) {
+            if (!(e instanceof ApiError) || e.status !== 403) console.warn('SOS sync failed', e);
+        }
+    }
+
+    private mapSos(s: any): SOSAlert {
+        const loc = s.locations?.[0];
+        return {
+            id: s.id,
+            user: {
+                name: s.user?.full_name || 'Citizen',
+                phone: s.user?.mobile_number || '',
+                profilePicture: s.user?.profilePicture || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(s.user?.full_name || 'user')}`,
+            },
+            timestamp: s.createdAt,
+            location: {
+                address: loc ? `${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)}` : 'Location pending',
+                coords: loc ? { lat: loc.latitude, lng: loc.longitude } : { lat: 13.0827, lng: 80.2707 },
+            },
+            status: s.status === 'ACTIVE' ? 'Active' : s.status === 'ACKNOWLEDGED' ? 'Acknowledged' : 'Resolved',
+            recordedVideo: s.videoUrl || undefined,
+        };
+    }
+
+    // ── Authentication ───────────────────────────────────────
+    /** Returns the user, or null for wrong ID/password. Throws if the server is unreachable. */
+    public async login(id: string, pw: string, role: 'citizen' | 'official'): Promise<User | null> {
+        try {
+            const data: any = await apiPost('/users/login', { identifier: id.trim(), password: pw });
+            const user = mapBackendUser(data.user);
+            if (role === 'official' && user.role !== 'official') return null;
+            if (role === 'citizen' && user.role === 'official') return null;
+            setToken(data.token);
+            return user;
+        } catch (e) {
+            if (e instanceof ApiError && e.status > 0 && e.status < 500) return null;
+            throw e;
+        }
+    }
+
+    public async register(userData: Partial<User>): Promise<User> {
+        await apiPost('/users', {
+            full_name: userData.name,
+            mobile_number: userData.phone,
+            aadhar_number: userData.aadhaar,
+            password: userData.password,
+            district: userData.location?.district,
+            state: userData.location?.state,
+        });
+        const user = await this.login(String(userData.phone), String(userData.password), 'citizen');
+        if (!user) throw new Error('Account created, but automatic sign-in failed. Please log in.');
+        return user;
+    }
+
+    public logout() {
+        this.stopSync();
+        setToken(null);
+    }
+
+    /** Re-load the signed-in user from the token (used when the app is reopened). */
+    public async restoreSession(): Promise<User | null> {
+        if (!getToken()) return null;
+        try {
+            const data: any = await apiGet('/users/me');
+            return mapBackendUser(data.user || data);
+        } catch {
+            return null;
+        }
+    }
+
+    // ── Voice Authentication ──────────────────────────────────
+    public async enrollVoice(audioBlob: Blob): Promise<any> {
+        const form = new FormData();
+        form.append('audio', audioBlob, 'voice.webm');
+        return apiPostForm('/users/voice-enroll', form);
+    }
+
+    public async loginVoice(mobileNumber: string, audioBlob: Blob): Promise<User | null> {
+        const form = new FormData();
+        form.append('audio', audioBlob, 'voice.webm');
+        form.append('mobile_number', mobileNumber);
+        const data: any = await apiPostForm('/users/voice-login', form);
+        setToken(data.token);
+        return mapBackendUser(data.user);
+    }
+
+    // ── Reports / Complaints ─────────────────────────────────
+    public getReports() { return [...this.reports]; }
+    public getSOS() { return [...this.sos]; }
+    public getAnnouncements() { return this.announcements; }
+
+    public async createReport(data: any, user: User): Promise<DetailedReport> {
+        const place = data.location || (data.coords
+            ? `${user.location?.district || 'Tamil Nadu'} (${Number(data.coords.lat).toFixed(5)}, ${Number(data.coords.lng).toFixed(5)})`
+            : 'Not specified');
+        const buildForm = (withMedia: boolean) => {
+            const form = new FormData();
+            form.append('title', data.title || data.category || 'Complaint');
+            form.append('category', data.category || 'Other');
+            form.append('description', data.description || data.title || '');
+            form.append('location', place);
+            form.append('priority', String(data.priority || 'Medium').toUpperCase());
+            if (data.village) form.append('village', data.village);
+            if (data.constituency) form.append('constituency', data.constituency);
+            if (data.coords) {
+                form.append('latitude', String(data.coords.lat));
+                form.append('longitude', String(data.coords.lng));
+            }
+            if (withMedia) {
+                if (typeof data.photo === 'string' && data.photo.startsWith('data:')) {
+                    const b = dataUrlToBlob(data.photo);
+                    if (b) form.append('photo', b, 'photo.jpg');
+                }
+                if (typeof data.video === 'string' && data.video.startsWith('data:')) {
+                    const b = dataUrlToBlob(data.video);
+                    if (b) form.append('video', b, 'video.webm');
+                }
+            }
+            return form;
+        };
+
+        let issue: any;
+        try {
+            issue = await apiPostForm('/issues', buildForm(true));
+        } catch (e) {
+            // If only the photo/video upload failed on the server, still file the complaint.
+            if (e instanceof ApiError && e.status >= 500 && (data.photo || data.video)) {
+                issue = await apiPostForm('/issues', buildForm(false));
+            } else {
+                throw e;
+            }
+        }
+        const report = mapIssue(issue);
+        this.knownIssueIds.add(report.id);
+        this.reports = [report, ...this.reports];
+        this.emit('SYNC', null);
+        return report;
+    }
+
+    /** Officials: change status/priority, add a note, or record an assignment. */
+    public async updateReport(id: number, updates: Partial<DetailedReport> & { rawStatus?: string; note?: string }, actor: string): Promise<DetailedReport | null> {
+        const body: any = { by: actor };
+        if (updates.rawStatus) body.status = updates.rawStatus;
+        else if (updates.status === ReportStatus.Resolved) body.status = 'RESOLVED';
+        else if (updates.status === ReportStatus.UnderReview) body.status = 'UNDER_REVIEW';
+        if (updates.priority) body.priority = String(updates.priority).toUpperCase();
+
+        if (updates.assigned_to) {
+            const all = readAssignments();
+            all[id] = updates.assigned_to;
+            try { localStorage.setItem(ASSIGN_KEY, JSON.stringify(all)); } catch { /* ignore */ }
+            body.message = `Assigned to ${updates.assigned_to.name} (${updates.assigned_to.role})`;
+        } else if (updates.note) {
+            body.message = updates.note;
+        }
+
+        const issue = await apiPatch(`/issues/${id}/status`, body);
+        const report = mapIssue(issue);
+        this.reports = this.reports.map(r => (r.id === id ? report : r));
+        this.emit('SYNC', null);
+        return report;
+    }
+
+    /** State admin: government logins. */
+    public async listOfficials(): Promise<any[]> {
+        const res: any = await apiGet('/users/officials');
+        return res.data || [];
+    }
+    public async createOfficial(body: any): Promise<any> {
+        return apiPost('/users/officials', body);
+    }
+
+    /** Any official (a minister too) adds a remark to the shared timeline without changing the status. */
+    public async addRemark(id: number, message: string): Promise<DetailedReport | null> {
+        const issue = await apiPost(`/issues/${id}/remark`, { message });
+        const report = mapIssue(issue);
+        this.reports = this.reports.map(r => (r.id === id ? report : r));
+        this.emit('SYNC', null);
+        return report;
+    }
+
+    // ── SOS Alerts ──────────────────────────────────────────
+    public async createSOS(user: User, video?: string): Promise<SOSAlert> {
+        const sos: any = await apiPost('/sos/start', {
+            latitude: user.location.coords?.lat || 13.0827,
+            longitude: user.location.coords?.lng || 80.2707,
+            deviceInfo: { browser: navigator.userAgent },
+        });
+        if (video && video.startsWith('data:')) {
+            const blob = dataUrlToBlob(video);
+            if (blob) {
+                const form = new FormData();
+                form.append('video', blob, 'sos.webm');
+                form.append('sosAlertId', String(sos.id));
+                apiPostForm('/sos/upload-video', form).catch(console.error);
+            }
+        }
+        return {
+            id: sos.id,
+            user: { name: user.name, phone: user.phone, profilePicture: user.profilePicture },
+            timestamp: sos.createdAt || new Date().toISOString(),
+            location: { address: 'Live location shared', coords: user.location.coords },
+            status: 'Active',
+            recordedVideo: video,
+        };
+    }
+
+    public async acknowledgeSOS(id: number, actor: string) {
+        await apiPatch(`/sos/${id}/acknowledge`, { by: actor });
+        this.sos = this.sos.map(s => (s.id === id ? { ...s, status: 'Acknowledged' as const } : s));
+        this.emit('SYNC', null);
+    }
+
+    public async resolveSOS(id: number, _actor: string) {
+        await apiPost('/sos/complete', { sosAlertId: id });
+        this.sos = this.sos.map(s => (s.id === id ? { ...s, status: 'Resolved' as const } : s));
+        this.emit('SOS_RESOLVED', id);
+        this.emit('SYNC', null);
+    }
+}
+
+export { BACKEND_URL };
 export const cloudCore = new BackendCore();

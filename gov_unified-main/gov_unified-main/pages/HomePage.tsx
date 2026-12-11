@@ -12,6 +12,7 @@ import {
 } from '../components/icons/NavIcons';
 import * as mockApi from '../api/mockApi';
 import { BriberyReportModal } from '../components/BriberyReportModal';
+import { seenStories } from '../utils/storySeen';
 import { MinistryStoryViewerModal } from '../components/MinistryStoryViewerModal';
 import { MinistryPostCommentModal } from '../components/MinistryPostCommentModal';
 import { TN_DISTRICTS, MOCK_MINISTRY_STORIES, MOCK_MINISTRY_POSTS } from '../data/instagramHomeData';
@@ -26,7 +27,7 @@ const SectionHeader: React.FC<{ title: string; subtitle?: string; actionText?: s
             {subtitle && <p className="text-[11px] text-stone-500 font-medium">{subtitle}</p>}
         </div>
         {actionText && (
-            <button onClick={onActionClick} className="text-[11px] font-black text-emerald-700 hover:text-emerald-800 uppercase tracking-widest transition-colors flex items-center gap-1">
+            <button onClick={onActionClick} className="text-[11px] font-black text-crimson-700 hover:text-crimson-800 uppercase tracking-widest transition-colors flex items-center gap-1">
                 {actionText} →
             </button>
         )}
@@ -39,13 +40,13 @@ const CityPulseBar: React.FC<{ pulse: CityPulse | null }> = ({ pulse }) => {
     return (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {[
-                { label: 'Air Quality (AQI)', value: pulse.aqi, sub: pulse.aqiStatus, color: 'text-emerald-600', bg: 'bg-emerald-50/80 border-emerald-200' },
+                { label: 'Air Quality (AQI)', value: pulse.aqi, sub: pulse.aqiStatus, color: 'text-crimson-600', bg: 'bg-brand-50/80 border-brand-200' },
                 { label: 'Traffic Flow', value: `${pulse.trafficCongestion}%`, sub: 'Normal Flow', color: 'text-blue-600', bg: 'bg-blue-50/80 border-blue-200' },
                 { label: 'Power Grid', value: `${pulse.powerUptime}%`, sub: 'TANGEDCO Online', color: 'text-amber-600', bg: 'bg-amber-50/80 border-amber-200' },
                 { label: 'Water Supply', value: `${pulse.waterUptime}%`, sub: 'TWAD Active', color: 'text-cyan-600', bg: 'bg-cyan-50/80 border-cyan-200' },
                 { label: 'Active Events', value: pulse.activeEvents, sub: 'In District', color: 'text-purple-600', bg: 'bg-purple-50/80 border-purple-200' },
             ].map(stat => (
-                <div key={stat.label} className={`p-3 rounded-2xl border shadow-xs flex flex-col items-center justify-center text-center ${stat.bg} hover:shadow-md transition-all`}>
+                <div key={stat.label} className={`fx-rise fx-tilt p-3 rounded-2xl border shadow-xs flex flex-col items-center justify-center text-center ${stat.bg} hover:shadow-md transition-all`}>
                     <p className="text-[9px] font-black text-stone-500 uppercase tracking-wider mb-0.5">{stat.label}</p>
                     <p className={`text-base sm:text-lg font-black ${stat.color}`}>{stat.value}</p>
                     <p className="text-[9px] font-bold text-stone-500 uppercase tracking-tight mt-0.5">{stat.sub}</p>
@@ -59,12 +60,12 @@ const CityPulseBar: React.FC<{ pulse: CityPulse | null }> = ({ pulse }) => {
 const QuickServiceCard: React.FC<{ icon: React.ReactNode, label: string, onClick: () => void, color?: string, desc?: string }> = ({ icon, label, onClick, color = "bg-white", desc }) => (
     <button 
         onClick={onClick}
-        className="bg-white rounded-2xl p-3 border border-stone-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col items-center text-center group"
+        className="fx-rise fx-tilt bg-white rounded-2xl p-3 border border-stone-200 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col items-center text-center group"
     >
         <div className={`w-10 h-10 flex items-center justify-center ${color} rounded-xl text-stone-800 group-hover:scale-110 transition-transform duration-200 shadow-xs mb-1.5`}>
             {icon}
         </div>
-        <span className="text-xs font-bold text-stone-900 leading-tight group-hover:text-emerald-700 transition-colors">{label}</span>
+        <span className="text-xs font-bold text-stone-900 leading-tight group-hover:text-crimson-700 transition-colors">{label}</span>
         {desc && <span className="text-[10px] text-stone-400 mt-0.5 line-clamp-1">{desc}</span>}
     </button>
 );
@@ -86,10 +87,29 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
     const userNativeDistrict = user?.location?.district || 'Chennai';
     const [selectedDistrict, setSelectedDistrict] = useState<string>(userNativeDistrict);
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
-    const [posts, setPosts] = useState<MinistryPost[]>(MOCK_MINISTRY_POSTS);
+    const [posts, setPosts] = useState<MinistryPost[]>(() => {
+        // Restore what this person liked and saved last time.
+        try {
+            const m = JSON.parse(localStorage.getItem('unified.feed.reactions.v1') || '{}');
+            return MOCK_MINISTRY_POSTS.map(p => {
+                const r = m[p.id]; if (!r) return p;
+                return { ...p, isLiked: !!r.l, isBookmarked: !!r.b, likesCount: p.likesCount + (r.l && !p.isLiked ? 1 : 0) - (!r.l && p.isLiked ? 1 : 0) };
+            });
+        } catch { return MOCK_MINISTRY_POSTS; }
+    });
+    useEffect(() => {
+        try {
+            const m: Record<string, { l: boolean; b: boolean }> = {};
+            posts.forEach(p => { m[p.id] = { l: !!p.isLiked, b: !!p.isBookmarked }; });
+            localStorage.setItem('unified.feed.reactions.v1', JSON.stringify(m));
+        } catch { /* ignore */ }
+    }, [posts]);
 
     // Instagram Story & Modal States
     const [activeStory, setActiveStory] = useState<MinistryStory | null>(null);
+    const [seen, setSeen] = useState<string[]>(seenStories);
+    // Unwatched stories come first when the screen opens; order stays put while you tap through.
+    const storyOrder = useMemo(() => { const s0 = seenStories(); return [...MOCK_MINISTRY_STORIES].sort((a, b) => Number(s0.includes(a.id)) - Number(s0.includes(b.id))); }, []);
     const [commentingPost, setCommentingPost] = useState<MinistryPost | null>(null);
     const [isBriberyModalOpen, setIsBriberyModalOpen] = useState(false);
     const [briberyRefSubmitted, setBriberyRefSubmitted] = useState<string | null>(null);
@@ -128,13 +148,11 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
     }, [user]);
 
     // Filter Posts by District & Category
-    const filteredPosts = useMemo(() => {
-        return posts.filter(post => {
-            const matchDistrict = selectedDistrict === 'All Tamil Nadu' || post.district === selectedDistrict || post.district === 'All';
-            const matchCat = selectedCategory === 'All' || post.category.toLowerCase().includes(selectedCategory.toLowerCase());
-            return matchDistrict && matchCat;
-        });
-    }, [posts, selectedDistrict, selectedCategory]);
+    const matchCategory = (post: any) => selectedCategory === 'All' || post.category.toLowerCase().includes(selectedCategory.toLowerCase());
+    const districtPosts = useMemo(() => posts.filter(post => (selectedDistrict === 'All Tamil Nadu' || post.district === selectedDistrict || post.district === 'All') && matchCategory(post)), [posts, selectedDistrict, selectedCategory]);
+    // A district with no local posts still shows state-wide updates, so the feed is never empty.
+    const showingStatewide = districtPosts.length === 0 && posts.some(matchCategory);
+    const filteredPosts = useMemo(() => showingStatewide ? posts.filter(matchCategory) : districtPosts, [districtPosts, showingStatewide, posts, selectedCategory]);
 
     // SOS Press Handlers
     const handleSosPressStart = (e: React.MouseEvent | React.TouchEvent) => {
@@ -257,7 +275,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
         { icon: <PoliceIcon className="w-5 h-5 text-blue-700" />, label: t('police'), onClick: () => showToast('Calling Police: 100'), color: "bg-blue-50" },
         { icon: <AmbulanceIcon className="w-5 h-5 text-red-700" />, label: t('ambulance'), onClick: () => showToast('Calling Ambulance: 108'), color: "bg-red-50" },
         { icon: <FireDeptIcon className="w-5 h-5 text-orange-700" />, label: t('fireDept'), onClick: () => showToast('Calling Fire Dept: 101'), color: "bg-orange-50" },
-        { icon: <HospitalIcon className="w-5 h-5 text-emerald-700" />, label: t('hospitals'), onClick: () => setCurrentPage(Page.Map), color: "bg-emerald-50" },
+        { icon: <HospitalIcon className="w-5 h-5 text-crimson-700" />, label: t('hospitals'), onClick: () => setCurrentPage(Page.Map), color: "bg-brand-50" },
         { icon: <NewReportIcon className="w-5 h-5 text-amber-700" />, label: t('newReport'), onClick: () => setCurrentPage(Page.Report), color: "bg-amber-50" },
     ], [t, showToast, setCurrentPage]);
 
@@ -292,17 +310,17 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                     
                     {/* District Selector Dropdown */}
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-emerald-100/90 text-emerald-800 flex items-center justify-center shadow-xs flex-shrink-0">
-                            <LocationMarkerIcon className="w-4 h-4 text-emerald-700" />
+                        <div className="w-8 h-8 rounded-xl bg-brand-100/90 text-crimson-800 flex items-center justify-center shadow-xs flex-shrink-0">
+                            <LocationMarkerIcon className="w-4 h-4 text-crimson-700" />
                         </div>
                         <div className="flex flex-col">
                             <span className="text-[9px] font-black text-stone-400 uppercase tracking-wider block leading-tight">District Location</span>
                             <select
                                 value={selectedDistrict}
                                 onChange={(e) => setSelectedDistrict(e.target.value)}
-                                className="text-xs font-black text-stone-900 bg-stone-100 hover:bg-stone-200/80 px-2.5 py-1 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                                className="text-xs font-black text-stone-900 bg-stone-100 hover:bg-stone-200/80 px-2.5 py-1 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
                             >
-                                {TN_DISTRICTS.map(dist => (
+                                {(TN_DISTRICTS.includes(selectedDistrict) ? TN_DISTRICTS : [selectedDistrict, ...TN_DISTRICTS]).map(dist => (
                                     <option key={dist} value={dist}>
                                         {dist} {dist === userNativeDistrict ? ' (Native)' : ''}
                                     </option>
@@ -325,9 +343,9 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
 
                         <button
                             onClick={() => setCurrentPage(Page.TNAIAssistant)}
-                            className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 text-emerald-900 px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 transition-all"
+                            className="bg-brand-50 hover:bg-brand-100 border border-brand-200/80 text-crimson-900 px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 transition-all"
                         >
-                            <AiAssistantIcon className="w-4 h-4 text-emerald-700" />
+                            <AiAssistantIcon className="w-4 h-4 text-crimson-700" />
                             <span className="hidden md:inline">AI Portal Assistant</span>
                         </button>
                     </div>
@@ -345,10 +363,10 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                         <div className="w-full max-w-[640px] space-y-6">
 
                             {/* 34 MINISTRIES INSTAGRAM STORIES REEL */}
-                            <section className="bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-stone-200/90 relative overflow-hidden w-full">
+                            <section className="fx-rise bg-white rounded-3xl p-4 sm:p-5 shadow-xs border border-stone-200/90 relative overflow-hidden w-full">
                                 <div className="flex items-center justify-between mb-3 px-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-xs" />
+                                        <span className="w-2.5 h-2.5 rounded-full bg-primary-600 animate-pulse shadow-xs" />
                                         <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-stone-900">
                                             34 State Ministries • Live Stories
                                         </h2>
@@ -378,14 +396,14 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                     ref={storyContainerRef}
                                     className="flex items-center gap-4 sm:gap-5 overflow-x-auto pb-2 pt-1 scrollbar-none scroll-smooth"
                                 >
-                                    {MOCK_MINISTRY_STORIES.map(story => (
+                                    {storyOrder.map(story => { const unread = story.hasUnread && !seen.includes(story.id); return (
                                         <button
                                             key={story.id}
-                                            onClick={() => setActiveStory(story)}
+                                            onClick={() => { setActiveStory(story); setSeen(p => p.includes(story.id) ? p : [...p, story.id]); }}
                                             className="flex flex-col items-center flex-shrink-0 group focus:outline-none"
                                         >
                                             <div className="relative">
-                                                <div className={`p-0.5 rounded-full ${story.hasUnread ? 'bg-gradient-to-tr from-amber-400 via-emerald-500 to-teal-600 shadow-md ring-2 ring-emerald-500/30 animate-pulse' : 'bg-stone-200'} transition-transform duration-300 group-hover:scale-105`}>
+                                                <div className={`p-0.5 rounded-full ${unread ? 'bg-gradient-to-tr from-amber-400 via-crimson-500 to-crimson-700 shadow-md' : 'bg-stone-200'} transition-transform duration-300 group-hover:scale-105`}>
                                                     <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white bg-stone-900 relative shadow-inner">
                                                         {story.avatarImg ? (
                                                             <img src={story.avatarImg} alt={story.ministryName} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
@@ -396,26 +414,26 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                         )}
                                                     </div>
                                                 </div>
-                                                {story.hasUnread && (
+                                                {unread && (
                                                     <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[8px] font-black uppercase px-1.5 py-0.2 rounded-full border border-white shadow-xs">
                                                         LIVE
                                                     </span>
                                                 )}
                                             </div>
 
-                                            <span className="text-[11px] font-black text-stone-900 mt-2 text-center line-clamp-2 max-w-[85px] leading-snug group-hover:text-emerald-800 transition-colors">
+                                            <span className="text-[11px] font-black text-stone-900 mt-2 text-center line-clamp-2 max-w-[85px] leading-snug group-hover:text-crimson-800 transition-colors">
                                                 {story.ministryName.split('&')[0]}
                                             </span>
                                         </button>
-                                    ))}
+                                    ); })}
                                 </div>
                             </section>
 
                             {/* NATIVE DISTRICT FEED HEADER BADGE */}
-                            <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-white rounded-2xl p-4 border border-emerald-500/30 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 w-full">
+                            <div className="bg-gradient-to-r from-crimson-950 via-slate-900 to-teal-950 text-white rounded-2xl p-4 border border-primary-500/30 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 w-full">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                                        <BuildingOfficeIcon className="w-5 h-5 text-emerald-400" />
+                                    <div className="w-10 h-10 rounded-2xl bg-primary-600/20 border border-primary-400/30 text-brand-400 flex items-center justify-center flex-shrink-0">
+                                        <BuildingOfficeIcon className="w-5 h-5 text-brand-400" />
                                     </div>
                                     <div>
                                         <div className="flex items-center gap-2">
@@ -424,7 +442,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                 Native District Feed: {selectedDistrict}
                                             </span>
                                             {selectedDistrict === userNativeDistrict && (
-                                                <span className="text-[8px] font-black uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+                                                <span className="text-[8px] font-black uppercase bg-primary-600/20 text-brand-300 border border-primary-400/40 px-2 py-0.5 rounded-full">
                                                     Registered
                                                 </span>
                                             )}
@@ -445,11 +463,11 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
 
                             {/* SUBMISSION CONFIRMATION BANNER */}
                             {briberyRefSubmitted && (
-                                <div className="bg-emerald-950/90 border border-emerald-500/40 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-4 animate-fadeIn w-full">
+                                <div className="bg-crimson-950/90 border border-primary-500/40 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-4 animate-fadeIn w-full">
                                     <div className="flex items-center gap-3">
-                                        <CheckCircleIcon className="w-6 h-6 text-emerald-400 flex-shrink-0" />
+                                        <CheckCircleIcon className="w-6 h-6 text-brand-400 flex-shrink-0" />
                                         <div>
-                                            <p className="font-bold text-xs text-emerald-300">Bribery Evidence Submitted to DVAC Squad</p>
+                                            <p className="font-bold text-xs text-brand-300">Bribery Evidence Submitted to DVAC Squad</p>
                                             <p className="text-[10px] text-stone-300">Tracking Reference: <span className="font-mono font-bold text-amber-300">{briberyRefSubmitted}</span></p>
                                         </div>
                                     </div>
@@ -465,7 +483,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                         onClick={() => setSelectedCategory(cat)}
                                         className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                                             selectedCategory === cat
-                                                ? 'bg-emerald-800 text-white shadow-sm'
+                                                ? 'bg-primary-800 text-white shadow-sm'
                                                 : 'bg-white text-stone-600 hover:bg-stone-200/80 border border-stone-200'
                                         }`}
                                     >
@@ -476,12 +494,13 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
 
                             {/* INSTAGRAM POST MODE FEED */}
                             <div className="space-y-6 w-full">
+                                {showingStatewide && <p className="text-xs font-bold text-stone-500 px-1">No updates for {selectedDistrict} yet. Showing news from across Tamil Nadu.</p>}
                                 {filteredPosts.length === 0 ? (
                                     <div className="bg-white rounded-3xl p-8 text-center border border-stone-200 shadow-xs w-full">
                                         <p className="text-stone-500 text-sm font-semibold">No posts found for {selectedDistrict} in "{selectedCategory}".</p>
                                         <button
                                             onClick={() => { setSelectedDistrict('All Tamil Nadu'); setSelectedCategory('All'); }}
-                                            className="mt-3 text-xs font-bold text-emerald-700 underline"
+                                            className="mt-3 text-xs font-bold text-crimson-700 underline"
                                         >
                                             Reset filters to view all updates
                                         </button>
@@ -501,7 +520,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                             {post.ministryImg ? (
                                                                 <img src={post.ministryImg} alt={post.ministryName} className="w-full h-full object-cover" />
                                                             ) : (
-                                                                <div className="w-full h-full bg-emerald-700 text-white flex items-center justify-center font-bold text-base">
+                                                                <div className="w-full h-full bg-primary-700 text-white flex items-center justify-center font-bold text-base">
                                                                     <BuildingOfficeIcon className="w-5 h-5 text-white" />
                                                                 </div>
                                                             )}
@@ -510,7 +529,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                             <div className="flex items-center gap-1.5">
                                                                 <h3 className="font-extrabold text-stone-900 text-xs sm:text-sm">{post.ministryName}</h3>
                                                                 {post.isVerified && (
-                                                                    <span className="w-3.5 h-3.5 bg-emerald-600 text-white rounded-full flex items-center justify-center text-[9px] font-bold" title="Verified Ministry">
+                                                                    <span className="w-3.5 h-3.5 bg-primary-600 text-white rounded-full flex items-center justify-center text-[9px] font-bold" title="Verified Ministry">
                                                                         ✓
                                                                     </span>
                                                                 )}
@@ -562,9 +581,9 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                         {/* Comment */}
                                                         <button
                                                             onClick={() => setCommentingPost(post)}
-                                                            className="flex items-center gap-1.5 text-stone-700 hover:text-emerald-700 transition-colors"
+                                                            className="flex items-center gap-1.5 text-stone-700 hover:text-crimson-700 transition-colors"
                                                         >
-                                                            <DocumentTextIcon className="w-5 h-5 text-stone-500 hover:text-emerald-700" />
+                                                            <DocumentTextIcon className="w-5 h-5 text-stone-500 hover:text-crimson-700" />
                                                             <span className="text-xs font-black text-stone-800">
                                                                 {post.commentsCount}
                                                             </span>
@@ -588,7 +607,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                             className={`px-2.5 py-1 rounded-xl text-xs font-bold flex items-center gap-1 transition-all ${
                                                                 speakingPostId === post.id
                                                                     ? 'bg-red-600 text-white animate-pulse shadow-sm'
-                                                                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100'
+                                                                    : 'bg-brand-50 text-crimson-800 border border-brand-200/80 hover:bg-brand-100'
                                                             }`}
                                                             title="Read aloud for native citizens"
                                                         >
@@ -625,7 +644,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                         <div className="bg-stone-50 p-3 rounded-2xl border border-stone-100 space-y-1">
                                                             {post.highlights.map((h, i) => (
                                                                 <div key={i} className="flex items-center gap-2 text-xs text-stone-700 font-medium">
-                                                                    <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                                                                    <CheckCircleIcon className="w-3.5 h-3.5 text-crimson-600 flex-shrink-0" />
                                                                     <span>{h}</span>
                                                                 </div>
                                                             ))}
@@ -643,7 +662,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                     {/* Hashtags */}
                                                     <div className="flex flex-wrap gap-1.5 pt-1">
                                                         {post.hashtags.map(h => (
-                                                            <span key={h} className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                                                            <span key={h} className="text-[10px] font-bold text-crimson-700 bg-brand-50 px-2 py-0.5 rounded-md">
                                                                 {h}
                                                             </span>
                                                         ))}
@@ -662,7 +681,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                                                         navigateToService(post.actionBtn.serviceId);
                                                                     }
                                                                 }}
-                                                                className="w-full py-3 bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-98"
+                                                                className="w-full py-3 bg-primary-800 hover:bg-crimson-900 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-98"
                                                             >
                                                                 <span>{isTA ? post.actionBtn.labelTA : post.actionBtn.label}</span>
                                                                 <span>→</span>
@@ -730,11 +749,11 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                 <img
                                     src={user?.profilePicture || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'}
                                     alt="Profile"
-                                    className="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500/40 shadow-xs"
+                                    className="w-12 h-12 rounded-full object-cover ring-2 ring-primary-500/40 shadow-xs"
                                 />
                                 <div className="flex-1 min-w-0">
                                     <h3 className="font-extrabold text-sm text-stone-900 truncate">{user?.name || 'Citizen Portal User'}</h3>
-                                    <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-bold mt-0.5">
+                                    <div className="flex items-center gap-1.5 text-xs text-crimson-700 font-bold mt-0.5">
                                         <LocationMarkerIcon className="w-3.5 h-3.5" />
                                         <span className="truncate">{userNativeDistrict} District</span>
                                     </div>
@@ -773,11 +792,11 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                         </div>
 
                         {/* AI INTELLIGENCE CORE BRIEFING CARD */}
-                        <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 rounded-3xl p-5 text-white shadow-lg border border-white/10 space-y-3">
+                        <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-crimson-950 rounded-3xl p-5 text-white shadow-lg border border-white/10 space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <span className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse" />
-                                    <span className="text-xs font-black text-emerald-400 uppercase tracking-widest">AI Intelligence Core</span>
+                                    <span className="w-2.5 h-2.5 bg-brand-400 rounded-full animate-pulse" />
+                                    <span className="text-xs font-black text-brand-400 uppercase tracking-widest">AI Intelligence Core</span>
                                 </div>
                                 <span className="text-[10px] text-stone-400 font-bold">{selectedDistrict}</span>
                             </div>
@@ -788,7 +807,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
 
                             <button
                                 onClick={() => setCurrentPage(Page.TNAIAssistant)}
-                                className="w-full py-2.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs rounded-2xl transition-all shadow-md flex items-center justify-center gap-2"
+                                className="w-full py-2.5 bg-brand-400 hover:bg-brand-300 text-slate-950 font-black text-xs rounded-2xl transition-all shadow-md flex items-center justify-center gap-2"
                             >
                                 <AiAssistantIcon className="w-4 h-4 text-slate-950" /> Ask AI Assistant
                             </button>

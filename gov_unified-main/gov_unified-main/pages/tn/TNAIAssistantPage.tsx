@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../components/icons/EmojiIcon';
 import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import { TN_MINISTRIES, TN_FEATURED_SCHEMES } from '../../data/tnMinistriesData';
@@ -99,10 +100,10 @@ const TNAIAssistantPage: React.FC<TNAIAssistantPageProps> = ({ onBack, onNavigat
           </button>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <div className="w-2 h-2 bg-primary-600 rounded-full animate-pulse" />
               <h1 className="text-gray-800 font-bold">TN Gov AI Assistant</h1>
             </div>
-            <p className="text-green-700 text-xs">Routing engine for all 34 TN Ministries • Tamil & English</p>
+            <p className="text-crimson-700 text-xs">Routing engine for all 34 TN Ministries • Tamil & English</p>
           </div>
           <span className="text-2xl">🏛️</span>
         </div>
@@ -113,10 +114,10 @@ const TNAIAssistantPage: React.FC<TNAIAssistantPageProps> = ({ onBack, onNavigat
         {messages.map(msg => (
           <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {msg.role === 'assistant' && (
-              <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-green-700 rounded-full flex items-center justify-center text-sm mr-2 flex-shrink-0 mt-1 shadow-sm">🏛️</div>
+              <div className="w-8 h-8 bg-gradient-to-br from-crimson-500 to-crimson-700 rounded-full flex items-center justify-center text-sm mr-2 flex-shrink-0 mt-1 shadow-sm">🏛️</div>
             )}
             <div className="max-w-[85%] space-y-2">
-              <div className={`rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'bg-green-600 text-white rounded-tr-sm' : 'bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100'}`}>
+              <div className={`rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'bg-primary-600 text-white rounded-tr-sm' : 'bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100'}`}>
                 <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                 <p className={`text-xs mt-1 ${msg.role === 'user' ? 'text-white/60' : 'text-gray-400'}`}>
                   {msg.timestamp.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
@@ -127,7 +128,7 @@ const TNAIAssistantPage: React.FC<TNAIAssistantPageProps> = ({ onBack, onNavigat
                   onClick={() => onNavigateToMinistry(msg.ministry!.id)}
                   className={`bg-gradient-to-r ${msg.ministry.color} rounded-2xl px-4 py-2.5 flex items-center gap-3 active:scale-95 transition-transform shadow-sm`}
                 >
-                  <span className="text-xl">{msg.ministry.icon}</span>
+                  <span className="text-xl"><EmojiIcon emoji={msg.ministry.icon} className="w-5 h-5" /></span>
                   <div className="text-left">
                     <p className="text-white text-xs font-bold">Go to Ministry →</p>
                     <p className="text-white/70 text-xs">{msg.ministry.name}</p>
@@ -140,10 +141,10 @@ const TNAIAssistantPage: React.FC<TNAIAssistantPageProps> = ({ onBack, onNavigat
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center text-sm mr-2 shadow-sm">🏛️</div>
+            <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center text-sm mr-2 shadow-sm">🏛️</div>
             <div className="bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm border border-gray-100">
               <div className="flex gap-1">
-                {[0, 150, 300].map(d => <div key={d} className="w-2 h-2 bg-green-500 rounded-full animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
+                {[0, 150, 300].map(d => <div key={d} className="w-2 h-2 bg-primary-600 rounded-full animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
               </div>
             </div>
           </div>
@@ -155,7 +156,7 @@ const TNAIAssistantPage: React.FC<TNAIAssistantPageProps> = ({ onBack, onNavigat
             <div className="flex flex-wrap gap-2">
               {QUICK_PROMPTS.map((q, i) => (
                 <button key={i} onClick={() => sendMessage(q)}
-                  className="text-xs bg-white border border-green-200 text-green-700 px-3 py-1.5 rounded-full active:scale-95 transition-transform shadow-sm font-medium">
+                  className="text-xs bg-white border border-brand-200 text-crimson-700 px-3 py-1.5 rounded-full active:scale-95 transition-transform shadow-sm font-medium">
                   {q}
                 </button>
               ))}
@@ -171,9 +172,9 @@ const TNAIAssistantPage: React.FC<TNAIAssistantPageProps> = ({ onBack, onNavigat
           <input type="text" value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(input); } }}
             placeholder="Ask in Tamil or English..."
-            className="flex-1 bg-gray-50 text-gray-800 text-sm rounded-2xl px-4 py-3 border-2 border-gray-200 focus:outline-none focus:border-green-500 transition-colors" />
+            className="flex-1 bg-gray-50 text-gray-800 text-sm rounded-2xl px-4 py-3 border-2 border-gray-200 focus:outline-none focus:border-primary-500 transition-colors" />
           <button onClick={() => sendMessage(input)} disabled={!input.trim() || isLoading}
-            className="w-12 h-12 bg-green-600 rounded-2xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50 shadow-sm">
+            className="w-12 h-12 bg-primary-600 rounded-2xl flex items-center justify-center active:scale-95 transition-transform disabled:opacity-50 shadow-sm">
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>

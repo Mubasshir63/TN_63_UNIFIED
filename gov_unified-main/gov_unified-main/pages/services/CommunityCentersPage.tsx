@@ -26,7 +26,7 @@ const CenterCard: React.FC<{ center: CommunityCenter; onBook: () => void }> = ({
                 <span className="mx-2">&bull;</span>
                 <span>₹{center.pricePerDay.toLocaleString()} / day</span>
             </div>
-            <button onClick={onBook} className="w-full mt-2 py-2 px-3 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
+            <button onClick={onBook} className="w-full mt-2 py-2 px-3 text-sm font-semibold text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors">
                 Book Now
             </button>
         </div>
@@ -67,7 +67,7 @@ const CommunityCentersPage: React.FC<CommunityCentersPageProps> = ({ onBack }) =
         <ServicePageLayout title={t('communityCenters')} subtitle={t('communityCentersDesc')} onBack={onBack}>
             {loading && (
                 <div className="flex justify-center py-10">
-                    <div className="w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
                 </div>
             )}
             <div className="space-y-3">

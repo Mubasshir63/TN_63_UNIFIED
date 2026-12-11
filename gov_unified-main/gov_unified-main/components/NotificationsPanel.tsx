@@ -1,3 +1,5 @@
+import { timeAgo } from '../utils/timeAgo';
+import { withPortal } from './withPortal';
 import React from 'react';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useTranslation } from '../hooks/useTranslation';
@@ -10,20 +12,7 @@ interface NotificationsPanelProps {
   onNavigate: (page: Page) => void;
 }
 
-const timeSince = (date: number) => {
-    const seconds = Math.floor((new Date().getTime() - date) / 1000);
-    let interval = seconds / 31536000;
-    if (interval > 1) return Math.floor(interval) + "y ago";
-    interval = seconds / 2592000;
-    if (interval > 1) return Math.floor(interval) + "m ago";
-    interval = seconds / 86400;
-    if (interval > 1) return Math.floor(interval) + "d ago";
-    interval = seconds / 3600;
-    if (interval > 1) return Math.floor(interval) + "h ago";
-    interval = seconds / 60;
-    if (interval > 1) return Math.floor(interval) + "m ago";
-    return "Just now";
-};
+const timeSince = (date: any) => timeAgo(date);
 
 
 const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, onClose, onNavigate }) => {
@@ -63,14 +52,14 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, onClose
                             <div>
                                 {unreadCount > 0 && (
                                      <div className="p-2">
-                                        <button onClick={markAllAsRead} className="w-full text-sm font-semibold text-green-600 text-center py-2 hover:bg-green-50 rounded-lg">
+                                        <button onClick={markAllAsRead} className="w-full text-sm font-semibold text-crimson-600 text-center py-2 hover:bg-brand-50 rounded-lg">
                                             {t('markAllAsRead')}
                                         </button>
                                      </div>
                                 )}
                                 {notifications.map(n => (
-                                    <div key={n.id} className={`p-4 border-b border-gray-200 flex items-start space-x-4 hover:bg-gray-100 transition-colors ${!n.read ? 'bg-green-50' : 'bg-white'}`}>
-                                        <div className="w-8 h-8 flex-shrink-0 rounded-full bg-green-100 text-green-600 flex items-center justify-center mt-1">
+                                    <div key={n.id} className={`p-4 border-b border-gray-200 flex items-start space-x-4 hover:bg-gray-100 transition-colors ${!n.read ? 'bg-brand-50' : 'bg-white'}`}>
+                                        <div className="w-8 h-8 flex-shrink-0 rounded-full bg-brand-100 text-crimson-600 flex items-center justify-center mt-1">
                                             {n.title === t('reportResolvedTitle') ? <ResolvedIcon /> : <InfoIcon />}
                                         </div>
                                         <div className="flex-1">
@@ -80,7 +69,7 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, onClose
                                         </div>
                                         <div className="flex flex-col items-center space-y-2">
                                             <button onClick={() => clearNotification(n.id)} className="text-gray-400 hover:text-gray-600 text-lg p-1">&times;</button>
-                                            {n.link && <button onClick={() => handleItemClick(n.id, n.link)} className="text-xs font-semibold text-green-600 hover:underline">View</button>}
+                                            {n.link && <button onClick={() => handleItemClick(n.id, n.link)} className="text-xs font-semibold text-crimson-600 hover:underline">View</button>}
                                         </div>
                                     </div>
                                 ))}
@@ -102,4 +91,4 @@ const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ isOpen, onClose
     );
 };
 
-export default NotificationsPanel;
+export default withPortal(NotificationsPanel);

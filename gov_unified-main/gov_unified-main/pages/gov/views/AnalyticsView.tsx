@@ -53,7 +53,7 @@ const AnalyticsView: React.FC<AnalyticsViewProps> = ({ issues, isLoading }) => {
                 label: 'New Issues',
                 data: [12, 19, 15, 25, 22, 30, 21], // Mock data
                 borderColor: 'rgb(59, 130, 246)',
-                backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                backgroundColor: 'rgba(143, 21, 36, 0.5)',
                 tension: 0.4,
             },
             {
@@ -108,8 +108,8 @@ const AnalyticsView: React.FC<AnalyticsViewProps> = ({ issues, isLoading }) => {
         datasets: [{
             label: 'Open Issues',
             data: Object.values(departmentCounts),
-            backgroundColor: 'rgba(13, 148, 136, 0.6)',
-            borderColor: 'rgba(13, 148, 136, 1)',
+            backgroundColor: 'rgba(176, 30, 47, 0.6)',
+            borderColor: 'rgba(176, 30, 47, 1)',
             borderWidth: 1,
         }],
     };

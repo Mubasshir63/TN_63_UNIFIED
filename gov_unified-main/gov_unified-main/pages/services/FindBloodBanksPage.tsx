@@ -33,7 +33,7 @@ const BloodBankCard: React.FC<{ bank: typeof bloodBanks[0] }> = ({ bank }) => {
                 </div>
             </div>
             <div className="flex space-x-2">
-                <button onClick={handleCall} className="flex-1 py-2 px-3 text-sm text-center font-semibold text-green-700 bg-green-100 rounded-lg hover:bg-green-200 transition-colors">{t('callNow')}</button>
+                <button onClick={handleCall} className="flex-1 py-2 px-3 text-sm text-center font-semibold text-crimson-700 bg-brand-100 rounded-lg hover:bg-brand-200 transition-colors">{t('callNow')}</button>
                 <button onClick={handleDirections} className="flex-1 py-2 px-3 text-sm text-center font-semibold text-blue-700 bg-blue-100 rounded-lg hover:bg-blue-200 transition-colors">{t('getDirections')}</button>
             </div>
         </div>

@@ -1,5 +1,6 @@
 
 
+import BrandLogo from '../../components/BrandLogo';
 import React from 'react';
 import ServicePageLayout from '../services/ServicePageLayout';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -38,12 +39,7 @@ const AboutUsPage: React.FC<AboutUsPageProps> = ({ onBack }) => {
         >
             <div className="space-y-6">
                 <div className="text-center">
-                    <svg height="45" viewBox="0 0 200 40" className="w-48 mx-auto">
-                         <defs>
-                            <linearGradient id="tricolorGradientAbout" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#FF9933" /><stop offset="33%" stopColor="#FF9933" /><stop offset="33.01%" stopColor="#FFFFFF" /><stop offset="48%" stopColor="#FFFFFF" /><stop offset="48.01%" stopColor="#000080" /><stop offset="51.99%" stopColor="#000080" /><stop offset="52%" stopColor="#FFFFFF" /><stop offset="66.99%" stopColor="#FFFFFF" /><stop offset="67%" stopColor="#138808" /><stop offset="100%" stopColor="#138808" /></linearGradient>
-                        </defs>
-                        <text x="50%" y="50%" dy=".35em" textAnchor="middle" fontSize="30" fontFamily="Inter, sans-serif" fontWeight="800" fill="url(#tricolorGradientAbout)" stroke="#475569" strokeWidth="0.3">UNIFIED</text>
-                    </svg>
+                    <div className="flex justify-center"><BrandLogo size="md" tone="light" /></div>
                     <p className="mt-2 text-gray-600 max-w-2xl mx-auto">
                         UNIFIED is a revolutionary smart city and citizen-connect platform designed for India. Our mission is to bridge the gap between citizens and governance, creating a more responsive, efficient, and engaged community.
                     </p>

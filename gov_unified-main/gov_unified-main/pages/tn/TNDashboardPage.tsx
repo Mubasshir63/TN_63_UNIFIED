@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../components/icons/EmojiIcon';
 import React, { useState, useContext } from 'react';
 import { TN_MINISTRIES, TN_FEATURED_SCHEMES } from '../../data/tnMinistriesData';
 import type { TNMinistryCategory, TNApplication } from '../../types';
@@ -72,7 +73,7 @@ const FLAGSHIP_INITIATIVES = [
     benefit: '₹1,000 / month',
     desc: 'Direct financial assistance for 1.15 Crore women heads of households in Tamil Nadu',
     badge: 'Flagship Welfare',
-    bg: 'from-emerald-900 via-green-900 to-teal-950',
+    bg: 'from-crimson-900 via-crimson-900 to-teal-950',
     accent: 'text-amber-300',
   },
   {
@@ -82,8 +83,8 @@ const FLAGSHIP_INITIATIVES = [
     benefit: '₹1,000 / month',
     desc: 'Monthly higher education financial aid for government school students',
     badge: 'Education Support',
-    bg: 'from-green-950 via-teal-900 to-emerald-900',
-    accent: 'text-emerald-300',
+    bg: 'from-crimson-950 via-teal-900 to-crimson-900',
+    accent: 'text-brand-300',
   },
   {
     id: 'naan',
@@ -92,7 +93,7 @@ const FLAGSHIP_INITIATIVES = [
     benefit: 'Free Skill & Placement',
     desc: 'Empowering 10 Lakh+ youth annually with tech certifications & jobs',
     badge: 'Youth & Jobs',
-    bg: 'from-teal-900 via-emerald-950 to-green-950',
+    bg: 'from-teal-900 via-crimson-950 to-crimson-950',
     accent: 'text-amber-300',
   },
   {
@@ -102,18 +103,18 @@ const FLAGSHIP_INITIATIVES = [
     benefit: 'Doorstep Healthcare',
     desc: 'Free doorstep screening and treatment for non-communicable diseases',
     badge: 'Public Health',
-    bg: 'from-green-900 via-emerald-900 to-teal-900',
+    bg: 'from-crimson-900 via-crimson-900 to-teal-900',
     accent: 'text-teal-300',
   },
 ];
 
 const QUICK_ACTIONS = [
-  { id: 'ministries', label: 'All Ministries', desc: '34 State Departments', icon: Icons.Ministry, bg: 'bg-green-700' },
-  { id: 'agriculture', label: 'Agriculture Hub', desc: 'Crop, Soil & Mandi Rates', icon: Icons.Agriculture, bg: 'bg-emerald-700' },
+  { id: 'ministries', label: 'All Ministries', desc: '34 State Departments', icon: Icons.Ministry, bg: 'bg-primary-700' },
+  { id: 'agriculture', label: 'Agriculture Hub', desc: 'Crop, Soil & Mandi Rates', icon: Icons.Agriculture, bg: 'bg-primary-700' },
   { id: 'schemes', label: 'Welfare Schemes', desc: '248+ Active Schemes', icon: Icons.Scheme, bg: 'bg-teal-700' },
   { id: 'track', label: 'Track Application', desc: 'Real-time Status Check', icon: Icons.Track, bg: 'bg-stone-800' },
   { id: 'ai', label: 'Agri & Gov AI', desc: '24/7 Smart Assistant', icon: Icons.AI, bg: 'bg-amber-700' },
-  { id: 'announcements', label: 'Official Notices', desc: 'Government Bulletins', icon: Icons.Notice, bg: 'bg-green-800' },
+  { id: 'announcements', label: 'Official Notices', desc: 'Government Bulletins', icon: Icons.Notice, bg: 'bg-primary-800' },
 ];
 
 const MOCK_ANNOUNCEMENTS = [
@@ -155,8 +156,8 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
   return (
     <div className="min-h-full w-full bg-stone-50 pb-16 animate-page-enter">
       {/* FULL SCREEN HERO HEADER */}
-      <div className="w-full bg-gradient-to-br from-green-950 via-green-900 to-emerald-900 text-white pt-8 pb-20 px-4 md:px-8 lg:px-12 relative overflow-hidden shadow-lg">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="w-full bg-gradient-to-br from-crimson-950 via-crimson-900 to-crimson-900 text-white pt-8 pb-20 px-4 md:px-8 lg:px-12 relative overflow-hidden shadow-lg">
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-10 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="w-full max-w-7xl mx-auto relative z-10">
@@ -178,7 +179,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
             </div>
 
             <div className="bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2 rounded-2xl flex items-center gap-3 self-start md:self-auto">
-              <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse" />
+              <div className="w-2.5 h-2.5 bg-brand-400 rounded-full animate-pulse" />
               <div>
                 <p className="text-[11px] text-stone-300 leading-none">Citizen Account</p>
                 <p className="text-sm font-bold text-white mt-0.5">{user?.name || 'Ramesh Kumar'}</p>
@@ -242,7 +243,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                   <Icon />
                 </div>
                 <div>
-                  <p className="font-bold text-stone-900 text-sm leading-tight group-hover:text-green-800 transition-colors">{action.label}</p>
+                  <p className="font-bold text-stone-900 text-sm leading-tight group-hover:text-crimson-800 transition-colors">{action.label}</p>
                   <p className="text-xs text-stone-500 mt-1">{action.desc}</p>
                 </div>
               </button>
@@ -258,7 +259,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                 <h2 className="font-black text-stone-900 text-xl tracking-tight">Flagship State Initiatives</h2>
                 <p className="text-stone-500 text-sm">Transformational welfare programs by Government of Tamil Nadu</p>
               </div>
-              <button onClick={() => setActiveTab('schemes')} className="text-sm font-bold text-green-800 hover:text-green-900 flex items-center gap-1">
+              <button onClick={() => setActiveTab('schemes')} className="text-sm font-bold text-crimson-800 hover:text-crimson-900 flex items-center gap-1">
                 View All Schemes <Icons.ArrowRight />
               </button>
             </div>
@@ -307,7 +308,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex-1 py-3 px-4 text-xs sm:text-sm font-bold rounded-xl transition-all ${
                 activeTab === tab.id
-                  ? 'bg-green-800 text-white shadow-md'
+                  ? 'bg-primary-800 text-white shadow-md'
                   : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
               }`}
             >
@@ -327,7 +328,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                     selectedCategory === cat
-                      ? 'bg-green-800 text-white shadow-sm'
+                      ? 'bg-primary-800 text-white shadow-sm'
                       : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
                   }`}
                 >
@@ -347,20 +348,20 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${ministry.color} text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition-transform duration-300 flex-shrink-0`}>
-                        {ministry.icon}
+                        <EmojiIcon emoji={ministry.icon} className="w-7 h-7" />
                       </div>
-                      <div className="text-stone-300 group-hover:text-green-800 transition-colors">
+                      <div className="text-stone-300 group-hover:text-crimson-800 transition-colors">
                         <Icons.ArrowRight />
                       </div>
                     </div>
 
-                    <h3 className="font-bold text-stone-900 text-base leading-tight group-hover:text-green-800 transition-colors">{ministry.name}</h3>
+                    <h3 className="font-bold text-stone-900 text-base leading-tight group-hover:text-crimson-800 transition-colors">{ministry.name}</h3>
                     <p className="text-amber-700 text-xs font-semibold mt-0.5">{ministry.nameTA}</p>
                     <p className="text-stone-500 text-xs mt-2 leading-relaxed line-clamp-2">{ministry.description}</p>
                   </div>
 
                   <div className="flex items-center gap-2 mt-4 pt-3 border-t border-stone-100">
-                    <span className="text-xs font-bold bg-green-100 text-green-800 px-2.5 py-1 rounded-lg border border-green-200">
+                    <span className="text-xs font-bold bg-brand-100 text-crimson-800 px-2.5 py-1 rounded-lg border border-brand-200">
                       {ministry.activeSchemesCount} Active Schemes
                     </span>
                     <span className="text-xs font-semibold bg-stone-100 text-stone-600 px-2.5 py-1 rounded-lg">
@@ -374,7 +375,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
             {filteredMinistries.length === 0 && (
               <div className="bg-white rounded-3xl p-12 text-center border border-stone-200 shadow-sm">
                 <p className="text-stone-500 text-base">No departments match your search query.</p>
-                <button onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }} className="mt-4 text-sm font-bold text-green-800 hover:underline">
+                <button onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }} className="mt-4 text-sm font-bold text-crimson-800 hover:underline">
                   Reset Search Filters
                 </button>
               </div>
@@ -394,7 +395,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                       {scheme.titleTA && <p className="text-amber-700 text-xs font-semibold">{scheme.titleTA}</p>}
                     </div>
                     <span className={`text-xs font-bold px-3 py-1 rounded-full flex-shrink-0 ${
-                      scheme.status === 'Active' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-amber-100 text-amber-800'
+                      scheme.status === 'Active' ? 'bg-brand-100 text-crimson-800 border border-brand-200' : 'bg-amber-100 text-amber-800'
                     }`}>
                       {scheme.status}
                     </span>
@@ -414,7 +415,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
 
                   <button
                     onClick={() => navigateToTNSection('apply', scheme.id)}
-                    className="bg-green-800 hover:bg-green-900 active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 flex-shrink-0"
+                    className="bg-primary-800 hover:bg-crimson-900 active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5 flex-shrink-0"
                   >
                     Apply Online <Icons.ArrowRight />
                   </button>
@@ -441,7 +442,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                       <p className="text-stone-500 text-xs">{app.ministryName}</p>
                     </div>
                     <span className={`text-xs font-bold px-3 py-1 rounded-full ${
-                      app.status === 'Approved' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-amber-100 text-amber-800'
+                      app.status === 'Approved' ? 'bg-brand-100 text-crimson-800 border border-brand-200' : 'bg-amber-100 text-amber-800'
                     }`}>
                       {app.status}
                     </span>
@@ -450,7 +451,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                   <div className="bg-white rounded-xl p-3 border border-stone-200 my-4 flex items-center justify-between">
                     <div>
                       <p className="text-[10px] text-stone-400 uppercase font-semibold">Application Reference Number</p>
-                      <p className="font-mono font-bold text-green-800 text-sm">{app.referenceNumber}</p>
+                      <p className="font-mono font-bold text-crimson-800 text-sm">{app.referenceNumber}</p>
                     </div>
                     <span className="text-xs text-stone-500">Submitted: {app.submittedAt}</span>
                   </div>
@@ -458,13 +459,13 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                   {/* Progress Pipeline */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-stone-600">
-                      <span className="text-green-800">1. Submitted</span>
-                      <span className="text-green-800">2. Verified</span>
-                      <span className={app.status === 'Approved' ? 'text-green-800' : 'text-amber-700'}>3. Under Review</span>
-                      <span className={app.status === 'Approved' ? 'text-green-800' : 'text-stone-400'}>4. Approved</span>
+                      <span className="text-crimson-800">1. Submitted</span>
+                      <span className="text-crimson-800">2. Verified</span>
+                      <span className={app.status === 'Approved' ? 'text-crimson-800' : 'text-amber-700'}>3. Under Review</span>
+                      <span className={app.status === 'Approved' ? 'text-crimson-800' : 'text-stone-400'}>4. Approved</span>
                     </div>
                     <div className="h-2.5 bg-stone-200 rounded-full overflow-hidden flex">
-                      <div className={`h-full ${app.status === 'Approved' ? 'w-full bg-green-700' : 'w-3/4 bg-amber-600'} transition-all duration-500`} />
+                      <div className={`h-full ${app.status === 'Approved' ? 'w-full bg-primary-700' : 'w-3/4 bg-amber-600'} transition-all duration-500`} />
                     </div>
                   </div>
                 </div>
@@ -481,7 +482,7 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md ${
-                      ann.priority === 'Urgent' ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-green-100 text-green-800'
+                      ann.priority === 'Urgent' ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-brand-100 text-crimson-800'
                     }`}>
                       {ann.type} • {ann.priority}
                     </span>
@@ -513,14 +514,14 @@ const TNDashboardPage: React.FC<TNDashboardPageProps> = ({ setCurrentPage, navig
               <a
                 key={i}
                 href={`tel:${h.number.replace(/[^0-9]/g, '')}`}
-                className="bg-stone-50 hover:bg-green-50 border border-stone-200 hover:border-green-300 rounded-2xl p-4 flex items-center justify-between transition-all group shadow-sm hover:shadow-md"
+                className="bg-stone-50 hover:bg-brand-50 border border-stone-200 hover:border-brand-300 rounded-2xl p-4 flex items-center justify-between transition-all group shadow-sm hover:shadow-md"
               >
                 <div>
-                  <p className="font-bold text-stone-900 text-sm group-hover:text-green-800 transition-colors">{h.title}</p>
+                  <p className="font-bold text-stone-900 text-sm group-hover:text-crimson-800 transition-colors">{h.title}</p>
                   <p className="text-xs text-stone-500">{h.subtitle}</p>
-                  <p className="font-mono font-black text-green-800 text-base mt-1">{h.number}</p>
+                  <p className="font-mono font-black text-crimson-800 text-base mt-1">{h.number}</p>
                 </div>
-                <div className="w-9 h-9 rounded-2xl bg-green-800 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
+                <div className="w-9 h-9 rounded-2xl bg-primary-800 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
                   <Icons.Phone />
                 </div>
               </a>

@@ -21,7 +21,7 @@ const StatusStepper: React.FC<{ status: DataflowStatus }> = ({ status }) => {
         <div className="w-full pt-4">
             <div className="flex items-center justify-between relative">
                 <div className="absolute left-0 top-1/2 w-full h-1 bg-gray-200 -z-10"></div>
-                <div className={`absolute left-0 top-1/2 h-1 bg-green-500 -z-10 transition-all duration-500 ease-out`} style={{ width: `${Math.min(currentStepIndex / (steps.length - 1) * 100, 100)}%` }}></div>
+                <div className={`absolute left-0 top-1/2 h-1 bg-primary-600 -z-10 transition-all duration-500 ease-out`} style={{ width: `${Math.min(currentStepIndex / (steps.length - 1) * 100, 100)}%` }}></div>
                 
                 {steps.map((step, index) => {
                     const isCompleted = index <= currentStepIndex;
@@ -37,7 +37,7 @@ const StatusStepper: React.FC<{ status: DataflowStatus }> = ({ status }) => {
 
                     return (
                         <div key={step} className="flex flex-col items-center">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors duration-300 ${isCompleted ? 'bg-green-500 border-green-500' : 'bg-white border-gray-300'}`}>
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors duration-300 ${isCompleted ? 'bg-primary-600 border-primary-500' : 'bg-white border-gray-300'}`}>
                                 {isCompleted ? <CheckCircleIcon className="w-5 h-5 text-white" /> : <div className="w-2 h-2 bg-gray-300 rounded-full"></div>}
                             </div>
                             <span className={`text-xs mt-1 font-medium ${isCompleted ? 'text-green-600' : 'text-gray-400'}`}>{step}</span>

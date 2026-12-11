@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { withPortal } from './withPortal';
 import { MicrophoneIcon } from './icons/NavIcons';
 
 interface SecretWordListenerModalProps {
@@ -21,7 +22,7 @@ const SecretWordListenerModal: React.FC<SecretWordListenerModalProps> = ({ onCan
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[90] flex flex-col items-center justify-center p-4 animate-fadeInUp">
             <div className="text-center text-white">
                 <div className="relative w-40 h-40 rounded-full border-4 border-white/30 flex items-center justify-center">
-                    <div className="absolute inset-0 border-4 border-green-400 rounded-full animate-pulse-green"></div>
+                    <div className="absolute inset-0 border-4 border-primary-400 rounded-full animate-pulse-green"></div>
                     <MicrophoneIcon className="w-20 h-20" />
                 </div>
                 <h1 className="text-3xl font-bold mt-8">Listening...</h1>
@@ -38,4 +39,4 @@ const SecretWordListenerModal: React.FC<SecretWordListenerModalProps> = ({ onCan
     );
 };
 
-export default SecretWordListenerModal;
+export default withPortal(SecretWordListenerModal);

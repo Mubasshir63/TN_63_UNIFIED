@@ -12,7 +12,7 @@ const LoanAssistancePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-amber-800 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-amber-800 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative flex items-center gap-3">
           <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
@@ -25,8 +25,8 @@ const LoanAssistancePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       </div>
 
       <div className="px-4 mt-4 space-y-3">
-        <div className="bg-green-50 border border-green-200 rounded-2xl p-3 text-xs text-stone-700">
-          💡 Repay crop loans before <span className="font-bold">March 31</span> to get <span className="font-bold text-green-700">0% interest</span> under interest subvention scheme
+        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-3 text-xs text-stone-700">
+          💡 Repay crop loans before <span className="font-bold">March 31</span> to get <span className="font-bold text-crimson-700">0% interest</span> under interest subvention scheme
         </div>
 
         {LOANS.map((loan, i) => (
@@ -38,7 +38,7 @@ const LoanAssistancePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <p className="text-stone-500 text-xs mt-0.5">{loan.provider}</p>
                 </div>
                 <div className="text-right ml-3">
-                  <p className="text-green-700 font-black">{loan.rate}</p>
+                  <p className="text-crimson-700 font-black">{loan.rate}</p>
                   <p className="text-stone-400 text-xs">interest</p>
                 </div>
               </div>
@@ -56,7 +56,7 @@ const LoanAssistancePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     {loan.documents.map(d => <span key={d} className="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">{d}</span>)}
                   </div>
                 </div>
-                <button className="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl active:scale-95 transition-all text-sm">
+                <button className="w-full bg-primary-700 hover:bg-primary-800 text-white font-bold py-2.5 rounded-xl active:scale-95 transition-all text-sm">
                   Apply at Nearest Bank →
                 </button>
               </div>
@@ -66,7 +66,7 @@ const LoanAssistancePage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
         <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm text-center">
           <p className="text-stone-800 font-bold mb-1">📞 NABARD Helpline</p>
-          <p className="text-green-700 font-black text-xl">1800-22-2636</p>
+          <p className="text-crimson-700 font-black text-xl">1800-22-2636</p>
           <p className="text-stone-400 text-xs">For loan guidance and farmer finance queries</p>
         </div>
       </div>

@@ -14,19 +14,19 @@ interface FinanceViewProps {
     issues: DetailedReport[]; // Added for future use
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 const barChartOptions = { ...chartOptions, plugins: { legend: { display: false } }, scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, grid: { display: false } } } };
 
 const revenueData = {
     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
     datasets: [
-        { label: 'Revenue (Cr)', data: [120, 135, 125, 140, 155, 150], borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.2)', fill: true, tension: 0.4 },
+        { label: 'Revenue (Cr)', data: [120, 135, 125, 140, 155, 150], borderColor: '#D69A00', backgroundColor: 'rgba(245, 184, 0, 0.2)', fill: true, tension: 0.4 },
         { label: 'Expenditure (Cr)', data: [110, 115, 120, 130, 125, 135], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.2)', fill: true, tension: 0.4 },
     ],
 };
 const taxCollectionData = {
     labels: ['Property', 'Water', 'Corporate', 'Other'],
-    datasets: [{ label: 'Collection (Cr)', data: [80, 25, 35, 10], backgroundColor: ['#38bdf8', '#60a5fa', '#a78bfa', '#c084fc'], borderWidth: 0 }],
+    datasets: [{ label: 'Collection (Cr)', data: [80, 25, 35, 10], backgroundColor: ['#F5B800', '#CF3A4F', '#B01E2F', '#E4697A'], borderWidth: 0 }],
 };
 
 const FinanceView: React.FC<FinanceViewProps> = ({ isLoading: initialIsLoading, issues }) => {
@@ -47,7 +47,7 @@ const FinanceView: React.FC<FinanceViewProps> = ({ isLoading: initialIsLoading, 
     return (
         <div className="p-4 md:p-6 space-y-6 animate-fadeInUp">
             <h1 className="text-3xl font-bold text-slate-100 flex items-center">
-                <PayBillsIcon className="w-8 h-8 mr-3 text-green-400"/>
+                <PayBillsIcon className="w-8 h-8 mr-3 text-brand-400"/>
                 Finance Department Dashboard
             </h1>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

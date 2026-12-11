@@ -8,7 +8,15 @@ interface IssuesViewProps {
     issues: DetailedReport[];
     onSelectIssue: (issue: DetailedReport) => void;
     isLoading: boolean;
+    onUpdateStatus?: (id: number, status: ReportStatus) => void;
+    onAssign?: (id: number, name: string) => void;
+    officerName?: string;
+    readOnly?: boolean;
 }
+
+const ageDays = (d: string) => Math.floor((Date.now() - new Date(d).getTime()) / 86400000);
+const isOpen = (i: DetailedReport) => i.status !== ReportStatus.Resolved;
+const raw = (i: DetailedReport) => ((i as any).rawStatus as string) || '';
 
 const getPriorityPill = (priority?: 'Low' | 'Medium' | 'High' | 'Critical') => {
     switch (priority) {
@@ -19,7 +27,7 @@ const getPriorityPill = (priority?: 'Low' | 'Medium' | 'High' | 'Critical') => {
     }
 };
 
-const StatusBadge: React.FC<{ status: ReportStatus }> = ({ status }) => {
+const StatusBadge: React.FC<{ status: ReportStatus; label?: string }> = ({ status, label }) => {
     const statusStyles = {
         [ReportStatus.Emergency]: 'bg-red-100 text-red-800',
         [ReportStatus.Resolved]: 'bg-green-100 text-green-800',
@@ -27,7 +35,7 @@ const StatusBadge: React.FC<{ status: ReportStatus }> = ({ status }) => {
     };
     return (
         <span className={`px-2 py-1 text-xs font-semibold rounded-full ${statusStyles[status]}`}>
-            {status}
+            {label || status}
         </span>
     );
 };
@@ -46,7 +54,7 @@ const IssueCard: React.FC<{ issue: DetailedReport, onClick: () => void, onSelect
             <div onClick={onClick} className="flex-1 cursor-pointer">
                 <div className="flex justify-between items-start mb-2">
                     <p className="font-bold text-gray-800">{issue.title}</p>
-                    <StatusBadge status={issue.status} />
+                    <StatusBadge status={issue.status} label={(issue as any).statusLabel} />
                 </div>
                 <p className="text-sm text-gray-600 mb-3 line-clamp-2">{issue.description}</p>
                 <div className="flex justify-between items-center text-xs text-gray-500">
@@ -55,7 +63,11 @@ const IssueCard: React.FC<{ issue: DetailedReport, onClick: () => void, onSelect
                         <div className="flex items-center space-x-1"><CalendarIcon /> <span>{new Date(issue.date).toLocaleDateString()}</span></div>
                         <div className="flex items-center space-x-1"><LocationMarkerIcon /> <span>{issue.location.split(',')[0]}</span></div>
                     </div>
-                    <span className="font-semibold text-green-600">View Details &rarr;</span>
+                    <span className="flex items-center gap-2">
+                        {isOpen(issue) && ageDays(issue.date) >= 3 && <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">{ageDays(issue.date)}d open</span>}
+                        {issue.assigned_to && <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">{issue.assigned_to.name}</span>}
+                        <span className="font-semibold text-green-600">View &rarr;</span>
+                    </span>
                 </div>
             </div>
         </div>
@@ -84,7 +96,8 @@ const IssueCardSkeleton: React.FC = () => (
 );
 
 
-const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoading }) => {
+const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoading, onUpdateStatus, onAssign, officerName, readOnly }) => {
+    const [quick, setQuick] = useState<'all' | 'new' | 'working' | 'overdue' | 'done'>('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [statusFilter, setStatusFilter] = useState<ReportStatus | 'all'>('all');
     const [priorityFilter, setPriorityFilter] = useState<'all' | 'Low' | 'Medium' | 'High' | 'Critical'>('all');
@@ -93,13 +106,25 @@ const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoadin
     const filteredIssues = useMemo(() => {
         return issues
             .filter(issue => {
+                if (quick === 'new' && raw(issue) !== 'SUBMITTED') return false;
+                if (quick === 'working' && !['UNDER_REVIEW', 'IN_PROGRESS'].includes(raw(issue))) return false;
+                if (quick === 'overdue' && !(isOpen(issue) && ageDays(issue.date) >= 3)) return false;
+                if (quick === 'done' && isOpen(issue)) return false;
                 if (statusFilter !== 'all' && issue.status !== statusFilter) return false;
                 if (priorityFilter !== 'all' && (issue.priority || 'Low') !== priorityFilter) return false;
                 if (searchQuery && !issue.title.toLowerCase().includes(searchQuery.toLowerCase()) && !issue.category.toLowerCase().includes(searchQuery.toLowerCase())) return false;
                 return true;
             })
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    }, [issues, searchQuery, statusFilter, priorityFilter]);
+    }, [issues, searchQuery, statusFilter, priorityFilter, quick]);
+
+    const counts = useMemo(() => ({
+        all: issues.length,
+        new: issues.filter(i => raw(i) === 'SUBMITTED').length,
+        working: issues.filter(i => ['UNDER_REVIEW', 'IN_PROGRESS'].includes(raw(i))).length,
+        overdue: issues.filter(i => isOpen(i) && ageDays(i.date) >= 3).length,
+        done: issues.filter(i => !isOpen(i)).length,
+    }), [issues]);
 
     const handleSelectIssue = (issueId: number) => {
         setSelectedIssues(prev => 
@@ -119,8 +144,8 @@ const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoadin
       <div className="bg-slate-800 text-white rounded-lg p-3 flex justify-between items-center mb-4 animate-fadeInUp shadow-lg">
         <p className="font-semibold">{selectedIssues.length} issue(s) selected</p>
         <div className="flex items-center space-x-2">
-          <button className="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 rounded-md text-sm font-semibold">Assign...</button>
-          <button className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 rounded-md text-sm font-semibold">Update Status</button>
+          <button onClick={() => { selectedIssues.forEach(id => onAssign?.(id, officerName || 'Control Room')); setSelectedIssues([]); }} className="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 rounded-md text-sm font-semibold">Take these</button>
+          <button onClick={() => { selectedIssues.forEach(id => onUpdateStatus?.(id, ReportStatus.Resolved)); setSelectedIssues([]); }} className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded-md text-sm font-semibold">Mark solved</button>
         </div>
       </div>
     );
@@ -128,7 +153,7 @@ const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoadin
     const FilterSelect: React.FC<{ value: string; onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void; options: { value: string; label: string }[]; label: string }> = ({ value, onChange, options, label }) => (
         <div>
             <label className="text-xs text-gray-500">{label}</label>
-            <select value={value} onChange={onChange} className="w-full bg-white border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-1 focus:ring-green-500 text-sm">
+            <select value={value} onChange={onChange} className="w-full bg-white border-gray-300 rounded-md shadow-sm p-2 focus:outline-none focus:ring-1 focus:ring-primary-500 text-sm">
                 {options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
         </div>
@@ -158,6 +183,13 @@ const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoadin
     return (
         <div className="p-4 md:p-6 h-full flex flex-col animate-fadeInUp">
             <header className="mb-4">
+                <div className="flex gap-2 overflow-x-auto pb-3 -mx-1 px-1">
+                    {([['all', 'All'], ['new', 'New'], ['working', 'In progress'], ['overdue', 'Overdue 3d+'], ['done', 'Solved']] as const).map(([k, l]) => (
+                        <button key={k} onClick={() => setQuick(k)} className={`shrink-0 px-3.5 py-2 rounded-full text-xs font-black border-2 transition-all ${quick === k ? (k === 'overdue' ? 'bg-red-600 border-red-600 text-white' : 'bg-slate-900 border-slate-900 text-white') : 'bg-white border-gray-200 text-gray-600'}`}>
+                            {l} <span className={`ml-1 ${quick === k ? 'opacity-80' : 'text-gray-400'}`}>{counts[k]}</span>
+                        </button>
+                    ))}
+                </div>
                 <div className="relative mb-4">
                      <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><SearchIcon /></div>
                      <input 
@@ -165,7 +197,7 @@ const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoadin
                         placeholder="Search by title or category..." 
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -193,7 +225,7 @@ const IssuesView: React.FC<IssuesViewProps> = ({ issues, onSelectIssue, isLoadin
                     />
                 </div>
             </header>
-            {selectedIssues.length > 0 && <BulkActionBar />}
+            {selectedIssues.length > 0 && !readOnly && <BulkActionBar />}
             <div className="flex items-center space-x-2 p-2">
                 <input 
                     type="checkbox"

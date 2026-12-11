@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../components/icons/EmojiIcon';
 import React, { useState } from 'react';
 import { TN_MINISTRIES, TN_FEATURED_SCHEMES } from '../../data/tnMinistriesData';
 
@@ -17,7 +18,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
       <div className="text-center bg-white rounded-3xl p-8 border border-stone-200 shadow-sm max-w-md">
         <p className="text-5xl mb-4">🏛️</p>
         <p className="text-stone-700 font-bold text-lg">Ministry Record Not Found</p>
-        <button onClick={onBack} className="mt-4 text-green-800 font-bold text-sm hover:underline">← Return to Departments</button>
+        <button onClick={onBack} className="mt-4 text-crimson-800 font-bold text-sm hover:underline">← Return to Departments</button>
       </div>
     </div>
   );
@@ -37,7 +38,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start gap-5">
               <div className="w-20 h-20 bg-white/15 backdrop-blur-md rounded-3xl flex items-center justify-center text-4xl shadow-inner border border-white/20 flex-shrink-0">
-                {ministry.icon}
+                <EmojiIcon emoji={ministry.icon} className="w-8 h-8" />
               </div>
               <div>
                 <h1 className="text-white font-black text-2xl md:text-4xl tracking-tight leading-tight">{ministry.name}</h1>
@@ -69,7 +70,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
           {(['services', 'schemes', 'about'] as const).map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
               className={`flex-1 py-3 rounded-2xl text-xs sm:text-sm font-bold capitalize transition-all ${
-                activeTab === tab ? 'bg-green-800 text-white shadow-md' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
+                activeTab === tab ? 'bg-primary-800 text-white shadow-md' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
               }`}>
               {tab === 'services' ? `Services (${ministry.services.length})` : tab === 'schemes' ? `Welfare Schemes (${schemes.length})` : 'Department Info'}
             </button>
@@ -84,7 +85,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
                 <div>
                   <div className="flex items-start gap-4 mb-3">
                     <div className={`w-14 h-14 bg-gradient-to-br ${ministry.color} text-white rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 shadow-sm`}>
-                      {service.icon}
+                      <EmojiIcon emoji={service.icon} className="w-7 h-7" />
                     </div>
                     <div>
                       <h3 className="font-bold text-stone-900 text-base">{service.name}</h3>
@@ -95,7 +96,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
                   <div className="flex flex-wrap gap-2 text-xs text-stone-500 my-3">
                     {service.processingDays && <span className="bg-stone-100 px-3 py-1 rounded-lg">⏱️ Processing: {service.processingDays} Days</span>}
                     {service.fee !== undefined && <span className="bg-stone-100 px-3 py-1 rounded-lg">💰 Fee: {service.fee === 0 ? 'Free' : `₹${service.fee}`}</span>}
-                    {service.applyOnline && <span className="bg-green-100 text-green-800 px-3 py-1 rounded-lg font-bold">✅ Online Application Available</span>}
+                    {service.applyOnline && <span className="bg-brand-100 text-crimson-800 px-3 py-1 rounded-lg font-bold">✅ Online Application Available</span>}
                   </div>
 
                   {service.documents && service.documents.length > 0 && (
@@ -111,7 +112,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
                 </div>
 
                 {service.applyOnline && (
-                  <button className="w-full mt-4 bg-green-800 hover:bg-green-900 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs shadow-sm">
+                  <button className="w-full mt-4 bg-primary-800 hover:bg-crimson-900 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs shadow-sm">
                     Apply Online Now →
                   </button>
                 )}
@@ -137,13 +138,13 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
 
                   <div className="flex flex-wrap gap-1 mt-3">
                     {scheme.benefits.map((b, i) => (
-                      <span key={i} className="text-xs bg-green-100 text-green-800 px-2.5 py-1 rounded-lg font-medium">{b}</span>
+                      <span key={i} className="text-xs bg-brand-100 text-crimson-800 px-2.5 py-1 rounded-lg font-medium">{b}</span>
                     ))}
                   </div>
                 </div>
 
                 <button onClick={() => onApplyScheme(scheme.id)}
-                  className="w-full mt-5 bg-green-800 hover:bg-green-900 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs shadow-sm">
+                  className="w-full mt-5 bg-primary-800 hover:bg-crimson-900 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all text-xs shadow-sm">
                   Apply for Scheme →
                 </button>
               </div>
@@ -164,7 +165,7 @@ const TNMinistryDetailPage: React.FC<TNMinistryDetailPageProps> = ({ ministryId,
               <div className="space-y-3 text-sm">
                 {ministry.contactPhone && <div className="flex items-center gap-3"><span className="text-xl">📞</span><span className="text-stone-700 font-medium">{ministry.contactPhone}</span></div>}
                 {ministry.contactEmail && <div className="flex items-center gap-3"><span className="text-xl">📧</span><span className="text-stone-700 font-medium">{ministry.contactEmail}</span></div>}
-                {ministry.website && <div className="flex items-center gap-3"><span className="text-xl">🌐</span><span className="text-green-800 font-bold">{ministry.website}</span></div>}
+                {ministry.website && <div className="flex items-center gap-3"><span className="text-xl">🌐</span><span className="text-crimson-800 font-bold">{ministry.website}</span></div>}
               </div>
             </div>
           </div>

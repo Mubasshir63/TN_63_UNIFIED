@@ -3,6 +3,8 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
 import { AuthRequest } from "../types/auth";
+import { lockedFor, recordFailure, recordSuccess, safeUser } from "../utils/security";
+import { clientRole, isGovRole, isStateAdmin, publicDesk, GOV_ROLES, DEPARTMENTS } from "../utils/routing";
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
@@ -22,19 +24,20 @@ export const createUser = async (req: Request, res: Response) => {
     const hashed = await bcrypt.hash(password, 10);
 
     // Map input role from frontend
-    let dbRole: "USER" | "ADMIN" | "OWNER" = "USER";
-    if (role === "official" || role === "ADMIN" || role === "OWNER") {
-      dbRole = "ADMIN";
-    }
+    // Public registration can only ever create citizens. Official/admin
+    // accounts are created by the seed script (see prisma/seed.ts).
+    void role;
+    const dbRole: "USER" = "USER";
 
     const user = await prisma.user.create({
       data: { ...rest, mobile_number, password: hashed, role: dbRole },
     });
 
     const mappedUser = {
-      ...user,
-      password: undefined,
-      role: user.role === "ADMIN" || user.role === "OWNER" ? "official" : "citizen",
+      ...safeUser(user),
+      role: clientRole(user.role),
+      govRole: isGovRole(user.role) || isStateAdmin(user.role) ? user.role : null,
+      ...publicDesk(user),
     };
 
     res.status(201).json({
@@ -50,7 +53,12 @@ export const createUser = async (req: Request, res: Response) => {
 // Get all users
 export const getUsers = async (_: Request, res: Response) => {
   try {
-    const users = await prisma.user.findMany();
+    const users = await prisma.user.findMany({
+      select: {
+        id: true, full_name: true, mobile_number: true, email: true,
+        role: true, district: true, state: true, created_at: true,
+      },
+    });
     res.json(users);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -60,10 +68,17 @@ export const getUsers = async (_: Request, res: Response) => {
 // Get user by id
 export const getUserById = async (req: Request, res: Response) => {
   try {
+    const authReq = req as AuthRequest;
+    const targetId = Number(req.params.id);
+    const isAdminUser = authReq.user?.role === "ADMIN" || authReq.user?.role === "OWNER";
+    if (!isAdminUser && authReq.user?.id !== targetId) {
+      return res.status(403).json({ error: "Access denied" });
+    }
     const user = await prisma.user.findUnique({
-      where: { id: Number(req.params.id) },
+      where: { id: targetId },
     });
-    res.json(user);
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ ...user, password: undefined });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -76,6 +91,10 @@ export const updateUser = async (req: Request, res: Response) => {
     const authReq = req as any;
     const userId = req.params.id ? Number(req.params.id) : authReq.user?.id;
     if (!userId) return res.status(400).json({ error: "User ID required" });
+    const isAdminUser = authReq.user?.role === "ADMIN" || authReq.user?.role === "OWNER";
+    if (!isAdminUser && authReq.user?.id !== userId) {
+      return res.status(403).json({ error: "Access denied" });
+    }
 
     // Sanitize — never allow password/role to be changed via this endpoint
     const { password, role, ...safeBody } = req.body;
@@ -84,7 +103,7 @@ export const updateUser = async (req: Request, res: Response) => {
       where: { id: userId },
       data: safeBody,
     });
-    res.json(user);
+    res.json({ ...user, password: undefined });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -118,12 +137,22 @@ export const loginUser = async (req: Request, res: Response) => {
       }
     });
 
-    if (!user)
-      return res.status(400).json({ message: "Invalid credentials" });
+    const wait = lockedFor(String(loginId));
+    if (wait > 0) {
+      return res.status(429).json({ message: `Too many wrong attempts. Try again in ${Math.ceil(wait / 60)} minutes.` });
+    }
 
-    const valid = await bcrypt.compare(password, user.password);
-    if (!valid)
+    if (!user) {
+      recordFailure(String(loginId));
       return res.status(400).json({ message: "Invalid credentials" });
+    }
+
+    const valid = await bcrypt.compare(String(password || ""), user.password);
+    if (!valid) {
+      recordFailure(String(loginId));
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+    recordSuccess(String(loginId));
 
     const token = jwt.sign(
       { id: user.id, role: user.role },
@@ -132,9 +161,10 @@ export const loginUser = async (req: Request, res: Response) => {
     );
 
     const mappedUser = {
-      ...user,
-      password: undefined,
-      role: user.role === "ADMIN" || user.role === "OWNER" ? "official" : "citizen",
+      ...safeUser(user),
+      role: clientRole(user.role),
+      govRole: isGovRole(user.role) || isStateAdmin(user.role) ? user.role : null,
+      ...publicDesk(user),
     };
 
     res.json({
@@ -170,6 +200,7 @@ export const getCurrentUser = async (req: AuthRequest, res: Response) => {
       district: true,
       profilePicture: true,
       created_at: true,
+      designation: true, department: true, govLevel: true, taluk: true, village: true, constituency: true,
     },
   });
 
@@ -179,7 +210,9 @@ export const getCurrentUser = async (req: AuthRequest, res: Response) => {
 
   const mappedUser = {
     ...user,
-    role: user.role === "ADMIN" || user.role === "OWNER" ? "official" : "citizen",
+    role: clientRole(user.role),
+      govRole: isGovRole(user.role) || isStateAdmin(user.role) ? user.role : null,
+      ...publicDesk(user),
   };
 
   res.json(mappedUser);
@@ -353,9 +386,10 @@ export const voiceLogin = async (req: Request, res: Response) => {
     );
 
     const mappedUser = {
-      ...user,
-      password: undefined,
-      role: user.role === "ADMIN" || user.role === "OWNER" ? "official" : "citizen",
+      ...safeUser(user),
+      role: clientRole(user.role),
+      govRole: isGovRole(user.role) || isStateAdmin(user.role) ? user.role : null,
+      ...publicDesk(user),
     };
 
     res.json({
@@ -368,4 +402,63 @@ export const voiceLogin = async (req: Request, res: Response) => {
     console.error("Voice Login Error:", err);
     res.status(500).json({ error: err.message });
   }
+};
+
+
+/** State admin: create a login for a minister, an MLA or an officer. */
+export const createOfficial = async (req: AuthRequest, res: Response) => {
+  try {
+    const b = req.body || {};
+    const role = String(b.role || "").toUpperCase();
+    if (!(GOV_ROLES as readonly string[]).includes(role)) {
+      return res.status(400).json({ error: "role must be MINISTER, MLA or OFFICER" });
+    }
+    for (const k of ["full_name", "email", "password", "district"]) {
+      if (!b[k] || !String(b[k]).trim()) return res.status(400).json({ error: `${k} is required` });
+    }
+    if (String(b.password).length < 8) return res.status(400).json({ error: "Password must be at least 8 characters" });
+    if ((role === "MINISTER" || role === "OFFICER") && !DEPARTMENTS.includes(b.department)) {
+      return res.status(400).json({ error: `department must be one of: ${DEPARTMENTS.join(", ")}` });
+    }
+    if (role === "MLA" && !b.constituency) return res.status(400).json({ error: "constituency is required for an MLA" });
+    const level = role === "OFFICER" ? String(b.govLevel || "DISTRICT").toUpperCase() : role === "MINISTER" ? "STATE" : "TALUK";
+    if (!["STATE", "DISTRICT", "TALUK", "VILLAGE"].includes(level)) return res.status(400).json({ error: "Invalid govLevel" });
+    if (level === "TALUK" && role === "OFFICER" && !b.taluk) return res.status(400).json({ error: "taluk is required for a taluk officer" });
+    if (level === "VILLAGE" && !b.village) return res.status(400).json({ error: "village is required for a village officer" });
+
+    const email = String(b.email).trim().toLowerCase();
+    const mobile = String(b.mobile_number || `gov-${Date.now()}-${Math.floor(Math.random() * 1e4)}`);
+    const user = await prisma.user.create({
+      data: {
+        full_name: String(b.full_name).trim(),
+        email,
+        mobile_number: mobile,
+        aadhar_number: `GOV-${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+        password: await bcrypt.hash(String(b.password), 10),
+        role: role as any,
+        state: "Tamil Nadu",
+        district: String(b.district).trim(),
+        designation: b.designation ? String(b.designation) : null,
+        department: b.department || null,
+        govLevel: level as any,
+        taluk: b.taluk ? String(b.taluk).trim() : null,
+        village: b.village ? String(b.village).trim() : null,
+        constituency: b.constituency ? String(b.constituency).trim() : null,
+      },
+    });
+    res.status(201).json({ id: user.id, full_name: user.full_name, email: user.email, role: user.role, ...publicDesk(user), district: user.district });
+  } catch (e: any) {
+    if (e?.code === "P2002") return res.status(409).json({ error: "That email or mobile number already has an account" });
+    res.status(500).json({ error: "Failed to create the official" });
+  }
+};
+
+/** State admin: all government logins. */
+export const listOfficials = async (_req: AuthRequest, res: Response) => {
+  const users = await prisma.user.findMany({
+    where: { role: { in: ["MINISTER", "MLA", "OFFICER"] } },
+    select: { id: true, full_name: true, email: true, role: true, district: true, designation: true, department: true, govLevel: true, taluk: true, village: true, constituency: true },
+    orderBy: [{ role: "asc" }, { full_name: "asc" }],
+  });
+  res.json({ data: users });
 };

@@ -11,7 +11,7 @@ interface DataflowViewProps {
 const statusConfig = {
     Received: { icon: UserCircleIcon, color: 'blue', text: 'text-blue-400', label: 'Received' },
     Validating: { icon: AiAssistantIcon, color: 'yellow', text: 'text-yellow-400', label: 'AI Validating...' },
-    Forwarded: { icon: CheckCircleIcon, color: 'green', text: 'text-green-400', label: 'AI Forwarded' },
+    Forwarded: { icon: CheckCircleIcon, color: 'green', text: 'text-brand-400', label: 'AI Forwarded' },
     Failed: { icon: UserCircleIcon, color: 'red', text: 'text-red-400', label: 'Failed' },
 };
 

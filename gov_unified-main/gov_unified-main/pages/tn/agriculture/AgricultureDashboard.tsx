@@ -7,21 +7,21 @@ interface AgricultureDashboardProps {
 }
 
 const AGRI_MODULES = [
-  { id: 'advisory', icon: '📋', label: 'Crop Advisory', color: 'from-green-700 to-green-900', desc: 'Daily TNAU expert advice' },
+  { id: 'advisory', icon: '📋', label: 'Crop Advisory', color: 'from-crimson-700 to-crimson-900', desc: 'Daily TNAU expert advice' },
   { id: 'disease', icon: '🔬', label: 'AI Disease Detection', color: 'from-red-700 to-rose-900', desc: 'Scan leaf with camera' },
   { id: 'soil', icon: '🌍', label: 'Soil Health Card', color: 'from-amber-700 to-amber-900', desc: 'Testing & nutrients' },
   { id: 'weather', icon: '🌤️', label: 'Weather Forecast', color: 'from-sky-700 to-blue-900', desc: 'District predictions' },
   { id: 'irrigation', icon: '💧', label: 'Smart Irrigation', color: 'from-blue-700 to-cyan-900', desc: 'Water management' },
   { id: 'subsidies', icon: '🎁', label: 'Government Subsidies', color: 'from-purple-700 to-indigo-900', desc: 'Input & scheme aid' },
-  { id: 'fertilizer', icon: '🧪', label: 'Fertilizer Guide', color: 'from-teal-700 to-emerald-900', desc: 'Dosage & prices' },
-  { id: 'seeds', icon: '🌱', label: 'Certified Seeds', color: 'from-emerald-700 to-green-900', desc: 'High-yield varieties' },
+  { id: 'fertilizer', icon: '🧪', label: 'Fertilizer Guide', color: 'from-teal-700 to-crimson-900', desc: 'Dosage & prices' },
+  { id: 'seeds', icon: '🌱', label: 'Certified Seeds', color: 'from-crimson-700 to-crimson-900', desc: 'High-yield varieties' },
   { id: 'market', icon: '📈', label: 'APMC Market Prices', color: 'from-orange-700 to-amber-900', desc: 'Live mandi rates' },
   { id: 'farmer-reg', icon: '👨‍🌾', label: 'Farmer Register', color: 'from-indigo-700 to-purple-900', desc: 'Farmer ID & profile' },
   { id: 'insurance', icon: '🛡️', label: 'PMFBY Crop Insurance', color: 'from-cyan-700 to-blue-900', desc: 'Enrollment & claims' },
   { id: 'loan', icon: '🏦', label: 'Loan & Credit Aid', color: 'from-yellow-700 to-amber-900', desc: 'KCC & zero-interest' },
   { id: 'forum', icon: '💬', label: 'Farmer Community', color: 'from-rose-700 to-pink-900', desc: 'Ask & discuss' },
   { id: 'yield', icon: '📊', label: 'Yield Predictor', color: 'from-violet-700 to-purple-900', desc: 'AI forecast model' },
-  { id: 'ai-assistant', icon: '🤖', label: 'Agri AI Assistant', color: 'from-emerald-700 to-teal-900', desc: 'Ask in Tamil or English' },
+  { id: 'ai-assistant', icon: '🤖', label: 'Agri AI Assistant', color: 'from-crimson-700 to-teal-900', desc: 'Ask in Tamil or English' },
 ];
 
 const AgricultureDashboard: React.FC<AgricultureDashboardProps> = ({ onBack, onNavigate }) => {
@@ -31,7 +31,7 @@ const AgricultureDashboard: React.FC<AgricultureDashboardProps> = ({ onBack, onN
   return (
     <div className="min-h-full w-full bg-stone-50 pb-16 animate-page-enter">
       {/* Full-Screen Hero Header */}
-      <div className="w-full bg-gradient-to-br from-green-950 via-green-900 to-emerald-900 px-4 md:px-8 lg:px-12 pt-8 pb-16 relative overflow-hidden shadow-md">
+      <div className="w-full bg-gradient-to-br from-crimson-950 via-crimson-900 to-crimson-900 px-4 md:px-8 lg:px-12 pt-8 pb-16 relative overflow-hidden shadow-md">
         <div className="w-full max-w-7xl mx-auto relative z-10">
           <div className="flex items-center gap-4 mb-6">
             <button onClick={onBack}
@@ -84,7 +84,7 @@ const AgricultureDashboard: React.FC<AgricultureDashboardProps> = ({ onBack, onN
 
             <button
               onClick={() => onNavigate('advisory')}
-              className="bg-green-800 hover:bg-green-900 active:scale-95 text-white font-bold text-xs px-5 py-3 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-1.5 flex-shrink-0"
+              className="bg-primary-800 hover:bg-crimson-900 active:scale-95 text-white font-bold text-xs px-5 py-3 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-1.5 flex-shrink-0"
             >
               Read Advisory <span className="text-base">→</span>
             </button>
@@ -98,7 +98,7 @@ const AgricultureDashboard: React.FC<AgricultureDashboardProps> = ({ onBack, onN
               <h2 className="font-black text-stone-900 text-xl tracking-tight">Today's APMC Mandi Prices</h2>
               <p className="text-stone-500 text-xs">Live commodity prices across Tamil Nadu markets</p>
             </div>
-            <button onClick={() => onNavigate('market')} className="text-sm font-bold text-green-800 hover:underline">
+            <button onClick={() => onNavigate('market')} className="text-sm font-bold text-crimson-800 hover:underline">
               View All Commodity Rates →
             </button>
           </div>
@@ -108,11 +108,11 @@ const AgricultureDashboard: React.FC<AgricultureDashboardProps> = ({ onBack, onN
               <div key={price.id} className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm hover:shadow-md transition-all">
                 <p className="font-bold text-stone-900 text-base">{price.commodity}</p>
                 <p className="text-stone-400 text-xs mt-0.5">{price.market}, {price.district}</p>
-                <p className="text-green-800 font-black text-2xl mt-3">₹{price.modalPrice}</p>
+                <p className="text-crimson-800 font-black text-2xl mt-3">₹{price.modalPrice}</p>
                 <p className="text-stone-400 text-xs">per {price.unit}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <span>{price.trend === 'Up' ? '🔺' : price.trend === 'Down' ? '🔻' : '➡️'}</span>
-                  <span className={`text-xs font-bold ${price.trend === 'Up' ? 'text-green-700' : price.trend === 'Down' ? 'text-red-600' : 'text-stone-400'}`}>
+                  <span className={`text-xs font-bold ${price.trend === 'Up' ? 'text-crimson-700' : price.trend === 'Down' ? 'text-red-600' : 'text-stone-400'}`}>
                     {price.changePercent !== undefined ? `${price.changePercent > 0 ? '+' : ''}${price.changePercent}%` : 'Stable'}
                   </span>
                 </div>

@@ -27,7 +27,7 @@ const DepartmentReportsTable: React.FC<DepartmentReportsTableProps> = ({ title, 
 
     const getStatusColor = (status: ReportStatus) => {
         switch (status) {
-            case ReportStatus.Resolved: return 'text-green-400 bg-green-400/10 border-green-400/20';
+            case ReportStatus.Resolved: return 'text-green-400 bg-green-400/10 border-primary-400/20';
             case ReportStatus.UnderReview: return 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20';
             case ReportStatus.Emergency: return 'text-red-400 bg-red-400/10 border-red-400/20';
             default: return 'text-slate-400 bg-slate-400/10';

@@ -1,3 +1,4 @@
+import OfficialsAdminView from './views/OfficialsAdminView';
 import React, { useState, useContext, useEffect } from 'react';
 import GovtHeader from './components/GovtHeader';
 import GovtBottomNav from './components/GovtBottomNav';
@@ -36,6 +37,8 @@ interface GovtDashboardPageProps {
     reports: DetailedReport[];
     onUpdateReportStatus: (reportId: number, newStatus: ReportStatus) => void;
     onAssignReport: (reportId: number, assigneeName: string) => void;
+    onRemarkReport?: (reportId: number, message: string) => Promise<void> | void;
+    onEscalateReport?: (reportId: number) => void;
     alerts: SOSAlert[];
     onSOSAction: (alertId: number, action: 'Acknowledge' | 'Resolve') => void;
 }
@@ -51,7 +54,7 @@ const StateMinistryControlView: React.FC<{ ministryId?: string; onSelectDept: (i
     );
 };
 
-const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialReports, onUpdateReportStatus, onAssignReport, alerts: initialAlerts, onSOSAction }) => {
+const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialReports, onUpdateReportStatus, onAssignReport, onRemarkReport, onEscalateReport, alerts: initialAlerts, onSOSAction }) => {
     const { user } = useContext(UserContext);
     const [activeView, setActiveView] = useState<GovtView>('control-room');
     const [selectedIssue, setSelectedIssue] = useState<DetailedReport | null>(null);
@@ -82,11 +85,21 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
     }, [activeView]);
 
     if (!user) return null;
+    const readOnly = user.govRole === 'MINISTER';
+    const overdueCount = reports.filter(r => r.status !== ReportStatus.Resolved && (Date.now() - new Date(r.date).getTime()) / 86400000 >= 3).length;
+    // Always show the latest copy, so remarks and updates from other officials appear without reopening.
+    const liveIssue = selectedIssue ? (reports.find(r => r.id === selectedIssue.id) || selectedIssue) : null;
 
     const handleAssignIssue = (issueId: number, assigneeName: string) => {
         onAssignReport(issueId, assigneeName);
         setSelectedIssue(prev => prev && prev.id === issueId ? { ...prev, assigned_to: { name: assigneeName, id: assigneeName, role: 'Officer' }, status: ReportStatus.UnderReview } : prev);
         showToast(`Issue #${issueId} assigned to ${assigneeName}`);
+    };
+
+    const handleEscalate = (issueId: number) => {
+        onEscalateReport?.(issueId);
+        setSelectedIssue(prev => prev && prev.id === issueId ? { ...prev, priority: 'Critical' } : prev);
+        showToast(`Issue #${issueId} escalated to Critical`);
     };
 
     const handleStatusChange = (issueId: number, newStatus: ReportStatus) => {
@@ -132,7 +145,7 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
             case 'sos':
                 return <SOSView alerts={alerts} onAction={onSOSAction} isLoading={isLoading} />;
             case 'issues':
-                return <IssuesView issues={reports} onSelectIssue={setSelectedIssue} isLoading={isLoading} />;
+                return <IssuesView issues={reports} onSelectIssue={setSelectedIssue} isLoading={isLoading} onUpdateStatus={onUpdateReportStatus} onAssign={onAssignReport} officerName={user.name} readOnly={readOnly} />;
             case 'map':
                 return <MapView issues={reports} onSelectIssue={setSelectedIssue} userLocation={user.location.coords} isLoading={isLoading} />;
             case 'analytics':
@@ -165,6 +178,8 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
                 return <FinanceView isLoading={isLoading} issues={reports} />;
             case 'education':
                 return <EducationView isLoading={isLoading} issues={reports} />;
+            case 'officials':
+                return <OfficialsAdminView />;
             case 'profile':
             case 'administration':
                  return <ProfileView isLoading={isLoading} />;
@@ -183,6 +198,12 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
             <GovtSidebar activeView={activeView} setActiveView={setActiveView} alerts={alerts} />
             <div className="flex-1 flex flex-col overflow-hidden">
                 <GovtHeader onProfileClick={() => setActiveView('profile')} />
+                {user.govRole && user.govRole !== 'ADMIN' && user.govRole !== 'OWNER' && (
+                    <div className="px-4 py-1.5 bg-amber-400 text-slate-900 text-[11px] font-black tracking-wide flex items-center justify-between gap-2">
+                        <span>{user.designation || user.govRole}{user.constituency ? ` · ${user.constituency}` : user.village ? ` · ${user.village}` : user.department ? ` · ${user.department}` : ''}</span>
+                        <span className="uppercase flex items-center gap-2">{overdueCount > 0 && <span className="bg-red-600 text-white px-2 py-0.5 rounded-full">{overdueCount} overdue 3d+</span>}{readOnly ? 'Tracking only' : 'Can update'}</span>
+                    </div>
+                )}
                 <main className="flex-1 overflow-y-auto pb-16 md:pb-0 bg-slate-800/50">
                     <div key={activeView} className="h-full animate-page-enter">
                         {renderView()}
@@ -191,10 +212,13 @@ const GovtDashboardPage: React.FC<GovtDashboardPageProps> = ({ reports: initialR
             </div>
             <GovtBottomNav activeView={activeView} setActiveView={setActiveView} alerts={alerts} />
             <IssueDetailDrawer 
-                issue={selectedIssue} 
+                issue={liveIssue}
                 onClose={() => setSelectedIssue(null)}
                 onAssign={handleAssignIssue}
+                onEscalate={handleEscalate}
                 onStatusChange={handleStatusChange}
+                readOnly={readOnly}
+                onRemark={onRemarkReport}
                 team={team}
             />
         </div>

@@ -1,3 +1,4 @@
+import { CHENNAI_AREAS, CHENNAI_CONSTITUENCIES } from '../../data/tnAreas';
 import React, { useState, useContext } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useNotifications } from '../../contexts/NotificationsContext';
@@ -13,7 +14,9 @@ interface ComplaintRegistrationPageProps {
       description: string;
       coords: { lat: number; lng: number };
       priority: 'Medium';
-  }) => void;
+      village?: string;
+      constituency?: string;
+  }) => Promise<boolean | void> | void;
 }
 
 const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ onBack, onCreateIssue }) => {
@@ -22,6 +25,8 @@ const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ o
     const { showToast } = useNotifications();
     const [department, setDepartment] = useState('');
     const [details, setDetails] = useState('');
+    const [village, setVillage] = useState('');
+    const [constituency, setConstituency] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
 
@@ -45,21 +50,21 @@ const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ o
         }
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!department || !details || !user) return;
+        if (!department || !details || !user || isSubmitting) return;
         setIsSubmitting(true);
-        setTimeout(() => {
-            onCreateIssue({
-                title: `Complaint: ${department}`,
-                category: `Complaint - ${department}`,
-                description: details,
-                coords: user.location.coords,
-                priority: 'Medium',
-            });
-            setIsSubmitting(false);
-            setSubmitted(true);
-        }, 1500);
+        const ok = await onCreateIssue({
+            title: `Complaint: ${department}`,
+            category: `Complaint - ${department}`,
+            description: details,
+            coords: user.location.coords,
+            priority: 'Medium',
+            village: village.trim() || undefined,
+            constituency: constituency.trim() || undefined,
+        });
+        setIsSubmitting(false);
+        if (ok !== false) setSubmitted(true);
     };
 
     if (submitted) {
@@ -70,12 +75,12 @@ const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ o
                 onBack={onBack}
             >
                 <div className="text-center py-10 flex flex-col items-center justify-center h-full">
-                    <div className="bg-green-100 text-green-600 rounded-full p-4 mb-4 inline-block">
+                    <div className="bg-brand-100 text-crimson-600 rounded-full p-4 mb-4 inline-block">
                         <CheckCircleIcon />
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800">Complaint Submitted</h2>
                     <p className="text-gray-600 mt-2">Your complaint has been registered. You can track its progress in the 'My Reports' section.</p>
-                    <button onClick={onBack} className="mt-6 w-full max-w-xs py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transition-transform shadow-lg">
+                    <button onClick={onBack} className="mt-6 w-full max-w-xs py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transition-transform shadow-lg">
                         Back to Services
                     </button>
                 </div>
@@ -83,7 +88,7 @@ const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ o
         );
     }
     
-    const selectClasses = "w-full px-4 py-3 bg-white border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all";
+    const selectClasses = "w-full px-4 py-3 bg-white border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all";
 
     return (
         <ServicePageLayout
@@ -122,6 +127,20 @@ const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ o
                     )}
                 </div>
 
+                <div className="grid grid-cols-2 gap-3">
+                    <div>
+                        <label htmlFor="village" className="text-sm font-medium text-gray-700 block mb-2">{t('villageArea')}</label>
+                        <input id="village" list="areas-dl" autoComplete="off" value={village} onChange={(e) => setVillage(e.target.value)} placeholder="Adyar" className="w-full px-4 py-3 bg-white border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                    </div>
+                    <div>
+                        <label htmlFor="constituency" className="text-sm font-medium text-gray-700 block mb-2">{t('constituency')}</label>
+                        <input id="constituency" list="cons-dl" autoComplete="off" value={constituency} onChange={(e) => setConstituency(e.target.value)} placeholder="Mylapore" className="w-full px-4 py-3 bg-white border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500" />
+                    </div>
+                </div>
+                <datalist id="areas-dl">{CHENNAI_AREAS.map(a => <option key={a} value={a} />)}</datalist>
+                <datalist id="cons-dl">{CHENNAI_CONSTITUENCIES.map(a => <option key={a} value={a} />)}</datalist>
+                <p className="-mt-3 text-[11px] text-gray-500">{t('routingHint')}</p>
+
                 <div>
                     <label htmlFor="details" className="text-sm font-medium text-gray-700 block mb-2">{t('complaintDetails')}</label>
                     <textarea 
@@ -131,19 +150,19 @@ const ComplaintRegistrationPage: React.FC<ComplaintRegistrationPageProps> = ({ o
                         onChange={(e) => setDetails(e.target.value)}
                         placeholder={t('complaintPlaceholder')}
                         required
-                        className="w-full px-4 py-3 bg-white border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                        className="w-full px-4 py-3 bg-white border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                     />
                 </div>
                 
                 <div>
                     <label className="text-sm font-medium text-gray-700 block mb-2">{t('uploadDocs')}</label>
-                     <button type="button" className="w-full h-24 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:bg-gray-100 hover:border-green-500 transition-colors">
+                     <button type="button" className="w-full h-24 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:bg-gray-100 hover:border-primary-500 transition-colors">
                         <CameraIcon />
                         <span className="mt-1 text-sm font-semibold">Upload Files</span>
                     </button>
                 </div>
                 
-                 <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 transition-transform shadow-lg">
+                 <button type="submit" disabled={isSubmitting} className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 transition-transform shadow-lg">
                     {isSubmitting ? t('submitting') : t('submitComplaint')}
                 </button>
             </form>

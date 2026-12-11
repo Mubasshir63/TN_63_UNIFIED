@@ -16,7 +16,7 @@ const FertilizerPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-teal-800 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-teal-800 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -30,7 +30,7 @@ const FertilizerPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {types.map(t => (
               <button key={t} onClick={() => setSelectedType(t)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${selectedType === t ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${selectedType === t ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {t}
               </button>
             ))}
@@ -66,7 +66,7 @@ const FertilizerPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <p className="text-stone-500 text-xs"><span className="text-stone-700 font-bold">Benefits:</span> {f.benefits}</p>
             <p className="text-stone-500 text-xs mt-1"><span className="text-stone-700 font-bold">Timing:</span> {f.timing}</p>
             <div className="flex flex-wrap gap-1 mt-2">
-              {f.crops.map(c => <span key={c} className="text-xs bg-green-50 text-green-800 px-2 py-0.5 rounded-full">{c}</span>)}
+              {f.crops.map(c => <span key={c} className="text-xs bg-brand-50 text-crimson-800 px-2 py-0.5 rounded-full">{c}</span>)}
             </div>
           </div>
         ))}

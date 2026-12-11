@@ -70,7 +70,7 @@ const WasteTrackerPage: React.FC<{ onBack: () => void; onCreateIssue: any }> = (
                     </InfoCard>
                     <InfoCard title={t('collectionStatus')}>
                         <div className="flex items-center space-x-3">
-                            <div className="w-4 h-4 rounded-full bg-green-500 animate-pulse"></div>
+                            <div className="w-4 h-4 rounded-full bg-primary-600 animate-pulse"></div>
                             <p className="font-semibold text-gray-700">{t('onRoute')}</p>
                         </div>
                         <p className="text-sm text-gray-500 mt-1">Last updated: 5 mins ago</p>

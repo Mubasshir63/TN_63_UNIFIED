@@ -41,7 +41,8 @@ export const app = express();
 
 // Hand-rolled CORS — supports localhost (dev) + production origins via ALLOWED_ORIGINS env var
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const defaultOrigins = ['http://localhost:3000', 'http://127.0.0.1:3000'];
+  // capacitor://localhost and https://localhost are the origins of the Android app
+  const defaultOrigins = ['http://localhost:3000', 'http://127.0.0.1:3000', 'https://localhost', 'http://localhost', 'capacitor://localhost'];
   const extraOrigins = process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
     : [];

@@ -13,16 +13,24 @@ interface IssueDetailDrawerProps {
   onClose: () => void;
   onAssign: (issueId: number, assignee: string) => void;
   onStatusChange: (issueId: number, status: ReportStatus) => void;
+  onEscalate?: (issueId: number) => void;
+  /** Minister view: track only. No status change, no assignment, no escalation. */
+  readOnly?: boolean;
+  /** Adds a remark to the shared timeline (everyone on the complaint sees it). */
+  onRemark?: (issueId: number, message: string) => Promise<void> | void;
 }
 
-const IssueDetailDrawer: React.FC<IssueDetailDrawerProps> = ({ issue, onClose, onAssign, onStatusChange }) => {
+const IssueDetailDrawer: React.FC<IssueDetailDrawerProps> = ({ issue, onClose, onAssign, onStatusChange, onEscalate, readOnly, onRemark }) => {
     const { showToast } = useNotifications();
     const [assignee, setAssignee] = useState('Unassigned');
     const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
     const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
+    const [remark, setRemark] = useState('');
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         if (issue) {
+            setRemark('');
             setAssignee(issue.assigned_to?.name || 'Unassigned');
             
             setIsSuggestionLoading(true);
@@ -58,8 +66,8 @@ const IssueDetailDrawer: React.FC<IssueDetailDrawerProps> = ({ issue, onClose, o
             iconColor = isCurrent ? 'text-white' : 'text-purple-600';
         } else if (lowerMessage.includes('resolved')) {
             IconComponent = CheckCircleIcon;
-            iconBgColor = isCurrent ? 'bg-green-500' : 'bg-green-100';
-            iconColor = isCurrent ? 'text-white' : 'text-green-600';
+            iconBgColor = isCurrent ? 'bg-primary-600' : 'bg-brand-100';
+            iconColor = isCurrent ? 'text-white' : 'text-crimson-600';
         }
 
         return { IconComponent, iconBgColor, iconColor };
@@ -95,6 +103,12 @@ const IssueDetailDrawer: React.FC<IssueDetailDrawerProps> = ({ issue, onClose, o
                         <h2 className="text-xl font-bold text-gray-800">Issue #{issue.id}</h2>
                         <button onClick={onClose} className="p-2 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
                     </div>
+
+                    {readOnly && (
+                        <div className="px-4 py-2 bg-amber-100 border-b border-amber-200 text-amber-900 text-xs font-bold flex-shrink-0">
+                            Tracking only. The MLA and the field officer update this complaint; you can add a remark and everyone will see it.
+                        </div>
+                    )}
 
                     {/* Content */}
                     <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -148,15 +162,17 @@ const IssueDetailDrawer: React.FC<IssueDetailDrawerProps> = ({ issue, onClose, o
                             </div>
                         </div>
 
+                        {!readOnly && (
                         <div className="animate-fadeInUp animation-delay-400">
                              <h4 className="font-semibold text-sm text-gray-700 mb-2">Assign Officer/Department</h4>
                              <div className="flex items-center space-x-2">
-                                <select value={assignee} onChange={e => setAssignee(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-green-500">
+                                <select value={assignee} onChange={e => setAssignee(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500">
                                     {mockOfficers.map(o => <option key={o} value={o}>{o}</option>)}
                                 </select>
-                                <button onClick={handleAssign} className="px-4 py-2 text-white font-semibold rounded-md bg-green-600 hover:bg-green-700">Assign</button>
+                                <button onClick={handleAssign} className="px-4 py-2 text-white font-semibold rounded-md bg-primary-600 hover:bg-primary-700">Assign</button>
                              </div>
                         </div>
+                        )}
 
                         <div className="animate-fadeInUp animation-delay-450">
                              <h3 className="font-semibold text-sm text-gray-700 mb-4">Update History</h3>
@@ -185,29 +201,34 @@ const IssueDetailDrawer: React.FC<IssueDetailDrawerProps> = ({ issue, onClose, o
                         </div>
 
                         <div className="animate-fadeInUp animation-delay-500">
-                            <h4 className="font-semibold text-sm text-gray-700 mb-2">Internal Notes</h4>
+                            <h4 className="font-semibold text-sm text-gray-700 mb-2">{readOnly ? 'Add a remark' : 'Add a note to the timeline'}</h4>
                             <div className="bg-white p-3 rounded-lg border border-gray-200">
                                 <textarea 
-                                    placeholder="Add an internal note for your team..."
+                                    placeholder="Visible to the citizen, MLA, minister and officers..."
                                     rows={3}
-                                    className="w-full text-sm p-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-green-500"
+                                    value={remark}
+                                    onChange={e => setRemark(e.target.value)}
+                                    className="w-full text-sm p-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                                 />
                                 <button 
-                                    onClick={() => showToast('Note added to timeline!')}
+                                    disabled={sending || !remark.trim()}
+                                    onClick={async () => { if (!onRemark) return; setSending(true); try { await onRemark(issue.id, remark.trim()); setRemark(''); showToast('Added to the timeline.'); } catch (e: any) { showToast(e?.message || 'Could not add the note.'); } finally { setSending(false); } }}
                                     className="w-full mt-2 px-4 py-2 text-sm text-white font-semibold rounded-md bg-slate-600 hover:bg-slate-700"
                                 >
-                                    Add Note
+                                    {sending ? 'Adding...' : readOnly ? 'Add remark' : 'Add note'}
                                 </button>
                             </div>
                         </div>
 
                     </div>
                     
-                     {/* Actions Footer */}
+                    {/* Actions Footer */}
+                    {!readOnly && (
                     <div className="p-4 bg-gray-100 border-t border-gray-200 flex items-center space-x-2 flex-shrink-0 animate-fadeInUp animation-delay-550">
                         <button onClick={handleResolve} className="flex-1 py-2.5 px-4 text-white font-semibold rounded-xl bg-blue-600 hover:bg-blue-700" disabled={issue.status === ReportStatus.Resolved}>Mark as Resolved</button>
-                        <button onClick={() => showToast('Issue Escalated!')} className="flex-1 py-2.5 px-4 text-white font-semibold rounded-xl bg-orange-500 hover:bg-orange-600">Escalate</button>
+                        <button onClick={() => onEscalate?.(issue.id)} disabled={issue.priority === 'Critical'} className="flex-1 py-2.5 px-4 text-white font-semibold rounded-xl bg-orange-500 hover:bg-orange-600">Escalate</button>
                     </div>
+                    )}
 
                 </div>
             </div>

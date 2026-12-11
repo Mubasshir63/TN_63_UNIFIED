@@ -17,17 +17,17 @@ interface SafetyViewProps {
     issues: DetailedReport[];
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 const barChartOptions = { ...chartOptions, scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, grid: { display: false } } } };
 
 const incidentsByTypeData = {
     labels: ['Theft', 'Traffic', 'Assault', 'Noise', 'Other'],
-    datasets: [{ label: 'Incidents', data: [22, 45, 8, 31, 15], backgroundColor: 'rgba(34, 197, 94, 0.6)', borderColor: '#22c55e', borderWidth: 2 }],
+    datasets: [{ label: 'Incidents', data: [22, 45, 8, 31, 15], backgroundColor: 'rgba(245, 184, 0, 0.6)', borderColor: '#D69A00', borderWidth: 2 }],
 };
 
 const dailyIncidentsData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    datasets: [{ label: 'Incidents', data: [15, 18, 12, 20, 25, 30, 22], borderColor: '#38bdf8', tension: 0.4 }],
+    datasets: [{ label: 'Incidents', data: [15, 18, 12, 20, 25, 30, 22], borderColor: '#F5B800', tension: 0.4 }],
 };
 
 const PredictiveHotspotCard: React.FC<{ location: string, risk: string, time: string }> = ({ location, risk, time }) => (

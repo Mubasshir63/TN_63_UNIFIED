@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../components/icons/EmojiIcon';
 import React, { useState } from 'react';
 import { TN_MINISTRIES } from '../../data/tnMinistriesData';
 import type { TNMinistryCategory } from '../../types';
@@ -26,7 +27,7 @@ const TNMinistriesPage: React.FC<TNMinistriesPageProps> = ({ onBack, onSelectMin
   return (
     <div className="min-h-full w-full bg-stone-50 pb-16 animate-page-enter">
       {/* Full-Screen Hero Header */}
-      <div className="w-full bg-gradient-to-br from-green-950 via-green-900 to-emerald-900 px-4 md:px-8 lg:px-12 pt-8 pb-14 relative overflow-hidden shadow-md">
+      <div className="w-full bg-gradient-to-br from-crimson-950 via-crimson-900 to-crimson-900 px-4 md:px-8 lg:px-12 pt-8 pb-14 relative overflow-hidden shadow-md">
         <div className="w-full max-w-7xl mx-auto relative z-10">
           <div className="flex items-center gap-4 mb-6">
             <button onClick={onBack}
@@ -64,14 +65,14 @@ const TNMinistriesPage: React.FC<TNMinistriesPageProps> = ({ onBack, onSelectMin
         <div className="bg-white rounded-3xl p-3 border border-stone-200/80 shadow-sm flex gap-2 overflow-x-auto no-scrollbar">
           <button onClick={() => setActiveCategory('All')}
             className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
-              activeCategory === 'All' ? 'bg-green-800 text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+              activeCategory === 'All' ? 'bg-primary-800 text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
             }`}>
             All Categories ({TN_MINISTRIES.length})
           </button>
           {CATEGORIES.map(cat => (
             <button key={cat} onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap ${
-                activeCategory === cat ? 'bg-green-800 text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                activeCategory === cat ? 'bg-primary-800 text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
               }`}>
               {cat}
             </button>
@@ -89,22 +90,22 @@ const TNMinistriesPage: React.FC<TNMinistriesPageProps> = ({ onBack, onSelectMin
               <div>
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className={`w-14 h-14 bg-gradient-to-br ${ministry.color} rounded-2xl flex items-center justify-center text-3xl shadow-md group-hover:scale-110 transition-transform duration-300 flex-shrink-0`}>
-                    {ministry.icon}
+                    <EmojiIcon emoji={ministry.icon} className="w-8 h-8" />
                   </div>
-                  <div className="w-8 h-8 rounded-full bg-stone-100 group-hover:bg-green-800 group-hover:text-white text-stone-400 flex items-center justify-center transition-all duration-300">
+                  <div className="w-8 h-8 rounded-full bg-stone-100 group-hover:bg-primary-800 group-hover:text-white text-stone-400 flex items-center justify-center transition-all duration-300">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </div>
                 </div>
 
-                <h3 className="font-bold text-stone-900 text-base leading-tight group-hover:text-green-800 transition-colors">{ministry.name}</h3>
+                <h3 className="font-bold text-stone-900 text-base leading-tight group-hover:text-crimson-800 transition-colors">{ministry.name}</h3>
                 <p className="text-amber-700 text-xs font-semibold mt-0.5">{ministry.nameTA}</p>
                 <p className="text-stone-500 text-xs mt-2.5 leading-relaxed line-clamp-3">{ministry.description}</p>
               </div>
 
               <div className="flex items-center gap-2 mt-5 pt-3 border-t border-stone-100">
-                <span className="text-xs font-bold bg-green-100 text-green-800 px-3 py-1 rounded-xl border border-green-200">
+                <span className="text-xs font-bold bg-brand-100 text-crimson-800 px-3 py-1 rounded-xl border border-brand-200">
                   {ministry.activeSchemesCount} Schemes
                 </span>
                 <span className="text-xs font-semibold bg-stone-100 text-stone-600 px-3 py-1 rounded-xl">
@@ -118,7 +119,7 @@ const TNMinistriesPage: React.FC<TNMinistriesPageProps> = ({ onBack, onSelectMin
         {filtered.length === 0 && (
           <div className="bg-white rounded-3xl p-12 text-center border border-stone-200 shadow-sm">
             <p className="text-stone-500 text-base">No departments match your filter.</p>
-            <button onClick={() => { setSearch(''); setActiveCategory('All'); }} className="mt-4 text-sm font-bold text-green-800 hover:underline">
+            <button onClick={() => { setSearch(''); setActiveCategory('All'); }} className="mt-4 text-sm font-bold text-crimson-800 hover:underline">
               Reset Filters
             </button>
           </div>

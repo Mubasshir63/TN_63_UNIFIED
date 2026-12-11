@@ -1,17 +1,14 @@
+import { timeAgo } from '../../../utils/timeAgo';
 
 
 import React, { useState, useEffect, useRef } from 'react';
 import type { SOSAlert } from '../../../types';
 import { useNotifications } from '../../../contexts/NotificationsContext';
 import { PoliceIcon, AmbulanceIcon, CheckCircleIcon, ShieldIcon, ArrowLeftIcon, SOSIcon } from '../../../components/icons/NavIcons';
+import { addBaseMap } from '../../../utils/baseMap';
 declare const L: any;
 
-const timeSince = (date: string) => {
-    const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
-    if (seconds < 60) return "Just now";
-    const minutes = Math.floor(seconds / 60);
-    return `${minutes}m ago`;
-};
+const timeSince = (date: any) => timeAgo(date);
 
 const StatusIndicator: React.FC<{ status: SOSAlert['status'] }> = ({ status }) => {
     if (status === 'Active') {
@@ -85,9 +82,7 @@ const SOSDetailPanel: React.FC<{ alert: SOSAlert, onAction: (action: string) => 
         if (mapContainer && !mapRef.current) {
             const { lat, lng } = alert.location.coords;
             const map = L.map(mapContainer, { center: [lat, lng], zoom: 16, zoomControl: false });
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap &copy; CARTO'
-            }).addTo(map);
+            addBaseMap(map, 'dark');
             const icon = L.divIcon({
                 html: `<div class="w-8 h-8 bg-red-500 rounded-full border-4 border-white shadow-xl animate-pulse-sos"></div>`,
                 className: '', iconSize: [32, 32], iconAnchor: [16, 16]
@@ -131,7 +126,7 @@ const SOSDetailPanel: React.FC<{ alert: SOSAlert, onAction: (action: string) => 
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <section>
-                    <h3 className="font-bold text-lg mb-2">Recorded Evidence</h3>
+                    <h3 className="font-bold text-lg mb-2 text-ink-100">Recorded Evidence</h3>
                     <div className="bg-slate-900 aspect-video rounded-xl flex flex-col items-center justify-center text-white/50 relative overflow-hidden border-2 border-slate-700 shadow-inner">
                         {alert.recordedVideo ? (
                             <video key={alert.id} src={alert.recordedVideo} controls autoPlay className="absolute inset-0 w-full h-full object-contain z-10" />
@@ -141,18 +136,18 @@ const SOSDetailPanel: React.FC<{ alert: SOSAlert, onAction: (action: string) => 
                     </div>
                 </section>
                 <section>
-                    <h3 className="font-bold text-lg mb-2">Location</h3>
+                    <h3 className="font-bold text-lg mb-2 text-ink-100">Location</h3>
                     <div ref={initMap} className="aspect-video rounded-xl bg-slate-700" />
                 </section>
             </div>
             
             <section>
-                <h3 className="font-bold text-lg mb-2">Actions</h3>
+                <h3 className="font-bold text-lg mb-2 text-ink-100">Actions</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <button onClick={() => onAction('Dispatch Police')} className="p-3 flex flex-col items-center justify-center bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg space-y-1 transform hover:scale-105"><PoliceIcon/><span>Dispatch Police</span></button>
                     <button onClick={() => onAction('Dispatch Ambulance')} className="p-3 flex flex-col items-center justify-center bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-colors shadow-lg space-y-1 transform hover:scale-105"><AmbulanceIcon/><span>Dispatch Ambulance</span></button>
                     <button onClick={() => onAction('Acknowledge')} disabled={alert.status === 'Acknowledged'} className="p-3 flex flex-col items-center justify-center bg-yellow-500 text-white rounded-xl font-semibold transition-colors shadow-lg disabled:bg-slate-600 disabled:cursor-not-allowed hover:bg-yellow-600 space-y-1 transform hover:scale-105"><ShieldIcon className="w-6 h-6"/><span>Acknowledge</span></button>
-                    <button onClick={() => onAction('Resolve Alert')} className="p-3 flex flex-col items-center justify-center bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-colors shadow-lg space-y-1 transform hover:scale-105"><CheckCircleIcon/><span>Resolve Alert</span></button>
+                    <button onClick={() => onAction('Resolve Alert')} className="p-3 flex flex-col items-center justify-center bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-colors shadow-lg space-y-1 transform hover:scale-105"><CheckCircleIcon/><span>Resolve Alert</span></button>
                 </div>
             </section>
         </div>
@@ -162,17 +157,12 @@ const SOSDetailPanel: React.FC<{ alert: SOSAlert, onAction: (action: string) => 
 
 const SOSView: React.FC<SOSViewProps> = ({ alerts, onAction, isLoading }) => {
     const sortedAlerts = [...alerts].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-    const [selectedAlert, setSelectedAlert] = useState<SOSAlert | null>(sortedAlerts.length > 0 ? sortedAlerts[0] : null);
+    const [selectedId, setSelectedId] = useState<number | null>(null);
+    // Always read the newest copy of the selected alert so live position updates show.
+    const selectedAlert: SOSAlert | null = alerts.find(a => a.id === selectedId) ?? sortedAlerts[0] ?? null;
+    const setSelectedAlert = (a: SOSAlert | null) => setSelectedId(a ? a.id : null);
     const [isMobileDetailVisible, setMobileDetailVisible] = useState(false);
     const { showToast } = useNotifications();
-
-    useEffect(() => {
-        if (selectedAlert && !alerts.find(a => a.id === selectedAlert.id)) {
-            setSelectedAlert(sortedAlerts.length > 0 ? sortedAlerts[0] : null);
-        } else if (!selectedAlert && sortedAlerts.length > 0) {
-            setSelectedAlert(sortedAlerts[0]);
-        }
-    }, [alerts, selectedAlert, sortedAlerts]);
 
     const handleSelectAlert = (alert: SOSAlert) => {
         setSelectedAlert(alert);

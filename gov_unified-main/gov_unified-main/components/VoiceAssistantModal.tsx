@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { withPortal } from './withPortal';
 // FIX: The 'LiveSession' type is not exported from the library.
 import { GoogleGenAI, LiveServerMessage, Blob, FunctionDeclaration, Type, Modality } from '@google/genai';
 import { XMarkIcon, MicrophoneIcon } from './icons/NavIcons';
@@ -198,7 +199,7 @@ const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ onClose, onCo
                         </div>
                     )}
                     {(status === 'idle' || status === 'permission' || status === 'error' || status === 'processing') && (
-                         <div className="w-16 h-16 rounded-full bg-green-500 text-white flex items-center justify-center shadow-lg">
+                         <div className="w-16 h-16 rounded-full bg-primary-600 text-white flex items-center justify-center shadow-lg">
                            <MicrophoneIcon className="w-8 h-8" />
                         </div>
                     )}
@@ -209,4 +210,4 @@ const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({ onClose, onCo
     )
 };
 
-export default VoiceAssistantModal;
+export default withPortal(VoiceAssistantModal);

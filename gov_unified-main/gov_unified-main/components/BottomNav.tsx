@@ -18,8 +18,8 @@ const NavItem: React.FC<{
   id?: string;
 }> = ({ page, label, Icon, isActive, onClick, isCenter = false, id }) => {
   
-  const activeClasses = "text-green-600";
-  const inactiveClasses = "text-gray-500 hover:text-green-500";
+  const activeClasses = "text-crimson-600";
+  const inactiveClasses = "text-gray-500 hover:text-brand-600";
   const centerActiveGlow = "shadow-[0_0_20px_rgba(34,197,94,0.7)]";
 
   if (isCenter) {
@@ -30,7 +30,7 @@ const NavItem: React.FC<{
         aria-label={label}
         className={`relative flex items-center justify-center -mt-10 rounded-full bg-white h-16 w-16 transition-all duration-300 transform hover:scale-110 ${isActive ? centerActiveGlow : 'shadow-md'}`}
       >
-        <div className={`flex items-center justify-center h-14 w-14 rounded-full bg-gradient-to-tr from-green-500 to-green-600`}>
+        <div className={`flex items-center justify-center h-14 w-14 rounded-full bg-gradient-to-tr from-crimson-500 to-crimson-600`}>
           <Icon className="w-8 h-8 text-white" />
         </div>
       </button>
@@ -39,7 +39,7 @@ const NavItem: React.FC<{
   
   return (
     <button id={id} onClick={onClick} className={`flex-1 flex flex-col items-center justify-center space-y-1 transition-colors duration-200 relative ${isActive ? activeClasses : inactiveClasses}`}>
-      <div className={`absolute -top-1.5 h-1 w-8 rounded-full bg-green-500 transition-all duration-300 ${isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-0'}`}></div>
+      <div className={`absolute -top-1.5 h-1 w-8 rounded-full bg-primary-600 transition-all duration-300 ${isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-0'}`}></div>
       <Icon isActive={isActive} className={`w-6 h-6 transition-transform duration-300 ${isActive ? 'scale-110' : 'scale-100'}`} />
       <span className={`text-xs font-medium ${isActive ? 'font-bold' : ''}`}>{label}</span>
     </button>

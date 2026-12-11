@@ -74,17 +74,17 @@ const HealthView: React.FC<HealthViewProps> = ({ isLoading: initialIsLoading, is
     const lineChartData = {
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
         datasets: [
-            { label: 'Flu Cases', data: [65, 59, 80, 81, 56, 55], borderColor: '#38bdf8', tension: 0.4 },
-            { label: 'Dengue Cases', data: [28, 48, 40, 19, 86, 27], borderColor: '#facc15', tension: 0.4 },
+            { label: 'Flu Cases', data: [65, 59, 80, 81, 56, 55], borderColor: '#F5B800', tension: 0.4 },
+            { label: 'Dengue Cases', data: [28, 48, 40, 19, 86, 27], borderColor: '#F5B800', tension: 0.4 },
         ],
     };
 
     const doughnutChartData = {
         labels: ['Cardiology', 'Orthopedics', 'Pediatrics', 'General'],
-        datasets: [{ data: [300, 50, 100, 150], backgroundColor: ['#f472b6', '#818cf8', '#60a5fa', '#a78bfa'], borderWidth: 0 }],
+        datasets: [{ data: [300, 50, 100, 150], backgroundColor: ['#E4697A', '#740F1D', '#CF3A4F', '#B01E2F'], borderWidth: 0 }],
     };
     
-    const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } };
+    const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' } }, y: { ticks: { color: '#A89C8A' } } } };
 
     if (isLoading) {
         return (

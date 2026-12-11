@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { withPortal } from './withPortal';
 import type { MinistryPost, MinistryPostComment } from '../types';
 
 interface MinistryPostCommentModalProps {
@@ -7,7 +8,7 @@ interface MinistryPostCommentModalProps {
   onAddComment: (postId: string, commentText: string) => void;
 }
 
-export const MinistryPostCommentModal: React.FC<MinistryPostCommentModalProps> = ({
+const MinistryPostCommentModalBase: React.FC<MinistryPostCommentModalProps> = ({
   post,
   onClose,
   onAddComment
@@ -60,7 +61,7 @@ export const MinistryPostCommentModal: React.FC<MinistryPostCommentModalProps> =
             post.comments.map(c => (
               <div key={c.id} className="space-y-2 border-b border-stone-100 pb-3">
                 <div className="flex items-start gap-3">
-                  <img src={c.userAvatar} alt={c.userName} className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-500/30 flex-shrink-0" />
+                  <img src={c.userAvatar} alt={c.userName} className="w-8 h-8 rounded-full object-cover ring-2 ring-primary-500/30 flex-shrink-0" />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-xs text-stone-900">{c.userName}</span>
@@ -73,11 +74,11 @@ export const MinistryPostCommentModal: React.FC<MinistryPostCommentModalProps> =
 
                 {/* Official Response if present */}
                 {c.officialReply && (
-                  <div className="ml-11 bg-emerald-50 border border-emerald-200/80 p-2.5 rounded-2xl space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800">
+                  <div className="ml-11 bg-brand-50 border border-brand-200/80 p-2.5 rounded-2xl space-y-1">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-crimson-800">
                       <span>✓ Official Response</span>
                       <span>•</span>
-                      <span className="text-[10px] font-medium text-emerald-600">{c.officialReply.officialName}</span>
+                      <span className="text-[10px] font-medium text-crimson-600">{c.officialReply.officialName}</span>
                     </div>
                     <p className="text-xs text-stone-800 font-medium">{c.officialReply.text}</p>
                   </div>
@@ -94,11 +95,11 @@ export const MinistryPostCommentModal: React.FC<MinistryPostCommentModalProps> =
             placeholder="Write a comment or query to Ministry..."
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
-            className="flex-1 px-4 py-2.5 text-xs rounded-full bg-white border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="flex-1 px-4 py-2.5 text-xs rounded-full bg-white border border-stone-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
           <button
             type="submit"
-            className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-full transition-all shadow-sm flex-shrink-0"
+            className="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-white font-bold text-xs rounded-full transition-all shadow-sm flex-shrink-0"
           >
             Post
           </button>
@@ -108,3 +109,5 @@ export const MinistryPostCommentModal: React.FC<MinistryPostCommentModalProps> =
     </div>
   );
 };
+
+export const MinistryPostCommentModal = withPortal(MinistryPostCommentModalBase);

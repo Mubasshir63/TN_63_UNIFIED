@@ -1,4 +1,5 @@
 import React, { useState, useLayoutEffect } from 'react';
+import { withPortal } from './withPortal';
 import { useTranslation } from '../hooks/useTranslation';
 
 interface OnboardingGuideProps {
@@ -133,7 +134,7 @@ const OnboardingGuide: React.FC<OnboardingGuideProps> = ({ onFinish }) => {
             <button onClick={onFinish} className="text-sm font-semibold text-gray-500 hover:text-gray-700">
                 {t('onboardingSkip')}
             </button>
-            <button onClick={handleNext} className="px-5 py-2 text-white font-semibold rounded-lg bg-green-600 hover:bg-green-700 transition-colors">
+            <button onClick={handleNext} className="px-5 py-2 text-white font-semibold rounded-lg bg-primary-600 hover:bg-primary-700 transition-colors">
                 {stepIndex === steps.length - 1 ? t('onboardingFinish') : t('onboardingNext')}
             </button>
         </div>
@@ -143,4 +144,4 @@ const OnboardingGuide: React.FC<OnboardingGuideProps> = ({ onFinish }) => {
   );
 };
 
-export default OnboardingGuide;
+export default withPortal(OnboardingGuide);

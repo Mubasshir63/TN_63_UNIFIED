@@ -10,14 +10,14 @@ const SubsidiesPage: React.FC<SubsidiesPageProps> = ({ onBack }) => {
   const filtered = activeFilter === 'All' ? AGRI_SUBSIDIES : AGRI_SUBSIDIES.filter(s => s.category === activeFilter);
 
   const statusColors = {
-    Open: 'bg-green-100 text-green-800',
+    Open: 'bg-brand-100 text-crimson-800',
     Closed: 'bg-red-100 text-red-700',
     Upcoming: 'bg-amber-100 text-amber-800'
   };
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-green-700 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-crimson-700 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -31,7 +31,7 @@ const SubsidiesPage: React.FC<SubsidiesPageProps> = ({ onBack }) => {
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {categories.map(cat => (
               <button key={cat} onClick={() => setActiveFilter(cat)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${activeFilter === cat ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${activeFilter === cat ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {cat}
               </button>
             ))}
@@ -50,12 +50,12 @@ const SubsidiesPage: React.FC<SubsidiesPageProps> = ({ onBack }) => {
               <span className={`text-xs px-2 py-1 rounded-full font-bold ml-2 ${statusColors[subsidy.status]}`}>{subsidy.status}</span>
             </div>
 
-            <div className="bg-green-50 border border-green-100 rounded-xl p-3 my-3">
+            <div className="bg-brand-50 border border-brand-100 rounded-xl p-3 my-3">
               {subsidy.percentSubsidy !== undefined && (
-                <p className="text-green-800 font-black text-2xl">{subsidy.percentSubsidy}% <span className="text-sm font-normal text-stone-500">subsidy</span></p>
+                <p className="text-crimson-800 font-black text-2xl">{subsidy.percentSubsidy}% <span className="text-sm font-normal text-stone-500">subsidy</span></p>
               )}
               {subsidy.amount !== undefined && (
-                <p className="text-green-800 font-black text-2xl">₹{subsidy.amount.toLocaleString('en-IN')} <span className="text-sm font-normal text-stone-500">assistance</span></p>
+                <p className="text-crimson-800 font-black text-2xl">₹{subsidy.amount.toLocaleString('en-IN')} <span className="text-sm font-normal text-stone-500">assistance</span></p>
               )}
             </div>
 
@@ -70,7 +70,7 @@ const SubsidiesPage: React.FC<SubsidiesPageProps> = ({ onBack }) => {
               </div>
             </div>
             {subsidy.status === 'Open' && (
-              <button className="w-full mt-4 bg-green-700 hover:bg-green-800 text-white font-bold py-2.5 rounded-xl active:scale-95 transition-all text-sm">
+              <button className="w-full mt-4 bg-primary-700 hover:bg-primary-800 text-white font-bold py-2.5 rounded-xl active:scale-95 transition-all text-sm">
                 Apply for Subsidy →
               </button>
             )}

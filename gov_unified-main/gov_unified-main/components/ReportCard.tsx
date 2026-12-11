@@ -10,7 +10,7 @@ interface ReportCardProps {
 
 const ReportCard: React.FC<ReportCardProps> = ({ report, onClick }) => {
     const statusStyles = {
-        [ReportStatus.Resolved]: { bg: 'bg-green-500' },
+        [ReportStatus.Resolved]: { bg: 'bg-primary-600' },
         [ReportStatus.UnderReview]: { bg: 'bg-yellow-500' },
         [ReportStatus.Emergency]: { bg: 'bg-red-500' },
     };
@@ -20,7 +20,7 @@ const ReportCard: React.FC<ReportCardProps> = ({ report, onClick }) => {
     return (
         <button
             onClick={onClick}
-            className="w-full bg-white rounded-xl border border-gray-200 text-left hover:bg-gray-50/50 hover:border-green-300 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-400 overflow-hidden flex shadow-sm"
+            className="w-full bg-white rounded-xl border border-gray-200 text-left hover:bg-gray-50/50 hover:border-green-300 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary-400 overflow-hidden flex shadow-sm"
         >
             <div className={`w-1.5 flex-shrink-0 ${currentStatusStyle.bg} ${isResolved ? 'animate-pulse-green' : ''}`}></div>
             <div className="p-4 flex-1">

@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { drafts } from './api/drafts';
 import SplashScreen from './components/SplashScreen';
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
@@ -51,6 +53,9 @@ import WasteTrackerPage from './pages/services/WasteTrackerPage';
 import MedicalHelpPage from './pages/services/MedicalHelpPage';
 import LocalEventsPage from './pages/services/LocalEventsPage';
 import VolunteerPage from './pages/services/VolunteerPage';
+import NeighbourhoodPage from './pages/services/NeighbourhoodPage';
+import RemindersPage from './pages/services/RemindersPage';
+import { dueSoon } from './api/reminders';
 import DownloadCenterPage from './pages/services/DownloadCenterPage';
 import GovtSchemesPage from './pages/services/GovtSchemesPage';
 import LegalHelpPage from './pages/services/LegalHelpPage';
@@ -76,6 +81,7 @@ import ServiceTransition from './components/ServiceTransition';
 import VoiceAssistantModal from './components/VoiceAssistantModal';
 import AiAssistantModal from './components/AiAssistantModal';
 import SOSModal from './components/SOSModal';
+import { haptic, isNative, onNetworkChange } from './api/native';
 import EditProfileModal from './components/EditProfileModal';
 import ReportDetailModal from './components/ReportDetailModal';
 import SOSDetailModal from './components/SOSDetailModal';
@@ -86,11 +92,27 @@ import AllReportsPage from './pages/profile/AllReportsPage';
 import SOSHistoryPage from './pages/profile/SOSHistoryPage';
 import GovtDashboardPage from './pages/gov/GovtDashboardPage';
 import AboutUsPage from './pages/profile/AboutUsPage';
+import LegalPage from './pages/profile/LegalPage';
 import AccountSettingsPage from './pages/profile/AccountSettingsPage';
 import HelpAndSupportPage from './pages/profile/HelpAndSupportPage';
 import EmergencyContactsPage from './pages/profile/EmergencyContactsPage';
 import TrackApplicationsPage from './pages/profile/TrackApplicationsPage';
 import RequestMedicalHelpPage from './pages/profile/RequestMedicalHelpPage';
+
+/** Short two-tone alarm so officers notice a new SOS even if they are not looking. */
+function sirenBeep() {
+  try {
+    const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+    const ctx = new Ctx();
+    [880, 660, 880, 660].forEach((f, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.frequency.value = f; o.type = 'square'; g.gain.value = 0.08;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.25); o.stop(ctx.currentTime + i * 0.25 + 0.22);
+    });
+    setTimeout(() => ctx.close(), 1500);
+  } catch { /* audio not available */ }
+}
 
 const AppContent: React.FC = () => {
   const [showSplash, setShowSplash] = useState(true);
@@ -122,39 +144,120 @@ const AppContent: React.FC = () => {
   const notifications = useNotifications();
   const { t } = useTranslation();
 
+  // Restore the previous session (token in storage) when the app opens.
   useEffect(() => {
+    cloudCore.restoreSession().then(u => { if (u) setUser(u); });
+    const onUnauthorized = () => setUser(null);
+    window.addEventListener('unified:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('unified:unauthorized', onUnauthorized);
+  }, []);
+
+  // Remind about bills and renewals that are due soon.
+  useEffect(() => {
+    if (!user) return;
+    const due = dueSoon();
+    if (due.length) notifications.addNotification('Due soon', due.length === 1 ? `${due[0].title} is due soon` : `${due[0].title} and ${due.length - 1} more are due soon`, Page.Services);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // Live sync with the server while someone is signed in.
+  useEffect(() => {
+    if (!user) { setReports([]); setSosAlerts([]); return; }
+
     setReports(cloudCore.getReports());
     setSosAlerts(cloudCore.getSOS());
 
     const unsubscribe = cloudCore.subscribe((event, data) => {
-        setReports(cloudCore.getReports());
+        const latest = cloudCore.getReports();
+        if (user.role !== 'official') {
+          // Tell the citizen when the department moves their complaint forward.
+          latest.forEach(r => {
+            const raw = (r as any).rawStatus as string;
+            const prev = lastStatus.current.get(r.id);
+            if (prev && prev !== raw) {
+              const label = (r as any).statusLabel || raw;
+              notifications.showToast(`Update on "${r.title}": ${label}`);
+              notifications.addNotification('Complaint update', `${r.title} is now ${label}`, Page.Profile);
+              haptic.success();
+            }
+            lastStatus.current.set(r.id, raw);
+          });
+        }
+        setReports(latest);
         setSosAlerts(cloudCore.getSOS());
 
-        if (user?.role === 'official') {
-            if (event === 'SOS_ALERT') notifications.showToast(`🚨 CRITICAL SOS: ${data.user.name.toUpperCase()}`);
-            if (event === 'NEW_ISSUE') notifications.addNotification('System Alert', `New ${data.category} report filed.`, Page.Home);
+        if (user.role === 'official') {
+            if (event === 'SOS_ALERT') { notifications.showToast(`🚨 SOS ALERT: ${String(data.user.name).toUpperCase()}`); sirenBeep(); haptic.sos(); }
+            if (event === 'NEW_ISSUE') notifications.addNotification('New complaint', `${data.category}: ${data.title}`, Page.Home);
         }
     });
+    cloudCore.startSync(user);
 
-    return () => unsubscribe();
-  }, [user]);
+    return () => { unsubscribe(); cloudCore.stopSync(); };
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowSplash(false), 3000);
+    const timer = setTimeout(() => setShowSplash(false), 5600);
     return () => clearTimeout(timer);
   }, []);
 
-  const handleNewSOSAlert = async (video: string) => {
-    if (!user) return;
-    await cloudCore.createSOS(user, video);
-    notifications.addNotification('SOS Active', 'Location broadcast started.', Page.Profile);
+  const lastStatus = useRef<Map<any, string>>(new Map());
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [currentPage, activeService, activeHomePageView, activeProfilePageView, tnView]);
+
+  const backState = useRef<{ closeTop: () => boolean; canGoBack: boolean; goBack: () => void }>({ closeTop: () => false, canGoBack: false, goBack: () => {} });
+  backState.current = {
+    closeTop: () => {
+      if (sosModalState.open) return false; // never swallow back during an SOS; the user ends it with "I'm safe"
+      if (isNotificationsOpen) { setNotificationsOpen(false); return true; }
+      if (isAiAssistantOpen) { setAiAssistantOpen(false); return true; }
+      if (isVoiceAssistantOpen) { setVoiceAssistantOpen(false); return true; }
+      return false;
+    },
+    canGoBack: !!user && user.role !== 'official' && (currentPage !== Page.Home || !!activeService || activeHomePageView !== 'dashboard' || activeProfilePageView !== 'dashboard'),
+    goBack: () => { if (activeService) setActiveService(null); else if (activeHomePageView !== 'dashboard') setActiveHomePageView('dashboard'); else if (activeProfilePageView !== 'dashboard') setActiveProfilePageView('dashboard'); else setCurrentPage(Page.Home); },
   };
 
-  const handleCreateNewIssue = async (newIssueData: any) => {
-      if (!user) return;
-      await cloudCore.createReport(newIssueData, user);
-      notifications.showToast('Issue pushed to command center.');
+  const handleCreateNewIssue = async (newIssueData: any): Promise<number | false> => {
+      if (!user) return false;
+      try {
+        const created = await cloudCore.createReport(newIssueData, user);
+        notifications.showToast('Complaint submitted. The department has been notified.');
+        return created.id;
+      } catch (e: any) {
+        if (e?.status === 0) {
+          drafts.add(newIssueData);
+          haptic.warning();
+          notifications.showToast('No internet. Complaint saved on your phone and will be sent automatically.');
+          return 0;
+        }
+        notifications.showToast(`Could not submit complaint: ${e.message}`);
+        return false;
+      }
   };
+
+  // Send saved offline complaints when the connection returns (and once on login).
+  useEffect(() => {
+    if (!user || user.role === 'official') return;
+    const flush = async () => {
+      const n = await drafts.flush(d => cloudCore.createReport(d, user));
+      if (n > 0) notifications.showToast(`${n} saved complaint${n > 1 ? 's' : ''} sent.`);
+    };
+    flush();
+    return onNetworkChange(online => { if (online) flush(); });
+  }, [user?.id]);
+
+  // Android back button: close things first, then go home, then exit.
+  useEffect(() => {
+    if (!isNative) return;
+    let h: { remove: () => void } | undefined;
+    CapApp.addListener('backButton', () => {
+      const st = backState.current;
+      if (st.closeTop()) return;
+      if (st.canGoBack) st.goBack(); else CapApp.exitApp();
+    }).then(x => { h = x; });
+    return () => { h?.remove(); };
+  }, []);
 
   const setCurrentPage = (page: Page) => {
     if (page !== currentPage) {
@@ -240,29 +343,35 @@ const AppContent: React.FC = () => {
   };
 
   const handleLogin = async (id: string, pw: string) => {
-    const loggedInUser = await mockApi.login(id, pw, 'citizen');
-    if(loggedInUser) { setUser(loggedInUser); setCurrentPage(Page.Home); } 
-    else notifications.showToast('Invalid ID or Password.');
+    try {
+      const loggedInUser = await mockApi.login(id, pw, 'citizen');
+      if(loggedInUser) { setUser(loggedInUser); setCurrentPage(Page.Home); }
+      else notifications.showToast('Invalid mobile number or password.');
+    } catch (e: any) { notifications.showToast(e.message); }
   };
   
   const handleGovLogin = async (email: string, pw: string, ministryId?: string) => {
-    const loggedInUser = await mockApi.login(email, pw, 'official');
+    let loggedInUser: User | null = null;
+    try { loggedInUser = await mockApi.login(email, pw, 'official'); }
+    catch (e: any) { notifications.showToast(e.message); return; }
     if (loggedInUser) {
       const minId = ministryId || 'all';
       const minObj = minId !== 'all' ? TN_MINISTRIES.find(m => m.id === minId) : undefined;
       const userWithMin: User = {
         ...loggedInUser,
         ministryId: minId,
-        ministryName: minObj ? minObj.name : 'State Control Center'
+        ministryName: loggedInUser.designation || (minObj ? minObj.name : 'State Control Center')
       };
       setUser(userWithMin);
     } else {
-      notifications.showToast('Government Access Denied.');
+      notifications.showToast('Invalid official ID or passcode.');
     }
   };
 
-  const userContextValue = useMemo(() => ({ user, setUser, logout: () => setUser(null) }), [user]);
+  const userContextValue = useMemo(() => ({ user, setUser, logout: () => { cloudCore.logout(); setUser(null); } }), [user]);
 
+  // Inside a sub-screen (service page, profile sub-page, AI chat, TN Gov section) show only that screen: it has its own back arrow.
+  const inSubScreen = !!user && user.role !== 'official' && (!!activeService || activeHomePageView !== 'dashboard' || activeProfilePageView !== 'dashboard' || currentPage === Page.TNAIAssistant || (currentPage === Page.TNGov && tnView !== 'dashboard'));
   if (showSplash) return <SplashScreen />;
   if (transitioningService) return <ServiceTransition serviceKey={transitioningService} onTransitionEnd={() => handleTransitionEnd(transitioningService)} />;
 
@@ -270,14 +379,22 @@ const AppContent: React.FC = () => {
     <UserContext.Provider value={userContextValue}>
       <div className="h-full bg-gray-50 text-gray-800 antialiased overflow-hidden">
         {!user ? (
-          <LoginPage onLogin={handleLogin} onGovLogin={handleGovLogin} onRegister={(u) => cloudCore.register(u).then(setUser)} onLoginSuccess={setUser} />
+          <LoginPage onLogin={handleLogin} onGovLogin={handleGovLogin} onRegister={(u) => cloudCore.register(u).then(setUser).catch((e: any) => notifications.showToast(e.message))} onLoginSuccess={setUser} />
         ) : user.role === 'official' ? (
-          <GovtDashboardPage reports={reports} alerts={sosAlerts} onUpdateReportStatus={cloudCore.updateReport.bind(cloudCore)} onAssignReport={cloudCore.updateReport.bind(cloudCore)} onSOSAction={cloudCore.resolveSOS.bind(cloudCore)} />
+          <GovtDashboardPage
+            reports={reports}
+            alerts={sosAlerts}
+            onUpdateReportStatus={(id, status) => { cloudCore.updateReport(id, { status }, `${user.name} (${user.ministryName || 'Control Room'})`).catch((e: any) => notifications.showToast(`Update failed: ${e.message}`)); }}
+            onAssignReport={(id, assigneeName) => { cloudCore.updateReport(id, { assigned_to: { id: assigneeName, name: assigneeName, role: 'Officer' }, rawStatus: 'IN_PROGRESS' } as any, `${user.name} (${user.ministryName || 'Control Room'})`).catch((e: any) => notifications.showToast(`Assign failed: ${e.message}`)); }}
+            onRemarkReport={async (id, message) => { await cloudCore.addRemark(id, message); }}
+            onEscalateReport={(id) => { cloudCore.updateReport(id, { priority: 'Critical', note: 'Escalated to critical priority' } as any, `${user.name} (${user.ministryName || 'Control Room'})`).catch((e: any) => notifications.showToast(`Escalate failed: ${e.message}`)); }}
+            onSOSAction={(id: number, action: 'Acknowledge' | 'Resolve') => { if (action === 'Resolve') cloudCore.resolveSOS(id, user.name).catch((e: any) => notifications.showToast(`SOS update failed: ${e.message}`)); else cloudCore.acknowledgeSOS(id, user.name).then(() => notifications.showToast('SOS acknowledged. Dispatch help, then mark it resolved.')).catch((e: any) => notifications.showToast(`SOS update failed: ${e.message}`)); }}
+          />
         ) : (
-          <div className="relative pb-16 h-dvh w-full flex flex-col">
-            <Header user={user} unreadCount={notifications.unreadCount} searchQuery={searchQuery} onSearchChange={(e) => setSearchQuery(e.target.value)} onNotificationsClick={() => setNotificationsOpen(true)} onProfileClick={() => setCurrentPage(Page.Profile)} onAiAssistantClick={() => setAiAssistantOpen(true)} onVoiceAssistantClick={() => setVoiceAssistantOpen(true)} searchPlaceholder={t('searchPlaceholder')} />
+          <div className={`relative ${inSubScreen ? '' : 'pb-16'} h-dvh w-full flex flex-col`}>
+            {!inSubScreen && <Header user={user} unreadCount={notifications.unreadCount} searchQuery={searchQuery} onSearchChange={(e) => setSearchQuery(e.target.value)} onNotificationsClick={() => setNotificationsOpen(true)} onProfileClick={() => setCurrentPage(Page.Profile)} onAiAssistantClick={() => setAiAssistantOpen(true)} onVoiceAssistantClick={() => setVoiceAssistantOpen(true)} searchPlaceholder={t('searchPlaceholder')} />}
             <NotificationsPanel isOpen={isNotificationsOpen} onClose={() => setNotificationsOpen(false)} onNavigate={setCurrentPage} />
-            <main className="flex-1 overflow-y-auto">
+            <main ref={mainRef} className="flex-1 overflow-y-auto">
               <div key={currentPage + activeProfilePageView + activeHomePageView + (activeService || '') + tnView} className="animate-page-enter h-full">
                 {currentPage === Page.Home && (activeHomePageView === 'dashboard' ? <HomePage setCurrentPage={setCurrentPage} navigateToService={navigateToService} setView={setActiveHomePageView} searchQuery={searchQuery} triggerSosFlow={() => setSosModalState({open: true, initialState: 'countdown'})} /> : <AllAnnouncementsPage onBack={() => setActiveHomePageView('dashboard')} />)}
                 {currentPage === Page.Services && (
@@ -289,6 +406,8 @@ const AppContent: React.FC = () => {
                     activeService === 'wasteTracker' ? <WasteTrackerPage onBack={() => setActiveService(null)} onCreateIssue={handleCreateNewIssue} /> :
                     activeService === 'medicalHelp' ? <MedicalHelpPage onBack={() => setActiveService(null)} /> :
                     activeService === 'localEvents' ? <LocalEventsPage onBack={() => setActiveService(null)} /> :
+                    activeService === 'reminders' ? <RemindersPage onBack={() => setActiveService(null)} /> :
+                    activeService === 'neighbourhood' ? <NeighbourhoodPage onBack={() => setActiveService(null)} /> :
                     activeService === 'volunteer' ? <VolunteerPage onBack={() => setActiveService(null)} /> :
                     activeService === 'downloadCenter' ? <DownloadCenterPage onBack={() => setActiveService(null)} /> :
                     activeService === 'govtSchemes' ? <GovtSchemesPage onBack={() => setActiveService(null)} /> :
@@ -314,11 +433,14 @@ const AppContent: React.FC = () => {
                 {currentPage === Page.Map && <MapPage userLocation={user.location} reports={reports} setCurrentPage={setCurrentPage} filter={mapFilter} onClearFilter={() => setMapFilter(null)} />}
                 {currentPage === Page.Report && <ReportPage onAddNewReport={handleCreateNewIssue} />}
                 {currentPage === Page.TNGov && renderTNGovContent()}
+                {currentPage === Page.TNAIAssistant && <TNAIAssistantPage onBack={() => setCurrentPage(Page.Home)} onNavigateToMinistry={(id) => { setTnMinistryId(id); setTnView('ministry'); setCurrentPage(Page.TNGov); }} />}
                 {currentPage === Page.Profile && (
                     activeProfilePageView === 'dashboard' ? <ProfilePage setView={setActiveProfilePageView} onEditProfileClick={() => setEditProfileOpen(true)} navigateToMapWithFilter={(f) => { setMapFilter(f); setCurrentPage(Page.Map); }} /> : 
                     activeProfilePageView === 'allReports' ? <AllReportsPage reports={reports} onBack={() => setActiveProfilePageView('dashboard')} onSelectReport={setModalReport} /> : 
                     activeProfilePageView === 'sosHistory' ? <SOSHistoryPage alerts={sosAlerts} onBack={() => setActiveProfilePageView('dashboard')} onSelectAlert={setModalSosAlert} /> : 
                     activeProfilePageView === 'accountSettings' ? <AccountSettingsPage onBack={() => setActiveProfilePageView('dashboard')} /> : 
+                    activeProfilePageView === 'privacy' ? <LegalPage kind="privacy" onBack={() => setActiveProfilePageView('dashboard')} /> : 
+                    activeProfilePageView === 'terms' ? <LegalPage kind="terms" onBack={() => setActiveProfilePageView('dashboard')} /> : 
                     activeProfilePageView === 'aboutUs' ? <AboutUsPage onBack={() => setActiveProfilePageView('dashboard')} /> : 
                     activeProfilePageView === 'helpSupport' ? <HelpAndSupportPage onBack={() => setActiveProfilePageView('dashboard')} /> : 
                     activeProfilePageView === 'emergencyContacts' ? <EmergencyContactsPage onBack={() => setActiveProfilePageView('dashboard')} /> : 
@@ -329,7 +451,7 @@ const AppContent: React.FC = () => {
               </div>
 
             </main>
-            <BottomNav currentPage={currentPage} setCurrentPage={setCurrentPage} />
+            {!inSubScreen && <BottomNav currentPage={currentPage} setCurrentPage={setCurrentPage} />}
             {modalReport && <ReportDetailModal report={modalReport} onClose={() => setModalReport(null)} />}
             {modalSosAlert && <SOSDetailModal alert={modalSosAlert} onClose={() => setModalSosAlert(null)} />}
             {isAiAssistantOpen && <AiAssistantModal onClose={() => setAiAssistantOpen(false)} />}
@@ -339,7 +461,7 @@ const AppContent: React.FC = () => {
                 setVoiceAssistantOpen(false);
             }} />}
             {isEditProfileOpen && <EditProfileModal user={user} onClose={() => setEditProfileOpen(false)} onSave={(u) => { cloudCore.register(u).then(setUser); setEditProfileOpen(false); }} />}
-            {sosModalState.open && <SOSModal onClose={() => setSosModalState({open: false, initialState: 'idle'})} initialState={sosModalState.initialState} onActivate={handleNewSOSAlert} />}
+            {sosModalState.open && <SOSModal onClose={() => setSosModalState({open: false, initialState: 'idle'})} initialState={sosModalState.initialState} />}
           </div>
         )}
       </div>

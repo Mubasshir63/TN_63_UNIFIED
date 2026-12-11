@@ -14,7 +14,7 @@ const FarmerForumPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   const CAT_STYLE: Record<string, string> = {
     'Query':         'bg-blue-100 text-blue-700',
-    'Success Story': 'bg-green-100 text-green-800',
+    'Success Story': 'bg-brand-100 text-crimson-800',
     'Alert':         'bg-red-100 text-red-700',
     'Market Info':   'bg-amber-100 text-amber-800',
   };
@@ -23,7 +23,7 @@ const FarmerForumPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-green-700 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-crimson-700 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -35,14 +35,14 @@ const FarmerForumPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 <p className="text-amber-400 text-xs font-semibold">Ask, share, and learn together</p>
               </div>
             </div>
-            <button onClick={() => setShowPost(true)} className="bg-white text-green-800 text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition-all shadow-sm">
+            <button onClick={() => setShowPost(true)} className="bg-white text-crimson-800 text-xs font-bold px-3 py-2 rounded-xl active:scale-95 transition-all shadow-sm">
               + Post
             </button>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {(['All', 'Query', 'Success Story', 'Alert', 'Market Info'] as const).map(cat => (
               <button key={cat} onClick={() => setFilter(cat)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${filter === cat ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${filter === cat ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {cat}
               </button>
             ))}
@@ -55,12 +55,12 @@ const FarmerForumPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="bg-white rounded-2xl p-4 border border-stone-100 shadow-sm mb-4 space-y-3">
             <h3 className="text-stone-800 font-bold">New Post</h3>
             <input type="text" placeholder="Post title"
-              className="w-full bg-stone-50 text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-green-700 transition-colors" />
+              className="w-full bg-stone-50 text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-crimson-700 transition-colors" />
             <textarea placeholder="Share your experience, question, or market information..." rows={3}
-              className="w-full bg-stone-50 text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-green-700 transition-colors resize-none" />
+              className="w-full bg-stone-50 text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-crimson-700 transition-colors resize-none" />
             <div className="flex gap-2">
               <button onClick={() => setShowPost(false)} className="flex-1 bg-stone-200 text-stone-700 font-bold py-2 rounded-xl text-sm">Cancel</button>
-              <button onClick={() => setShowPost(false)} className="flex-1 bg-green-700 text-white font-bold py-2 rounded-xl text-sm active:scale-95 transition-all">Post</button>
+              <button onClick={() => setShowPost(false)} className="flex-1 bg-primary-700 text-white font-bold py-2 rounded-xl text-sm active:scale-95 transition-all">Post</button>
             </div>
           </div>
         )}

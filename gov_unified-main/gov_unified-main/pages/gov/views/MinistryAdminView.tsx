@@ -225,7 +225,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
       )}
 
       {/* Top Header Banner with Ministry Identity & Dynamic Gradient */}
-      <div className={`bg-gradient-to-r ${currentMinistry.color || 'from-emerald-800 to-green-950'} p-6 rounded-3xl shadow-2xl border border-white/10 relative overflow-hidden`}>
+      <div className={`bg-gradient-to-r ${currentMinistry.color || 'from-crimson-800 to-crimson-950'} p-6 rounded-3xl shadow-2xl border border-white/10 relative overflow-hidden`}>
         {/* Background glow */}
         <div className="absolute -top-12 -right-12 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -295,7 +295,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
           </div>
           <div className="bg-black/25 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
             <p className="text-[10px] font-bold text-amber-300 uppercase">Citizen Rating</p>
-            <p className="text-2xl font-black text-emerald-400 mt-1">4.9 ★</p>
+            <p className="text-2xl font-black text-brand-400 mt-1">4.9 ★</p>
           </div>
         </div>
       </div>
@@ -375,7 +375,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
               <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-xl text-xs font-bold">
                 {applications.filter(a => a.status === 'PENDING').length} Pending Review
               </span>
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-xl text-xs font-bold">
+              <span className="bg-primary-600/20 text-brand-300 border border-primary-500/30 px-3 py-1 rounded-xl text-xs font-bold">
                 {applications.filter(a => a.status === 'APPROVED').length} Approved
               </span>
             </div>
@@ -425,7 +425,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
                           </span>
                         )}
                         {app.status === 'APPROVED' && (
-                          <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-xl text-[10px] font-black uppercase">
+                          <span className="bg-primary-600/20 text-brand-300 border border-primary-500/30 px-3 py-1 rounded-xl text-[10px] font-black uppercase">
                             ✅ Approved & Disbursed
                           </span>
                         )}
@@ -446,7 +446,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
                           {app.status !== 'APPROVED' && (
                             <button
                               onClick={() => updateAppStatus(app.id, 'APPROVED')}
-                              className="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all shadow-md"
+                              className="bg-primary-600 hover:bg-primary-600 active:scale-95 text-white px-3 py-1.5 rounded-xl font-bold text-[11px] transition-all shadow-md"
                             >
                               Approve ✓
                             </button>
@@ -818,16 +818,16 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800">
               <p className="text-xs text-slate-400 font-bold uppercase">Applications Processing Rate</p>
-              <p className="text-3xl font-black text-emerald-400 mt-2">94.8%</p>
+              <p className="text-3xl font-black text-brand-400 mt-2">94.8%</p>
               <div className="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
-                <div className="bg-emerald-400 h-full w-[94.8%]" />
+                <div className="bg-brand-400 h-full w-[94.8%]" />
               </div>
             </div>
 
             <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800">
               <p className="text-xs text-slate-400 font-bold uppercase">Average Resolution SLA</p>
               <p className="text-3xl font-black text-amber-300 mt-2">3.2 Days</p>
-              <p className="text-[10px] text-emerald-400 font-bold mt-2">↓ 1.4 Days faster than target SLA</p>
+              <p className="text-[10px] text-brand-400 font-bold mt-2">↓ 1.4 Days faster than target SLA</p>
             </div>
 
             <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800">
@@ -867,7 +867,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
                       <p className="text-[10px] text-teal-400 font-mono">Digitally Verified via e-Sevai Blockchain</p>
                     </div>
                   </div>
-                  <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2.5 py-1 rounded-lg">
+                  <span className="bg-primary-600/20 text-brand-300 text-[10px] font-bold px-2.5 py-1 rounded-lg">
                     Verified ✓
                   </span>
                 </div>
@@ -880,7 +880,7 @@ export const MinistryAdminView: React.FC<MinistryAdminViewProps> = ({
                   updateAppStatus(selectedDocModal.id, 'APPROVED');
                   setSelectedDocModal(null);
                 }}
-                className="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg transition-all"
+                className="flex-1 py-3 bg-primary-600 hover:bg-primary-600 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg transition-all"
               >
                 Approve & Grant Scheme ✓
               </button>

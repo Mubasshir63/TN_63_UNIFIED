@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import ServicePageLayout from './ServicePageLayout';
+import { PHOTOS } from '../../data/photos';
 import { apiGet, apiPost } from '../../api/apiClient';
 
 interface VolunteerPageProps {
@@ -20,9 +21,9 @@ interface VolunteerDrive {
 }
 
 const DRIVE_IMAGES = [
-    'https://picsum.photos/seed/planting/800/400',
-    'https://picsum.photos/seed/cleaning/800/400',
-    'https://picsum.photos/seed/animals/800/400',
+    PHOTOS['drive-planting'],
+    PHOTOS['drive-cleaning'],
+    PHOTOS['drive-animals'],
 ];
 
 const OpportunityCard: React.FC<{ drive: VolunteerDrive; index: number; onSignUp: () => void }> = ({ drive, index, onSignUp }) => {
@@ -39,7 +40,7 @@ const OpportunityCard: React.FC<{ drive: VolunteerDrive; index: number; onSignUp
                 <p className="text-sm text-gray-600 mb-4">{drive.description}</p>
                 <button 
                     onClick={onSignUp}
-                    className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-transform shadow-sm"
+                    className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transform hover:scale-105 transition-transform shadow-sm"
                 >
                     Sign Up Now
                 </button>
@@ -80,7 +81,7 @@ const VolunteerPage: React.FC<VolunteerPageProps> = ({ onBack }) => {
                 <h2 className="text-2xl font-bold text-gray-800">{t('upcomingDrives')}</h2>
                 {loading && (
                     <div className="flex justify-center py-10">
-                        <div className="w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
                     </div>
                 )}
                 <div className="space-y-4">

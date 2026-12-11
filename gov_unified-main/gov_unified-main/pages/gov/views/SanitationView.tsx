@@ -17,7 +17,7 @@ interface SanitationViewProps {
 
 // New Component: Smart Bin Level
 const SmartBinCard: React.FC<{ id: string; level: number; location: string }> = ({ id, level, location }) => {
-    let color = 'bg-green-500';
+    let color = 'bg-primary-600';
     if (level > 50) color = 'bg-yellow-500';
     if (level > 80) color = 'bg-red-500';
 
@@ -32,7 +32,7 @@ const SmartBinCard: React.FC<{ id: string; level: number; location: string }> = 
             <div>
                 <p className="font-bold text-gray-700 text-sm">{id}</p>
                 <p className="text-xs text-gray-500">{location}</p>
-                <p className={`text-xs font-bold mt-1 ${level > 80 ? 'text-red-600' : 'text-green-600'}`}>{level}% Full</p>
+                <p className={`text-xs font-bold mt-1 ${level > 80 ? 'text-red-600' : 'text-crimson-600'}`}>{level}% Full</p>
             </div>
         </div>
     );

@@ -1,8 +1,7 @@
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '../../../generated/prisma';
+import { prisma } from '../../lib/prisma';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // ── GET /api/tn/agriculture/market-prices ──────────────────
 router.get('/market-prices', async (req: Request, res: Response) => {

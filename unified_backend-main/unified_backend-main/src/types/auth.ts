@@ -2,7 +2,7 @@ import { Request } from "express";
 
 export type AuthUser = {
   id: number;
-  role: "USER" | "ADMIN" | "OWNER";
+  role: "USER" | "ADMIN" | "OWNER" | "MINISTER" | "MLA" | "OFFICER";
 };
 
 /**

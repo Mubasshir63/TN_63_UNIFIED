@@ -45,7 +45,7 @@ interface KpiCardProps {
 const KpiCard: React.FC<KpiCardProps> = ({ title, value, icon, color }) => {
     const colorClasses = {
         blue: { bg: 'bg-blue-100', text: 'text-blue-600', border: 'border-blue-500' },
-        green: { bg: 'bg-green-100', text: 'text-green-600', border: 'border-green-500' },
+        green: { bg: 'bg-brand-100', text: 'text-crimson-600', border: 'border-primary-500' },
         yellow: { bg: 'bg-yellow-100', text: 'text-yellow-600', border: 'border-yellow-500' },
         red: { bg: 'bg-red-100', text: 'text-red-600', border: 'border-red-500' },
     };

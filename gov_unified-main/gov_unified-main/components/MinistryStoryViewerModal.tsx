@@ -1,4 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { markStorySeen } from '../utils/storySeen';
+import { posterFor } from '../utils/fallbackImage';
+
+const SLIDE_MS = 5500;
 import type { MinistryStory, Page } from '../types';
 
 interface MinistryStoryViewerModalProps {
@@ -18,15 +23,44 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
 }) => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
+  const [paused, setPaused] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const idxRef = useRef(0);
+  idxRef.current = currentSlideIndex;
+
   useEffect(() => {
     setCurrentSlideIndex(0);
+    setProgress(0);
+    if (story) markStorySeen(story.id);
   }, [story]);
+
+  // Auto-play: fills the progress bar, then moves on. Press and hold to pause.
+  useEffect(() => {
+    if (!story || paused) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = now - last; last = now;
+      setProgress(p => {
+        const n = p + dt / SLIDE_MS;
+        if (n >= 1) {
+          if (idxRef.current < story.slides.length - 1) { setCurrentSlideIndex(i => i + 1); return 0; }
+          onClose(); return 1;
+        }
+        return n;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [story, paused]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!story || !story.slides || story.slides.length === 0) return null;
 
   const currentSlide = story.slides[currentSlideIndex];
 
   const handleNextSlide = () => {
+    setProgress(0);
     if (currentSlideIndex < story.slides.length - 1) {
       setCurrentSlideIndex(prev => prev + 1);
     } else {
@@ -35,6 +69,7 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
   };
 
   const handlePrevSlide = () => {
+    setProgress(0);
     if (currentSlideIndex > 0) {
       setCurrentSlideIndex(prev => prev - 1);
     }
@@ -51,8 +86,8 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-fadeIn">
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-fadeIn">
       
       {/* DESKTOP NAV ARROWS */}
       <button
@@ -80,9 +115,8 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
           {story.slides.map((slide, idx) => (
             <div key={slide.id} className="h-1 flex-1 bg-white/30 rounded-full overflow-hidden">
               <div
-                className={`h-full bg-white transition-all duration-300 ${
-                  idx < currentSlideIndex ? 'w-full' : idx === currentSlideIndex ? 'w-full animate-pulse' : 'w-0'
-                }`}
+                className="h-full bg-white"
+                style={{ width: `${idx < currentSlideIndex ? 100 : idx === currentSlideIndex ? progress * 100 : 0}%` }}
               />
             </div>
           ))}
@@ -91,16 +125,19 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
         {/* Media Preview Column */}
         <div className="relative w-full md:w-3/5 h-2/3 md:h-full bg-stone-950 flex items-center justify-center overflow-hidden">
           <img
+            key={currentSlide.id}
             src={currentSlide.mediaUrl}
             alt={story.ministryName}
+            onError={e => { const el = e.currentTarget; if (!el.dataset.fb) { el.dataset.fb = '1'; el.src = posterFor(story.ministryId, story.ministryName); } }}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60 pointer-events-none md:hidden" />
 
           {/* Mobile Click Overlay */}
-          <div className="absolute inset-0 flex z-10 md:hidden">
-            <div className="w-1/2 h-full cursor-pointer" onClick={handlePrevSlide} />
-            <div className="w-1/2 h-full cursor-pointer" onClick={handleNextSlide} />
+          <div className="absolute inset-0 flex z-10 md:hidden select-none"
+            onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)} onPointerCancel={() => setPaused(false)}>
+            <div className="w-1/3 h-full cursor-pointer" onClick={handlePrevSlide} />
+            <div className="w-2/3 h-full cursor-pointer" onClick={handleNextSlide} />
           </div>
         </div>
 
@@ -121,7 +158,7 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-extrabold text-white leading-tight">{story.ministryName}</p>
-                <p className="text-[11px] text-emerald-400 font-bold mt-0.5">● {currentSlide.timestamp}</p>
+                <p className="text-[11px] text-brand-400 font-bold mt-0.5">● {currentSlide.timestamp}</p>
               </div>
             </div>
 
@@ -152,7 +189,7 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
           {currentSlide.ctaText && (
             <button
               onClick={handleCtaClick}
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-stone-950 font-black text-xs md:text-sm rounded-2xl shadow-xl transition-all transform active:scale-95 flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-gradient-to-r from-crimson-500 to-teal-500 hover:from-brand-400 hover:to-teal-400 text-stone-950 font-black text-xs md:text-sm rounded-2xl shadow-xl transition-all transform active:scale-95 flex items-center justify-center gap-2"
             >
               <span>{currentSlide.ctaText}</span>
               <span>→</span>
@@ -161,6 +198,7 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
 
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

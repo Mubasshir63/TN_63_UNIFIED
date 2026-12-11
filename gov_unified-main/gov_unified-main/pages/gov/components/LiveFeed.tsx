@@ -1,3 +1,4 @@
+import { timeAgo } from '../../../utils/timeAgo';
 import React from 'react';
 import type { DetailedReport } from '../../../types';
 import { ReportStatus } from '../../../types';
@@ -8,20 +9,7 @@ interface LiveFeedProps {
   onAssignClick: (issue: DetailedReport) => void;
 }
 
-const timeSince = (date: string) => {
-    const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
-    let interval = seconds / 31536000;
-    if (interval > 1) return Math.floor(interval) + "y ago";
-    interval = seconds / 2592000;
-    if (interval > 1) return Math.floor(interval) + "m ago";
-    interval = seconds / 86400;
-    if (interval > 1) return Math.floor(interval) + "d ago";
-    interval = seconds / 3600;
-    if (interval > 1) return Math.floor(interval) + "h ago";
-    interval = seconds / 60;
-    if (interval > 1) return Math.floor(interval) + "m ago";
-    return "Just now";
-};
+const timeSince = (date: any) => timeAgo(date);
 
 const getPriorityPill = (priority?: 'Low' | 'Medium' | 'High' | 'Critical') => {
     switch (priority) {
@@ -55,7 +43,7 @@ const LiveFeed: React.FC<LiveFeedProps> = ({ issues, onItemClick, onAssignClick 
                         <div className="flex items-center space-x-2">
                              <button onClick={() => onItemClick(issue)} className="text-xs font-semibold text-blue-600 hover:underline">Details</button>
                              <span className="text-gray-300">|</span>
-                             <button onClick={() => onAssignClick(issue)} className="text-xs font-semibold text-green-600 hover:underline">Assign</button>
+                             <button onClick={() => onAssignClick(issue)} className="text-xs font-semibold text-crimson-600 hover:underline">Assign</button>
                         </div>
                     </div>
                 ))}

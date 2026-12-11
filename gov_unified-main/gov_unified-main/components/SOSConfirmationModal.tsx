@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { withPortal } from './withPortal';
 
 interface SOSConfirmationModalProps {
     onConfirm: () => void;
@@ -69,4 +70,4 @@ const SOSConfirmationModal: React.FC<SOSConfirmationModalProps> = ({ onConfirm, 
     );
 };
 
-export default SOSConfirmationModal;
+export default withPortal(SOSConfirmationModal);

@@ -133,7 +133,7 @@ const AppointmentModal: React.FC<{ onClose: () => void; doctorName: string; onBo
                 </div>
             ) : (
                  <div className="text-center py-12 flex flex-col items-center animate-scaleIn">
-                    <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4 animate-bounce">
+                    <div className="w-20 h-20 bg-brand-100 text-crimson-600 rounded-full flex items-center justify-center mb-4 animate-bounce">
                         <CheckCircleIcon className="w-12 h-12"/>
                     </div>
                     <h3 className="text-2xl font-bold text-gray-800">Booking Confirmed!</h3>
@@ -147,8 +147,8 @@ const AppointmentModal: React.FC<{ onClose: () => void; doctorName: string; onBo
 const VaccinationModal: React.FC<{ onClose: () => void }> = ({ onClose }) => (
     <ModalWrapper onClose={onClose} title="Vaccination Schedule">
         <div className="space-y-4">
-            <div className="p-4 bg-green-50 rounded-xl border border-green-200 flex items-center space-x-4">
-                <div className="w-10 h-10 rounded-full bg-green-200 text-green-700 flex items-center justify-center"><CheckCircleIcon /></div>
+            <div className="p-4 bg-brand-50 rounded-xl border border-brand-200 flex items-center space-x-4">
+                <div className="w-10 h-10 rounded-full bg-brand-200 text-crimson-700 flex items-center justify-center"><CheckCircleIcon /></div>
                 <div><p className="font-bold text-gray-800">Tetanus Toxoid (TT) - Dose 1</p><p className="text-xs text-gray-600 mt-1">Completed on: Oct 15, 2024</p></div>
             </div>
              <div className="p-4 bg-orange-50 rounded-xl border border-orange-200 flex items-center space-x-4">
@@ -166,8 +166,8 @@ const VaccinationModal: React.FC<{ onClose: () => void }> = ({ onClose }) => (
 const NutritionModal: React.FC<{ onClose: () => void }> = ({ onClose }) => (
     <ModalWrapper onClose={onClose} title="Nutrition Guide">
         <div className="space-y-4">
-            <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-100">
-                <div className="flex items-center mb-2 text-green-800">
+            <div className="p-4 bg-gradient-to-r from-brand-50 to-brand-50 rounded-xl border border-brand-100">
+                <div className="flex items-center mb-2 text-crimson-800">
                     <AppleIcon className="w-5 h-5 mr-2" />
                     <h4 className="font-bold">Today's Focus: Iron & Calcium</h4>
                 </div>
@@ -382,7 +382,7 @@ const ScheduleCard: React.FC<{ appointments: Appointment[] }> = ({ appointments 
                             <div>
                                 <p className="font-semibold text-gray-800 text-sm">{appt.title}</p>
                                 <p className="text-xs text-gray-500">{appt.time} • {appt.location}</p>
-                                <span className={`inline-flex items-center mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${appt.status === 'Confirmed' ? 'text-green-600 bg-green-50' : 'text-orange-600 bg-orange-50'}`}>
+                                <span className={`inline-flex items-center mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${appt.status === 'Confirmed' ? 'text-crimson-600 bg-brand-50' : 'text-orange-600 bg-orange-50'}`}>
                                     {appt.status === 'Confirmed' && <CheckCircleIcon className="w-3 h-3 mr-1"/>} {appt.status}
                                 </span>
                             </div>
@@ -507,7 +507,7 @@ const MomsCarePage: React.FC<MomsCarePageProps> = ({ onBack, navigateToMapWithFi
                 </div>
                 <button onClick={() => setActiveModal('community')} className="relative p-2 bg-white rounded-full shadow-sm text-pink-500">
                     <UserGroupIcon className="w-6 h-6"/>
-                    <span className="absolute top-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                    <span className="absolute top-0 right-0 w-3 h-3 bg-primary-600 border-2 border-white rounded-full"></span>
                 </button>
             </header>
 
@@ -591,7 +591,7 @@ const MomsCarePage: React.FC<MomsCarePageProps> = ({ onBack, navigateToMapWithFi
                             icon={<CalendarIcon />} title="Appointments" subtitle="Manage Visits" color="bg-blue-500" 
                             onClick={() => setActiveModal('appointment')} />
                         <FeatureCard 
-                            icon={<AppleIcon />} title="Nutrition" subtitle="Diet Plan" color="bg-green-500" 
+                            icon={<AppleIcon />} title="Nutrition" subtitle="Diet Plan" color="bg-primary-600" 
                             onClick={() => setActiveModal('nutrition')} />
                          <FeatureCard 
                             icon={<UserGroupIcon />} title="Mom's Circle" subtitle="Community Chat" color="bg-orange-500" 

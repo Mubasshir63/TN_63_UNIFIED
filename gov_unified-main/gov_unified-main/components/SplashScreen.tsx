@@ -1,70 +1,34 @@
 import React from 'react';
-import { useTranslation } from '../hooks/useTranslation';
+import HandshakeIntro from './HandshakeIntro';
+import Patrons from './Patrons';
 
-const SplashScreen: React.FC = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="w-screen h-screen flex flex-col items-center justify-center relative bg-white text-white overflow-hidden">
-      <style>{`
-        @keyframes fadeInScaleUp {
-          0% { opacity: 0; transform: scale(0.9); }
-          100% { opacity: 1; transform: scale(1); }
-        }
-        @keyframes fadeIn {
-          0% { opacity: 0; }
-          100% { opacity: 1; }
-        }
-        .splash-container {
-          animation: fadeInScaleUp 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-        }
-        .tagline {
-          animation: fadeIn 1.5s ease-in-out 1s forwards;
-          opacity: 0;
-        }
-      `}</style>
-      <div className="splash-container flex flex-col items-center justify-center relative z-10">
-        <div className="flex flex-col items-center justify-center space-y-4">
-           <svg height="60" viewBox="0 0 200 40" className="w-64">
-              <defs>
-                  <linearGradient id="tricolorGradientSplash" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#FF9933" />
-                      <stop offset="33%" stopColor="#FF9933" />
-                      <stop offset="33.01%" stopColor="#FFFFFF" />
-                      <stop offset="48%" stopColor="#FFFFFF" />
-                      <stop offset="48.01%" stopColor="#000080" />
-                      <stop offset="51.99%" stopColor="#000080" />
-                      <stop offset="52%" stopColor="#FFFFFF" />
-                      <stop offset="66.99%" stopColor="#FFFFFF" />
-                      <stop offset="67%" stopColor="#138808" />
-                      <stop offset="100%" stopColor="#138808" />
-                  </linearGradient>
-              </defs>
-              <text
-                  x="50%"
-                  y="50%"
-                  dy=".35em"
-                  textAnchor="middle"
-                  fontSize="36"
-                  fontFamily="Inter, sans-serif"
-                  fontWeight="900"
-                  fill="url(#tricolorGradientSplash)"
-                  stroke="#1e293b"
-                  strokeWidth="0.4"
-                  letterSpacing="3"
-              >
-                  UNIFIED
-              </text>
-          </svg>
-        </div>
-        <p className="tagline mt-4 text-sm text-slate-500 font-bold tracking-[0.2em] uppercase">
-          A Digital India Initiative
-        </p>
-      </div>
-      <p className="absolute bottom-10 text-center text-[10px] text-slate-400 font-black tracking-widest uppercase tagline" style={{animationDelay: '1.5s'}}>
-        Connecting Citizens With City
-      </p>
+// Clean light screen: the two hands join and shake, a Tamil Nadu outline draws behind them, then the name and words appear.
+const SplashScreen: React.FC = () => (
+  <div className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden text-ink-900" style={{ background: 'radial-gradient(circle at 50% 42%, #FFFDF3 0%, #FFF3CF 70%, #FFE9A8 100%)' }}>
+    <style>{`
+      @keyframes spUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @keyframes spBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+      .sp-name { opacity:0; animation: spUp .7s ease-out 3.0s forwards; }
+      .sp-tag { opacity:0; animation: spUp .7s ease-out 3.4s forwards; }
+      .sp-en { opacity:0; animation: spUp .7s ease-out 3.8s forwards; }
+      .sp-ta { opacity:0; animation: spUp .7s ease-out 4.2s forwards; }
+    `}</style>
+
+    <Patrons size={56} delay="0.2s" />
+
+    <div className="relative z-10"><HandshakeIntro size={250} tile={false} /></div>
+
+    <h1 className="sp-name relative z-10 mt-12 text-5xl font-black tracking-tight text-crimson-700">Unified</h1>
+    <p className="sp-tag relative z-10 mt-2 text-xs font-bold tracking-[0.22em] uppercase text-ink-500">Your voice. Your government.</p>
+
+    <div className="absolute bottom-14 inset-x-0 text-center px-6">
+      <p className="sp-en text-[11px] font-black tracking-[0.18em] uppercase text-crimson-800">Government of Tamil Nadu Initiative</p>
+      <p className="sp-ta mt-1 text-sm font-bold text-crimson-800/80">தமிழ்நாடு அரசு முயற்சி</p>
     </div>
-  );
-};
+    <div className="sp-en absolute bottom-6 w-24 h-1 rounded-full bg-crimson-700/15 overflow-hidden">
+      <div className="h-full w-1/3 rounded-full bg-crimson-600" style={{ animation: 'spBar 1.4s ease-in-out infinite' }} />
+    </div>
+  </div>
+);
 
 export default SplashScreen;

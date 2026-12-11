@@ -1,18 +1,25 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useContext } from 'react';
+import { withPortal } from './withPortal';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useTranslation } from '../hooks/useTranslation';
 import type { SOSState } from '../types';
+import { UserContext } from '../contexts/UserContext';
+import { sosService, type SosState } from '../api/sosService';
+import { haptic } from '../api/native';
 
 interface SOSModalProps {
     onClose: () => void;
     initialState?: SOSState;
-    onActivate: (videoDataUrl: string) => void;
+    onActivate?: (videoDataUrl: string) => void;
 }
 
 type RecordingState = 'idle' | 'recording' | 'processing' | 'finished';
 const RECORDING_DURATION = 60; // 60 seconds
 
-const SOSModal: React.FC<SOSModalProps> = ({ onClose, initialState = 'idle', onActivate }) => {
+const SOSModal: React.FC<SOSModalProps> = ({ onClose, initialState = 'idle' }) => {
+    const { user } = useContext(UserContext);
+    const [sos, setSos] = useState<SosState>(sosService.getState());
+    useEffect(() => sosService.subscribe(setSos), []);
     const { t } = useTranslation();
     const { showToast } = useNotifications();
     const [sosState, setSosState] = useState<SOSState>(initialState);
@@ -29,8 +36,8 @@ const SOSModal: React.FC<SOSModalProps> = ({ onClose, initialState = 'idle', onA
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const recordedChunksRef = useRef<Blob[]>([]);
 
-    const onActivateRef = useRef(onActivate);
-	onActivateRef.current = onActivate;
+    // The alert goes to the server immediately; the video is uploaded when it is ready.
+    const onActivateRef = useRef((video: string) => { if (video) sosService.attachVideo(video); });
 
     const stopCamera = useCallback(() => {
         if (streamRef.current) {
@@ -107,6 +114,7 @@ const SOSModal: React.FC<SOSModalProps> = ({ onClose, initialState = 'idle', onA
 
     useEffect(() => {
         if (sosState === 'activated') {
+            if (user) sosService.start(user);
             setRecordingState('recording');
             setRecordingCountdown(RECORDING_DURATION);
             startCamera(true);
@@ -160,46 +168,53 @@ const SOSModal: React.FC<SOSModalProps> = ({ onClose, initialState = 'idle', onA
 
     const handleImSafe = () => {
         stopCamera();
-        showToast("SOS deactivated.");
+        haptic.success();
+        sosService.end();
+        showToast("SOS ended. Stay safe.");
         onClose();
     };
 
-    const renderActivatedContent = () => {
-        switch (recordingState) {
-            case 'recording':
-                return (
-                    <div className="z-20 text-center animate-fadeIn">
-                        <div className="relative inline-block mb-6">
-                            <div className="w-12 h-12 bg-red-500 rounded-full animate-ping opacity-75"></div>
-                            <div className="absolute inset-0 w-12 h-12 bg-red-600 rounded-full flex items-center justify-center border-4 border-white">
-                                <div className="w-4 h-4 bg-white rounded-sm"></div>
-                            </div>
-                        </div>
-                        <h1 className="text-4xl font-black tracking-tighter">SOS ACTIVE</h1>
-                        <p className="mt-2 text-3xl font-mono bg-black/40 px-4 py-1 rounded-lg inline-block border border-white/20">{recordingCountdown}s</p>
-                        <p className="text-sm mt-3 font-semibold opacity-80">Location being shared with authorities...</p>
-                    </div>
-                );
-            case 'processing':
-                return (
-                    <div className="z-20 text-center">
-                        <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-6"></div>
-                        <h1 className="text-3xl font-black">UPLOADING FEED...</h1>
-                    </div>
-                );
-            case 'finished':
-                return (
-                    <div className="z-20 text-center animate-scaleIn">
-                        <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl border-4 border-white">
-                            <span className="text-4xl">✓</span>
-                        </div>
-                        <h1 className="text-3xl font-black">ALERT SENT</h1>
-                        <p className="mt-2 font-bold text-rose-100">Live feed active. Emergency services notified.</p>
-                    </div>
-                );
-            default: return null;
-        }
-    }
+    const secondsAgo = sos.lastSyncAt ? Math.max(0, Math.round((Date.now() - sos.lastSyncAt) / 1000)) : null;
+    const [, forceTick] = useState(0);
+    useEffect(() => { const i = setInterval(() => forceTick(n => n + 1), 1000); return () => clearInterval(i); }, []);
+    const familyUrl = sosService.familyMessageUrl();
+
+    const statusBlock = () => {
+        const live = sos.phase === 'live';
+        const retry = sos.phase === 'retrying';
+        return (
+            <div className="w-full max-w-sm mx-auto text-center">
+                <div className="relative inline-flex mb-5">
+                    <span className={`absolute inset-0 rounded-full ${live ? 'bg-brand-400/50' : 'bg-white/30'} animate-ping`} />
+                    <span className={`relative w-16 h-16 rounded-full flex items-center justify-center border-4 border-white shadow-2xl ${live ? 'bg-primary-600' : retry ? 'bg-brand-600' : 'bg-white/20'}`}>
+                        {live ? <span className="text-3xl">✓</span> : <span className="w-6 h-6 border-4 border-white/40 border-t-white rounded-full animate-spin" />}
+                    </span>
+                </div>
+                <h1 className="text-3xl font-black tracking-tight">
+                    {live ? 'ALERT SENT' : retry ? 'NO CONNECTION' : 'SENDING ALERT...'}
+                </h1>
+                <p className="mt-2 text-sm font-semibold text-white/85">
+                    {live && 'Officials can see your live location right now.'}
+                    {retry && 'Still trying every few seconds. Call 112 now.'}
+                    {!live && !retry && 'Contacting the control room.'}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                    <span className={`px-2.5 py-1 rounded-full border ${sos.hasGps ? 'bg-white/15 border-white/30' : 'bg-brand-500/30 border-brand-300/60'}`}>{sos.hasGps ? 'GPS locked' : 'Using saved area'}</span>
+                    {secondsAgo !== null && <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30">Updated {secondsAgo}s ago</span>}
+                    {recordingState === 'recording' && <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30">Recording {recordingCountdown}s</span>}
+                    {sos.videoUploaded && <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/30">Video uploaded</span>}
+                </div>
+                <div className="mt-6 grid grid-cols-1 gap-3">
+                    <a href="tel:112" className="py-3.5 rounded-2xl bg-white text-crimson-800 font-black text-base shadow-xl active:scale-95 transition-transform">Call 112 now</a>
+                    {familyUrl && <a href={familyUrl} className="py-3.5 rounded-2xl bg-white/15 border border-white/40 text-white font-black text-base active:scale-95 transition-transform">Message my family</a>}
+                </div>
+            </div>
+        );
+    };
+
+    const renderActivatedContent = () => (recordingState === 'processing' && sos.phase !== 'live')
+        ? (<div className="z-20 text-center"><div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-6"></div><h1 className="text-3xl font-black">UPLOADING FEED...</h1></div>)
+        : statusBlock();
 
 
     const renderContent = () => {
@@ -271,4 +286,4 @@ const SOSModal: React.FC<SOSModalProps> = ({ onClose, initialState = 'idle', onA
     );
 };
 
-export default SOSModal;
+export default withPortal(SOSModal);

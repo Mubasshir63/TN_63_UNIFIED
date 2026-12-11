@@ -14,7 +14,7 @@ const AlertCard: React.FC<{ alert: SOSAlert; onClick: () => void; }> = ({ alert,
     const statusStyles = {
         Active: 'bg-red-500',
         Acknowledged: 'bg-yellow-500',
-        Resolved: 'bg-green-500',
+        Resolved: 'bg-primary-600',
     };
     return (
         <button

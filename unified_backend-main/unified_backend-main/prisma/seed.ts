@@ -70,7 +70,12 @@ async function main() {
     });
 
     // Seed default official users
-    const hashedOfficialPassword = await bcrypt.hash("unified", 10);
+    // The official password comes from the environment so it is never in the repo.
+    const officialPassword = process.env.OFFICIAL_PASSWORD;
+    if (!officialPassword || officialPassword.length < 8) {
+        throw new Error("Set OFFICIAL_PASSWORD (min 8 characters) before running the seed.");
+    }
+    const hashedOfficialPassword = await bcrypt.hash(officialPassword, 10);
     
     await prisma.user.upsert({
         where: { mobile_number: "9999988888" },

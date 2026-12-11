@@ -8,15 +8,15 @@ interface DigitalLockerPageProps {
 }
 
 const DocumentItem: React.FC<{ icon: React.ReactNode; title: string; subtitle: string; }> = ({ icon, title, subtitle }) => (
-    <div className="w-full flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:bg-gray-50 hover:border-green-400 transition-all duration-200 group">
-        <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gray-100 group-hover:bg-green-100 flex items-center justify-center text-gray-600 group-hover:text-green-600 transition-colors">
+    <div className="w-full flex items-center p-4 bg-white rounded-xl border border-gray-200 hover:bg-gray-50 hover:border-primary-400 transition-all duration-200 group">
+        <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-gray-100 group-hover:bg-brand-100 flex items-center justify-center text-gray-600 group-hover:text-crimson-600 transition-colors">
             {icon}
         </div>
         <div className="ml-4 flex-1">
             <h3 className="font-semibold text-gray-800">{title}</h3>
             <p className="text-sm text-gray-500">{subtitle}</p>
         </div>
-        <button className="text-sm font-semibold text-green-600">View</button>
+        <button className="text-sm font-semibold text-crimson-600">View</button>
     </div>
 );
 

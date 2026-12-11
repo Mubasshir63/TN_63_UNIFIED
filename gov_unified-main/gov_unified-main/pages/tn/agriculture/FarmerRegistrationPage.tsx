@@ -5,8 +5,8 @@ const SOIL_TYPES = ['Red Soil', 'Black Cotton Soil', 'Alluvial Soil', 'Sandy Soi
 const IRRIGATION_TYPES = ['Canal', 'Borewell', 'Rainfed', 'Tank'];
 const COMMON_CROPS = ['Paddy', 'Sugarcane', 'Cotton', 'Groundnut', 'Tomato', 'Banana', 'Coconut', 'Maize', 'Turmeric', 'Jasmine'];
 
-const inputClass = "w-full bg-white text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-green-700 transition-colors";
-const selectClass = "w-full bg-white text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-green-700 transition-colors";
+const inputClass = "w-full bg-white text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-crimson-700 transition-colors";
+const selectClass = "w-full bg-white text-stone-800 rounded-2xl px-4 py-3 text-sm border-2 border-stone-200 focus:outline-none focus:border-crimson-700 transition-colors";
 
 const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [step, setStep] = useState(1);
@@ -21,15 +21,15 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
     return (
       <div className="min-h-full bg-stone-50 flex items-center justify-center px-4 animate-page-enter">
         <div className="text-center max-w-sm">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-sm">✅</div>
+          <div className="w-20 h-20 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-sm">✅</div>
           <h2 className="text-stone-800 font-black text-2xl mb-2">Registration Successful!</h2>
           <p className="text-stone-500 text-sm mb-4">Your farmer profile has been submitted for verification</p>
-          <div className="bg-green-50 border border-green-200 rounded-2xl p-4 mb-6">
+          <div className="bg-brand-50 border border-brand-200 rounded-2xl p-4 mb-6">
             <p className="text-stone-500 text-xs">Reference Number</p>
-            <p className="text-green-700 font-mono font-black text-lg">{refNo}</p>
+            <p className="text-crimson-700 font-mono font-black text-lg">{refNo}</p>
           </div>
           <p className="text-stone-400 text-xs mb-6">Farmer ID card issued within 21 working days at your district agriculture office</p>
-          <button onClick={onBack} className="w-full bg-green-700 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all">Back to Agriculture Hub</button>
+          <button onClick={onBack} className="w-full bg-primary-700 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all">Back to Agriculture Hub</button>
         </div>
       </div>
     );
@@ -37,7 +37,7 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-indigo-800 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-indigo-800 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-5">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -81,7 +81,7 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                 <input type="text" placeholder={f.placeholder} value={(formData as any)[f.field]} onChange={e => update(f.field, e.target.value)} className={inputClass} />
               </div>
             ))}
-            <button onClick={() => setStep(2)} className="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all shadow-sm">Continue →</button>
+            <button onClick={() => setStep(2)} className="w-full bg-primary-700 hover:bg-primary-800 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all shadow-sm">Continue →</button>
           </>
         )}
 
@@ -108,7 +108,7 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
               <div className="flex flex-wrap gap-2">
                 {IRRIGATION_TYPES.map(t => (
                   <button key={t} onClick={() => update('irrigationType', t)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${formData.irrigationType === t ? 'bg-green-700 text-white' : 'bg-stone-100 text-stone-600'}`}>
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${formData.irrigationType === t ? 'bg-primary-700 text-white' : 'bg-stone-100 text-stone-600'}`}>
                     {t}
                   </button>
                 ))}
@@ -119,7 +119,7 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
               <div className="flex flex-wrap gap-2">
                 {COMMON_CROPS.map(c => (
                   <button key={c} onClick={() => toggleCrop(c)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${formData.crops.includes(c) ? 'bg-green-700 text-white' : 'bg-stone-100 text-stone-600'}`}>
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${formData.crops.includes(c) ? 'bg-primary-700 text-white' : 'bg-stone-100 text-stone-600'}`}>
                     {c}
                   </button>
                 ))}
@@ -127,7 +127,7 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
             </div>
             <div className="flex gap-3">
               <button onClick={() => setStep(1)} className="flex-1 bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl active:scale-95 transition-all">← Back</button>
-              <button onClick={() => setStep(3)} className="flex-1 bg-green-700 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all">Continue →</button>
+              <button onClick={() => setStep(3)} className="flex-1 bg-primary-700 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all">Continue →</button>
             </div>
           </>
         )}
@@ -156,7 +156,7 @@ const FarmerRegistrationPage: React.FC<{ onBack: () => void }> = ({ onBack }) =>
             </div>
             <div className="flex gap-3">
               <button onClick={() => setStep(2)} className="flex-1 bg-stone-200 text-stone-700 font-bold py-3 rounded-2xl active:scale-95 transition-all">← Back</button>
-              <button onClick={() => setSubmitted(true)} className="flex-1 bg-green-700 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all">✅ Submit</button>
+              <button onClick={() => setSubmitted(true)} className="flex-1 bg-primary-700 text-white font-bold py-3 rounded-2xl active:scale-95 transition-all">✅ Submit</button>
             </div>
           </>
         )}

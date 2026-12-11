@@ -1,6 +1,7 @@
 
 
 import React, { useState, useEffect, useContext } from 'react';
+import { withPortal } from './withPortal';
 import { UserContext } from '../contexts/UserContext';
 import * as mockApi from '../api/mockApi';
 import { INDIAN_STATES } from '../constants';
@@ -41,7 +42,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, onClose, onSa
         // to show feedback, or the parent can close the modal which unmounts it.
     };
 
-    const selectClasses = "w-full px-4 py-3 bg-gray-100 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all text-gray-800";
+    const selectClasses = "w-full px-4 py-3 bg-gray-100 border-2 border-gray-200/60 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-gray-800";
 
 
     return (
@@ -80,7 +81,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, onClose, onSa
                      <button onClick={onClose} className="w-full py-2.5 px-4 text-gray-700 font-semibold rounded-xl bg-gray-200 hover:bg-gray-300">
                         Cancel
                     </button>
-                    <button onClick={handleSave} disabled={isSaving} className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 disabled:opacity-50">
+                    <button onClick={handleSave} disabled={isSaving} className="w-full py-2.5 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50">
                         {isSaving ? 'Saving...' : 'Save Changes'}
                     </button>
                 </div>
@@ -89,4 +90,4 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({ user, onClose, onSa
     );
 };
 
-export default EditProfileModal;
+export default withPortal(EditProfileModal);

@@ -16,7 +16,7 @@ const SeedInfoPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
   return (
     <div className="min-h-full bg-stone-50 pb-6 animate-page-enter">
-      <div className="bg-gradient-to-br from-green-900 to-emerald-700 px-4 pt-5 pb-8 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-crimson-900 to-crimson-700 px-4 pt-5 pb-8 relative overflow-hidden">
         <div className="relative">
           <div className="flex items-center gap-3 mb-4">
             <button onClick={onBack} className="w-10 h-10 bg-white/15 backdrop-blur-sm rounded-full flex items-center justify-center active:scale-95 transition-transform">
@@ -30,7 +30,7 @@ const SeedInfoPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {crops.map(c => (
               <button key={c} onClick={() => setSelectedCrop(c)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${selectedCrop === c ? 'bg-white text-green-800' : 'bg-white/15 text-white/80'}`}>
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${selectedCrop === c ? 'bg-white text-crimson-800' : 'bg-white/15 text-white/80'}`}>
                 {c}
               </button>
             ))}
@@ -44,7 +44,7 @@ const SeedInfoPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <div className="flex items-start justify-between mb-3">
               <div>
                 <p className="text-stone-800 font-bold text-lg">{s.name}</p>
-                <p className="text-green-700 text-sm">{s.crop} — {s.type}</p>
+                <p className="text-crimson-700 text-sm">{s.crop} — {s.type}</p>
               </div>
               <div className="text-right">
                 <p className="text-stone-800 font-black">₹{s.price}/{s.unit}</p>
@@ -65,7 +65,7 @@ const SeedInfoPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               ))}
             </div>
             <p className="text-stone-500 text-xs mb-3"><span className="text-stone-700 font-bold">Suitability:</span> {s.suitability}</p>
-            <button className="w-full bg-green-700 hover:bg-green-800 text-white text-xs font-bold py-2.5 rounded-xl active:scale-95 transition-all">
+            <button className="w-full bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold py-2.5 rounded-xl active:scale-95 transition-all">
               Find Nearest Seed Centre →
             </button>
           </div>

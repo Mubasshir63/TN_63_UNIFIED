@@ -70,8 +70,8 @@ const BackgroundRadar: React.FC = () => (
                 100% { transform: scale(2.5); opacity: 0; border-width: 0px; }
             }
             .radar-grid {
-                background-image: linear-gradient(rgba(16, 185, 129, 0.1) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(16, 185, 129, 0.1) 1px, transparent 1px);
+                background-image: linear-gradient(rgba(176, 30, 47, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(176, 30, 47, 0.1) 1px, transparent 1px);
                 background-size: 40px 40px;
             }
         `}</style>
@@ -80,12 +80,12 @@ const BackgroundRadar: React.FC = () => (
         <div className="absolute inset-0 radar-grid opacity-30"></div>
         
         {/* Scanning Line */}
-        <div className="absolute left-0 w-full h-[2px] bg-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.8)] animate-[radar-scan_3s_linear_infinite]"></div>
+        <div className="absolute left-0 w-full h-[2px] bg-brand-400 shadow-[0_0_15px_rgba(52,211,153,0.8)] animate-[radar-scan_3s_linear_infinite]"></div>
         
         {/* Pulse Center */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-             <div className="w-[300px] h-[300px] rounded-full border border-emerald-500/40 animate-[radar-ripple_3s_linear_infinite]"></div>
-             <div className="absolute top-0 left-0 w-[300px] h-[300px] rounded-full border border-emerald-500/40 animate-[radar-ripple_3s_linear_infinite] delay-1000"></div>
+             <div className="w-[300px] h-[300px] rounded-full border border-primary-500/40 animate-[radar-ripple_3s_linear_infinite]"></div>
+             <div className="absolute top-0 left-0 w-[300px] h-[300px] rounded-full border border-primary-500/40 animate-[radar-ripple_3s_linear_infinite] delay-1000"></div>
         </div>
         
         {/* Radial Gradient Overlay for depth */}
@@ -132,19 +132,19 @@ const ManualAnalyzer: React.FC<{
             </div>
 
             {analysisResult && (
-                <div className={`p-5 rounded-2xl border-2 animate-scaleIn ${analysisResult.level === 'Safe' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                <div className={`p-5 rounded-2xl border-2 animate-scaleIn ${analysisResult.level === 'Safe' ? 'bg-brand-50 border-brand-200' : 'bg-red-50 border-red-200'}`}>
                     <div className="flex justify-between items-start mb-3">
                         <div>
-                            <h4 className={`text-lg font-bold ${analysisResult.level === 'Safe' ? 'text-green-800' : 'text-red-800'}`}>{analysisResult.level === 'Safe' ? 'No Threat Detected' : 'Potential Threat Detected'}</h4>
+                            <h4 className={`text-lg font-bold ${analysisResult.level === 'Safe' ? 'text-crimson-800' : 'text-red-800'}`}>{analysisResult.level === 'Safe' ? 'No Threat Detected' : 'Potential Threat Detected'}</h4>
                             <p className="text-sm font-medium opacity-75">{analysisResult.category} • {analysisResult.level} Risk</p>
                         </div>
-                        {analysisResult.level !== 'Safe' ? <ExclamationTriangleIcon className="w-8 h-8 text-red-500" /> : <CheckCircleIcon className="w-8 h-8 text-green-500" />}
+                        {analysisResult.level !== 'Safe' ? <ExclamationTriangleIcon className="w-8 h-8 text-red-500" /> : <CheckCircleIcon className="w-8 h-8 text-brand-600" />}
                     </div>
                     <div className="bg-white/60 p-3 rounded-lg mb-4 text-sm font-medium">AI Advice: "{analysisResult.advice}"</div>
                     {analysisResult.level !== 'Safe' ? (
                         <button onClick={handleReport} className="w-full py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 shadow-md flex items-center justify-center"><LockClosedIcon className="w-5 h-5 mr-2" /> Report to Cyber Cell</button>
                     ) : (
-                        <button onClick={() => setAnalysisResult(null)} className="w-full py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 shadow-md">Scan Another Message</button>
+                        <button onClick={() => setAnalysisResult(null)} className="w-full py-3 bg-primary-600 text-white font-bold rounded-xl hover:bg-primary-700 shadow-md">Scan Another Message</button>
                     )}
                 </div>
             )}
@@ -175,13 +175,13 @@ const UrlScanner: React.FC = () => {
                     <button onClick={handleScan} disabled={scanning || !url} className="bg-teal-600 text-white px-4 rounded-xl font-semibold hover:bg-teal-700 disabled:opacity-50">{scanning ? '...' : 'Scan'}</button>
                 </div>
                 {result && (
-                    <div className={`p-4 rounded-xl border ${result.isSafe ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} animate-scaleIn`}>
+                    <div className={`p-4 rounded-xl border ${result.isSafe ? 'bg-brand-50 border-brand-200' : 'bg-red-50 border-red-200'} animate-scaleIn`}>
                         <div className="flex items-center space-x-3 mb-2">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${result.isSafe ? 'bg-green-200 text-green-700' : 'bg-red-200 text-red-700'}`}>
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${result.isSafe ? 'bg-brand-200 text-crimson-700' : 'bg-red-200 text-red-700'}`}>
                                 {result.isSafe ? <CheckCircleIcon /> : <ExclamationTriangleIcon />}
                             </div>
                             <div>
-                                <h4 className={`font-bold ${result.isSafe ? 'text-green-800' : 'text-red-800'}`}>{result.isSafe ? 'Safe Link' : 'Malicious Link Detected'}</h4>
+                                <h4 className={`font-bold ${result.isSafe ? 'text-crimson-800' : 'text-red-800'}`}>{result.isSafe ? 'Safe Link' : 'Malicious Link Detected'}</h4>
                                 {!result.isSafe && <p className="text-xs font-bold text-red-600 uppercase">{result.threatType}</p>}
                             </div>
                         </div>
@@ -223,9 +223,9 @@ const IdentityCheck: React.FC = () => {
                 ) : (
                     <div className="text-left animate-fadeInUp">
                         {breaches.length === 0 ? (
-                            <div className="bg-green-50 p-4 rounded-xl border border-green-200 flex items-center space-x-3">
-                                <CheckCircleIcon className="text-green-600 w-8 h-8" />
-                                <div><h4 className="font-bold text-green-800">All Clear</h4><p className="text-sm text-green-700">No breaches found for your ID.</p></div>
+                            <div className="bg-brand-50 p-4 rounded-xl border border-brand-200 flex items-center space-x-3">
+                                <CheckCircleIcon className="text-crimson-600 w-8 h-8" />
+                                <div><h4 className="font-bold text-crimson-800">All Clear</h4><p className="text-sm text-crimson-700">No breaches found for your ID.</p></div>
                             </div>
                         ) : (
                             <div className="space-y-3">
@@ -353,25 +353,25 @@ const CyberSafetyPage: React.FC<CyberSafetyPageProps> = ({ onBack }) => {
                         <div className="flex justify-between items-start">
                             <div>
                                 <h2 className="text-2xl font-bold">System Status</h2>
-                                <p className={`text-sm font-medium transition-colors duration-300 ${isMonitoringActive ? 'text-emerald-400' : 'text-orange-400'}`}>
+                                <p className={`text-sm font-medium transition-colors duration-300 ${isMonitoringActive ? 'text-brand-400' : 'text-orange-400'}`}>
                                     {isMonitoringActive ? 'Protected - Scanning...' : 'Protection Paused'}
                                 </p>
                             </div>
                             <div className="text-right">
-                                <p className="text-3xl font-bold text-emerald-400">85%</p>
+                                <p className="text-3xl font-bold text-brand-400">85%</p>
                                 <p className="text-xs text-slate-400">Security Score</p>
                             </div>
                         </div>
                         <div className="mt-6 flex items-center justify-between bg-slate-800/50 p-3 rounded-xl border border-slate-700 backdrop-blur-sm">
-                             <span className="text-sm font-semibold flex items-center"><ShieldCheckIcon className="w-5 h-5 mr-2 text-emerald-400"/> Background Monitor</span>
-                             <button onClick={toggleMonitoring} className={`w-12 h-6 rounded-full p-1 transition-colors duration-300 ${isMonitoringActive ? 'bg-emerald-500' : 'bg-slate-600'}`}>
+                             <span className="text-sm font-semibold flex items-center"><ShieldCheckIcon className="w-5 h-5 mr-2 text-brand-400"/> Background Monitor</span>
+                             <button onClick={toggleMonitoring} className={`w-12 h-6 rounded-full p-1 transition-colors duration-300 ${isMonitoringActive ? 'bg-primary-600' : 'bg-slate-600'}`}>
                                 <div className={`w-4 h-4 bg-white rounded-full shadow-md transform transition-transform duration-300 ${isMonitoringActive ? 'translate-x-6' : 'translate-x-0'}`}></div>
                             </button>
                         </div>
                     </div>
                     
                     {!isMonitoringActive && (
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full -translate-y-32 translate-x-20 blur-3xl pointer-events-none"></div>
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-600/10 rounded-full -translate-y-32 translate-x-20 blur-3xl pointer-events-none"></div>
                     )}
                 </div>
 

@@ -52,6 +52,14 @@ export interface User {
   profilePicture: string;
   location: LocationData;
   role: 'citizen' | 'official';
+  /** Which government account this is. A minister can only track; MLA and officers can update. */
+  govRole?: 'ADMIN' | 'OWNER' | 'MINISTER' | 'MLA' | 'OFFICER' | null;
+  designation?: string | null;
+  department?: string | null;
+  govLevel?: string | null;
+  village?: string | null;
+  taluk?: string | null;
+  constituency?: string | null;
   ministryId?: string;
   ministryName?: string;
   notificationPreferences?: {

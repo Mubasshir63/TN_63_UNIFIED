@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import ServicePageLayout from './ServicePageLayout';
 import { useNotifications } from '../../contexts/NotificationsContext';
+import { PHOTOS } from '../../data/photos';
 import { apiGet, apiPost } from '../../api/apiClient';
 
 interface LocalEventsPageProps {
@@ -21,16 +22,16 @@ interface BackendEvent {
 }
 
 const DEFAULT_IMAGES: Record<string, string> = {
-  SPORTS: 'https://picsum.photos/seed/marathon/800/600',
-  CULTURAL: 'https://picsum.photos/seed/handicrafts/800/600',
-  WORKSHOPS: 'https://picsum.photos/seed/workshop/800/600',
-  GOVERNMENT: 'https://picsum.photos/seed/parade/800/600',
+  SPORTS: PHOTOS['event-sports'],
+  CULTURAL: PHOTOS['event-cultural'],
+  WORKSHOPS: PHOTOS['event-workshops'],
+  GOVERNMENT: PHOTOS['event-government'],
 };
 
 const FilterChip: React.FC<{ label: string, isActive: boolean, onClick: () => void }> = ({ label, isActive, onClick }) => (
     <button
         onClick={onClick}
-        className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 border-2 flex-shrink-0 ${isActive ? 'bg-green-600 text-white border-green-600' : 'bg-white text-gray-700 border-gray-300 hover:border-green-500'}`}
+        className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300 border-2 flex-shrink-0 ${isActive ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-700 border-gray-300 hover:border-primary-500'}`}
     >
         {label}
     </button>
@@ -100,7 +101,7 @@ const LocalEventsPage: React.FC<LocalEventsPageProps> = ({ onBack }) => {
                 
                 {loading && (
                     <div className="flex justify-center py-10">
-                        <div className="w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
                     </div>
                 )}
 

@@ -29,12 +29,12 @@ const DonationCard: React.FC<{ request: DonationRequest }> = ({ request }) => {
                         <span className="font-medium text-gray-600">Goal: ₹{request.goal.toLocaleString('en-IN')}</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2.5">
-                        <div className="bg-green-500 h-2.5 rounded-full" style={{ width: `${percentage}%` }}></div>
+                        <div className="bg-primary-600 h-2.5 rounded-full" style={{ width: `${percentage}%` }}></div>
                     </div>
                 </div>
                 <button 
                     onClick={handleDonate}
-                    className="w-full mt-2 py-2.5 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-transform shadow-sm">
+                    className="w-full mt-2 py-2.5 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transform hover:scale-105 transition-transform shadow-sm">
                     Donate Now
                 </button>
             </div>

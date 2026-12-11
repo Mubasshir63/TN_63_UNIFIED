@@ -16,7 +16,7 @@ interface PublicWorksViewProps {
     issues: DetailedReport[];
 }
 
-const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } } };
+const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' as const, labels: { color: '#A89C8A' } } }, scales: { x: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } }, y: { ticks: { color: '#A89C8A' }, grid: { color: '#3E3631' } } } };
 const barChartOptions = { ...chartOptions, plugins: { legend: { display: false } }, scales: { ...chartOptions.scales, x: { ...chartOptions.scales.x, grid: { display: false } } } };
 
 const PublicWorksView: React.FC<PublicWorksViewProps> = ({ isLoading: initialIsLoading, issues }) => {
@@ -54,7 +54,7 @@ const PublicWorksView: React.FC<PublicWorksViewProps> = ({ isLoading: initialIsL
         const planning = 5; // Mock data
         return {
             labels: ['Completed', 'In Progress', 'Planning'],
-            datasets: [{ data: [completed, inProgress, planning], backgroundColor: ['#22c55e', '#f59e0b', '#38bdf8'], borderWidth: 0 }],
+            datasets: [{ data: [completed, inProgress, planning], backgroundColor: ['#D69A00', '#A87400', '#F5B800'], borderWidth: 0 }],
         };
     }, [publicWorksIssues, issuesResolvedMonth]);
 
@@ -73,7 +73,7 @@ const PublicWorksView: React.FC<PublicWorksViewProps> = ({ isLoading: initialIsL
 
         return {
             labels: Object.keys(counts),
-            datasets: [{ label: 'Open Issues', data: Object.values(counts), backgroundColor: 'rgba(249, 115, 22, 0.6)', borderColor: '#f97316', borderWidth: 2 }],
+            datasets: [{ label: 'Open Issues', data: Object.values(counts), backgroundColor: 'rgba(249, 115, 22, 0.6)', borderColor: '#D69A00', borderWidth: 2 }],
         };
     }, [publicWorksIssues]);
 

@@ -1,3 +1,4 @@
+import { EmojiIcon } from '../../../components/icons/EmojiIcon';
 import React, { useContext } from 'react';
 import { UserContext } from '../../../contexts/UserContext';
 import { GovtView } from '../../../types';
@@ -60,6 +61,7 @@ const GovtSidebar: React.FC<{ activeView: GovtView; setActiveView: (view: GovtVi
         { id: 'team', label: 'Officer Team Mgmt', icon: <UsersIcon /> },
         { id: 'communications', label: 'Public Bulletins', icon: <MegaphoneIcon /> },
         { id: 'dataflow', label: 'e-Sevai Data Flow', icon: <DataFlowIcon /> },
+        ...(user?.govRole === 'ADMIN' || user?.govRole === 'OWNER' ? [{ id: 'officials', label: 'Government Logins', icon: <KeyIcon /> }] : []),
         { id: 'administration', label: 'System Admin', icon: <KeyIcon /> },
     ];
     
@@ -95,7 +97,7 @@ const GovtSidebar: React.FC<{ activeView: GovtView; setActiveView: (view: GovtVi
                     <NavItem
                         key={min.id}
                         label={min.name}
-                        icon={<span className="text-base">{min.icon}</span>}
+                        icon={<EmojiIcon emoji={min.icon} className="w-4 h-4" />}
                         isActive={activeView === min.id}
                         onClick={() => setActiveView(min.id as GovtView)}
                     />

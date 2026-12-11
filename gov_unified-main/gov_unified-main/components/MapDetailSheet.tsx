@@ -42,7 +42,7 @@ const MapDetailSheet: React.FC<MapDetailSheetProps> = ({ point, onViewDetails, o
                     <div className="flex items-center space-x-3 mt-4">
                          <button 
                             onClick={onViewDetails}
-                            className="flex-1 py-3 px-4 text-sm text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transition-colors shadow-sm"
+                            className="flex-1 py-3 px-4 text-sm text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transition-colors shadow-sm"
                         >
                             {t('viewDetails')}
                         </button>

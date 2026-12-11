@@ -26,12 +26,12 @@ const BookVaccinationPage: React.FC<BookVaccinationPageProps> = ({ onBack }) => 
         return (
              <ServicePageLayout title={t('bookVaccination')} subtitle={t('bookVaccinationDesc')} onBack={onBack}>
                 <div className="text-center py-10 flex flex-col items-center justify-center h-full">
-                    <div className="bg-green-100 text-green-600 rounded-full p-4 mb-4 inline-block">
+                    <div className="bg-brand-100 text-crimson-600 rounded-full p-4 mb-4 inline-block">
                         <CheckCircleIcon />
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800">Slot Booked!</h2>
                     <p className="text-gray-600 mt-2">Your vaccination slot has been booked. You will receive a confirmation message shortly.</p>
-                    <button onClick={onBack} className="mt-6 w-full max-w-xs py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700 transition-transform shadow-lg">
+                    <button onClick={onBack} className="mt-6 w-full max-w-xs py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700 transition-transform shadow-lg">
                         Back to Services
                     </button>
                 </div>
@@ -50,7 +50,7 @@ const BookVaccinationPage: React.FC<BookVaccinationPageProps> = ({ onBack }) => 
                     <option value="covaxin">Covaxin</option>
                     <option value="sputnik">Sputnik V</option>
                 </select>
-                <button type="submit" className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-green-600 hover:bg-green-700">Book Slot</button>
+                <button type="submit" className="w-full py-3 px-4 text-white font-semibold rounded-xl bg-primary-600 hover:bg-primary-700">Book Slot</button>
             </form>
         </ServicePageLayout>
     );

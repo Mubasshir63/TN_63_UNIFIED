@@ -8,6 +8,7 @@ import {
 import { Page } from '../types';
 import ReportConfirmationModal from '../components/ReportConfirmationModal';
 import { GoogleGenAI } from "@google/genai";
+import { addBaseMap } from '../utils/baseMap';
 
 declare const L: any;
 
@@ -21,7 +22,8 @@ interface ReportPageProps {
         photo: string | null;
         video: string | null;
         coords: { lat: number; lng: number };
-    }) => Promise<void>;
+        location?: string;
+    }) => Promise<number | false | void>;
 }
 
 const colorClasses = {
@@ -92,7 +94,7 @@ const ReportPage: React.FC<ReportPageProps> = ({ onAddNewReport }) => {
     useEffect(() => {
         if (view === 'form' && location && mapContainerRef.current && !mapRef.current) {
             const m = L.map(mapContainerRef.current, { zoomControl: false, attributionControl: false }).setView([location.lat, location.lng], 16);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(m);
+            addBaseMap(m, 'voyager');
             L.marker([location.lat, location.lng]).addTo(m);
             mapRef.current = m;
             setTimeout(() => m.invalidateSize(), 100);
@@ -107,18 +109,22 @@ const ReportPage: React.FC<ReportPageProps> = ({ onAddNewReport }) => {
     const handleConfirmSubmit = async () => {
         setShowConfirmation(false);
         setIsSubmitting(true);
-        const newId = Math.random().toString(36).substring(7).toUpperCase();
-        setReportId(newId);
-        
         if (selectedCategory && location) {
-            await onAddNewReport({
+            const result = await onAddNewReport({
                 title: `Report: ${selectedCategory}`,
                 category: selectedCategory,
                 description,
                 photo,
                 video,
-                coords: location
+                coords: location,
+                location: `${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}`,
             });
+            if (result === false) {
+                // The server did not accept it: stay on the form so nothing is lost.
+                setIsSubmitting(false);
+                return;
+            }
+            setReportId(result ? `UNI-${result}` : '');
         }
         setIsSubmitting(false);
         setView('submitted');
@@ -136,7 +142,7 @@ const ReportPage: React.FC<ReportPageProps> = ({ onAddNewReport }) => {
     if (view === 'submitted') {
         return (
             <div className="p-6 bg-white min-h-full flex flex-col items-center justify-center text-center animate-fadeInUp">
-                <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6 animate-bounce">
+                <div className="w-24 h-24 bg-brand-100 text-crimson-600 rounded-full flex items-center justify-center mb-6 animate-bounce">
                     <CheckCircleIcon className="w-12 h-12" />
                 </div>
                 <h1 className="text-3xl font-black text-gray-900 tracking-tight">{t('reportSubmitted')}</h1>

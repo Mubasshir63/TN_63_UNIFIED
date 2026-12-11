@@ -1,0 +1,140 @@
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+@import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/inter/800.css";
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-tamil/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #F5B800;
+  --brand-dark: #A87400;
+  --crimson: #8F1524;
+  --crimson-dark: #570B16;
+  --paper: #FBF8F3;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body, #root { height: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
+  background-color: var(--paper);
+  color: #2A2321;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+button, a, input, select, textarea { touch-action: manipulation; }
+
+/* Leaflet theme */
+.leaflet-container { font-family: inherit; background: #F4EFE7; }
+.leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 10px 30px rgba(87,11,22,.25); }
+.leaflet-popup-content { margin: 12px 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Professional Casing & Readability */
+      h1, h2, h3, h4 {
+        letter-spacing: -0.02em;
+      }
+
+      @keyframes pulse-check {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+      }
+      .animate-pulse-check {
+        animation: pulse-check 2.5s infinite ease-in-out;
+      }
+      @keyframes pulse-green-border {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
+      }
+      .animate-pulse-green {
+        animation: pulse-green-border 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      @keyframes pulse-sos {
+        0%, 100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        50% {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+        }
+      }
+      .animate-pulse-sos {
+        animation: pulse-sos 2s infinite;
+      }
+
+      @keyframes pageEnter {
+        from { opacity: 0; transform: scale(0.98); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      .animate-page-enter {
+        animation: pageEnter 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+      
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fadeInUp {
+        animation: fadeInUp 0.5s ease-out forwards;
+        opacity: 0;
+      }
+
+      @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      .animate-scaleIn {
+        animation: scaleIn 0.4s ease-out forwards;
+      }
+      
+      @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+      }
+      .animate-shimmer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to right, transparent 0%, #e2e8f0 50%, transparent 100%);
+        animation: shimmer 2s infinite;
+      }
+      .animate-shimmer {
+        position: relative;
+        overflow: hidden;
+      }
+    
+/* Images that fail to load (offline, blocked host) are hidden instead of showing a broken icon. */
+img.img-failed { visibility: hidden; }
+
+/* ---- Motion / 3D utilities ---- */
+@keyframes fxFloat { 0%,100% { transform: translateY(0) rotateY(-14deg) rotateX(4deg); } 50% { transform: translateY(-10px) rotateY(14deg) rotateX(-4deg); } }
+.fx-float { animation: fxFloat 6s ease-in-out infinite; transform-style: preserve-3d; }
+@keyframes fxRise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.fx-rise { opacity: 0; animation: fxRise .7s cubic-bezier(.2,.9,.3,1) forwards; }
+@keyframes fxShine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
+.fx-shine { position: relative; overflow: hidden; }
+.fx-shine::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: fxShine 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes fxPulseRing { 0% { box-shadow: 0 0 0 0 rgba(245,184,0,.55); } 100% { box-shadow: 0 0 0 22px rgba(245,184,0,0); } }
+.fx-pulse { animation: fxPulseRing 2s ease-out infinite; }
+.fx-tilt { transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .25s; will-change: transform; }
+.fx-tilt:active { transform: perspective(700px) rotateX(3deg) scale(.98); }
+@media (prefers-reduced-motion: reduce) { .fx-float, .fx-rise, .fx-shine::after, .fx-pulse { animation: none !important; opacity: 1; } }
