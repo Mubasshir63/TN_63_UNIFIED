@@ -15,6 +15,7 @@ import { BriberyReportModal } from '../components/BriberyReportModal';
 import { seenStories } from '../utils/storySeen';
 import { MinistryStoryViewerModal } from '../components/MinistryStoryViewerModal';
 import { MinistryPostCommentModal } from '../components/MinistryPostCommentModal';
+import { MinistryProfileModal } from '../components/MinistryProfileModal';
 import { TN_DISTRICTS, MOCK_MINISTRY_STORIES, MOCK_MINISTRY_POSTS } from '../data/instagramHomeData';
 
 // Section Header Component
@@ -111,6 +112,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
     // Unwatched stories come first when the screen opens; order stays put while you tap through.
     const storyOrder = useMemo(() => { const s0 = seenStories(); return [...MOCK_MINISTRY_STORIES].sort((a, b) => Number(s0.includes(a.id)) - Number(s0.includes(b.id))); }, []);
     const [commentingPost, setCommentingPost] = useState<MinistryPost | null>(null);
+    const [profileMinistryId, setProfileMinistryId] = useState<string | null>(null);
     const [isBriberyModalOpen, setIsBriberyModalOpen] = useState(false);
     const [briberyRefSubmitted, setBriberyRefSubmitted] = useState<string | null>(null);
 
@@ -515,7 +517,7 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                                             >
                                                 {/* Post Header */}
                                                 <div className="p-4 flex items-center justify-between border-b border-stone-100">
-                                                    <div className="flex items-center gap-3">
+                                                    <div className="flex items-center gap-3 cursor-pointer active:opacity-70" role="button" tabIndex={0} aria-label={`Open ${post.ministryName} profile`} onClick={() => setProfileMinistryId(post.ministryId)}>
                                                         <div className="w-10 h-10 rounded-full overflow-hidden border border-stone-200 shadow-xs flex-shrink-0 bg-stone-900">
                                                             {post.ministryImg ? (
                                                                 <img src={post.ministryImg} alt={post.ministryName} className="w-full h-full object-cover" />
@@ -864,9 +866,21 @@ const HomePage: React.FC<HomePageProps> = ({ setCurrentPage, navigateToService, 
                 </button>
             </div>
 
+            {/* Ministry profile (opens when a ministry icon or name is tapped) */}
+            <MinistryProfileModal
+                ministryId={profileMinistryId}
+                posts={posts}
+                onClose={() => setProfileMinistryId(null)}
+                onOpenPost={(post) => setCommentingPost(post)}
+                onOpenStory={(st) => { setActiveStory(st); setSeen(p => p.includes(st.id) ? p : [...p, st.id]); }}
+                onNavigatePage={setCurrentPage}
+                onNavigateService={navigateToService}
+            />
+
             {/* Instagram Story Viewer Modal */}
             <MinistryStoryViewerModal
                 story={activeStory}
+                onOpenProfile={(id) => { setActiveStory(null); setProfileMinistryId(id); }}
                 onClose={() => setActiveStory(null)}
                 onNavigatePage={setCurrentPage}
                 onNavigateService={navigateToService}

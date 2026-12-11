@@ -12,6 +12,7 @@ interface MinistryStoryViewerModalProps {
   onNavigatePage: (page: Page) => void;
   onNavigateService: (serviceId: string) => void;
   onOpenBribeModal: () => void;
+  onOpenProfile?: (ministryId: string) => void;
 }
 
 export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> = ({
@@ -19,7 +20,8 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
   onClose,
   onNavigatePage,
   onNavigateService,
-  onOpenBribeModal
+  onOpenBribeModal,
+  onOpenProfile
 }) => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
@@ -146,7 +148,7 @@ export const MinistryStoryViewerModal: React.FC<MinistryStoryViewerModalProps> =
           
           {/* Header */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 cursor-pointer" role="button" tabIndex={0} aria-label="Open profile" onClick={() => onOpenProfile?.(story.ministryId)}>
               <div className="w-10 h-10 rounded-full overflow-hidden border border-white/40 flex-shrink-0 bg-stone-900 shadow-md">
                 {story.avatarImg ? (
                   <img src={story.avatarImg} alt={story.ministryName} className="w-full h-full object-cover" />

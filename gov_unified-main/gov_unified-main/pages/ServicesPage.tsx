@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useTranslation } from '../hooks/useTranslation';
 import { Page } from '../types';
 import { PHOTOS } from '../data/photos';
@@ -97,6 +97,14 @@ const ServiceImageCard: React.FC<{ service: typeof services[0]; onClick: () => v
 const ServicesPage: React.FC<ServicesPageProps> = ({ onSelectService, setCurrentPage, searchQuery }) => {
     const { t } = useTranslation();
     const [activeCategory, setActiveCategory] = useState('all');
+    const rootRef = useRef<HTMLDivElement>(null);
+
+    // Choosing a category (or searching) always starts the list from the top,
+    // so the page never opens already scrolled to the bottom.
+    useEffect(() => {
+        const scroller = rootRef.current?.closest('main') as HTMLElement | null;
+        scroller?.scrollTo({ top: 0 });
+    }, [activeCategory, searchQuery]);
 
     const handleCardClick = (serviceKey: string) => {
         if (serviceKey === 'fileNewReport') {
@@ -122,7 +130,7 @@ const ServicesPage: React.FC<ServicesPageProps> = ({ onSelectService, setCurrent
     const displayCategories = activeCategory === 'all' ? serviceCategories : serviceCategories.filter(c => c.key === activeCategory);
 
     return (
-        <div className="bg-slate-50 text-gray-800 min-h-full pb-24">
+        <div ref={rootRef} className="bg-slate-50 text-gray-800 min-h-full pb-24" style={{ overflowAnchor: 'none' }}>
             <div className="p-4 sticky top-0 bg-slate-50/80 backdrop-blur-md z-10 border-b border-gray-200/50">
                 <div className="flex space-x-2 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4">
                      <button onClick={() => setActiveCategory('all')} className={`flex-shrink-0 px-5 py-2.5 rounded-full font-bold text-[11px] uppercase tracking-widest transition-all duration-300 border transform hover:scale-105 ${activeCategory === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white text-gray-700 border-gray-200 hover:border-teal-500'}`}>

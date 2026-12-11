@@ -80,9 +80,10 @@ button, a, input, select, textarea { touch-action: manipulation; }
 
       @keyframes pageEnter {
         from { opacity: 0; transform: scale(0.98); }
-        to { opacity: 1; transform: scale(1); }
+        to { opacity: 1; transform: none; }
       }
       .animate-page-enter {
+        /* ends with no transform, so fixed/sticky children and touch scrolling behave normally */
         animation: pageEnter 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
       }
       
